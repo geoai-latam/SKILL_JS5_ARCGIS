@@ -25,11 +25,11 @@
     "eval-descriptions": "node scripts/eval-descriptions.mjs"
   },
   "devDependencies": {
-    "@arcgis/ai-components": "^5.1.27",
-    "@arcgis/charts-components": "^5.1.27",
-    "@arcgis/coding-components": "^5.1.27",
-    "@arcgis/core": "^5.1.27",
-    "@arcgis/map-components": "^5.1.27",
+    "@arcgis/ai-components": "^5.2.9",
+    "@arcgis/charts-components": "^5.2.9",
+    "@arcgis/coding-components": "^5.2.9",
+    "@arcgis/core": "^5.2.9",
+    "@arcgis/map-components": "^5.2.9",
     "@esri/calcite-components": "~5.1.2",
     "@langchain/core": "^1.3.1",
     "gray-matter": "^4.0.3",
