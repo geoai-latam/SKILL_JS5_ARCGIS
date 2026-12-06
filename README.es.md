@@ -3,7 +3,7 @@
 Español · [English](./README.md)
 
 Una librería bilingüe (ES/EN) de **Agent Skills** para el
-[ArcGIS Maps SDK for JavaScript 5.1](https://developers.arcgis.com/javascript/). Cada skill
+[ArcGIS Maps SDK for JavaScript 5.2](https://developers.arcgis.com/javascript/). Cada skill
 le da a un agente de código (Claude Code, Cursor, GitHub Copilot, Codex, OpenCode) guía
 precisa y actualizada para construir aplicaciones web de mapas con el SDK.
 
@@ -28,27 +28,41 @@ docs son bilingües; la activación la maneja el `SKILL.md` en inglés.**
 
 ## Estado
 
-**v1.2.0 — 36 skills, todas validadas contra el SDK 5.1.27.** Las 35 de la v1.1.0 más `arcgis-parquet`
-(`ParquetLayer`, beta), agregada con el mismo método. Se revisaron una por una:
+**v2.0.0 — 39 skills, todas validadas contra el SDK 5.2.12** (Calcite 5.2.2). Todas las skills de la v1.2.0 pasaron
+a 5.2 y se agregaron tres: `arcgis-migration-5x` (4.x/5.0/5.1 → 5.2 y el camino a 6.0), `arcgis-ai-dev-tooling` (el
+servidor MCP de documentación de Esri, el MCP de Location Services (beta), las skills oficiales de Esri y
+`SkillAgent`) y `arcgis-calcite` (Calcite 5.2 junto a los map components). Se revisaron una por una:
 
-- **Que compile.** Cada bloque de código de las skills (1110) se compila contra los tipos reales
-  de 5.1.27, y cada import `@arcgis/*` se coteja con el `exports` del paquete (una ruta que tsc
-  acepta puede fallar en Vite y en Node).
-- **Que corra.** Cada skill tiene un caso de runtime en `tests/runtime/casos/` que ejecuta lo que
-  la skill afirma en Chromium, contra servicios públicos de Esri (y, para Parquet, archivos pequeños
-  generados), y lee el resultado (los píxeles, en las de visualización).
-- **Que no sea relleno.** Los pitfalls que resultaron falsos se quitaron; los fallos silenciosos
-  que aparecieron (sin error y con resultado equivocado) se agregaron con su medida.
+- **Que no enseñe nada deprecado.** 5.2 quita `arcgis-measurement` y `promises`/`fetchFeatures` del popup, y depreca
+  el estilo `xOperator.execute` (ahora exports con nombre como `bufferExecute`), el popup de la vista (ahora
+  `popupElement`/`openPopup()` en el componente), `arcgis-time-slider` (ahora `arcgis-time-bar`), `MapNotesLayer`
+  (ahora `SketchLayer`), `esriConfig.workers` y los bundles de `intl`. Se barrieron bloques, prosa y HTML; los
+  nombres viejos solo aparecen en bloques marcados ❌. El inventario completo de 5.1 → 5.2, con las betas y el plan
+  de 6.0, está en [`docs/validacion/cambios-sdk-5.2.md`](./docs/validacion/cambios-sdk-5.2.md).
+- **Que compile.** Cada bloque de código de las skills (1274) se compila contra los tipos reales de 5.2.12, con las
+  APIs `@deprecated` marcadas como error, y cada import `@arcgis/*` se coteja con el `exports` del paquete. Los 71
+  snippets también compilan.
+- **Que corra.** Cada skill tiene un caso de runtime en `tests/runtime/casos/` que ejecuta lo que la skill afirma en
+  Chromium, contra servicios públicos de Esri, y lee el resultado (los píxeles, en las de visualización). Cada
+  «Medido con …» se volvió a medir en 5.2.12. RUNTIME_ES
+- **Que no sea relleno.** Los pitfalls que ya no pasan en 5.2 se quitaron; los fallos silenciosos que aparecieron se
+  agregaron con su medida.
 
-También queda escrito lo que no se pudo medir: todo lo que pide un usuario con sesión (respuestas
-del LLM del assistant, trazados de utility network, consultas a knowledge graphs, exportar un
-print). El informe completo está en [`docs/validacion/INFORME.md`](./docs/validacion/INFORME.md) y
-el registro por skill en [`docs/validacion/README.md`](./docs/validacion/README.md). El catálogo
-está en [`skills/README.md`](./skills/README.md).
+También queda escrito lo que no se pudo medir: todo lo que pide un usuario con sesión o una API key (respuestas del
+LLM del assistant, trazados de utility network, consultas a knowledge graphs, exportar un print, el MCP de Location
+Services). Los registros 5.2 por skill están en [`docs/validacion/5.2/`](./docs/validacion/5.2/); el informe de 5.1
+está en [`docs/validacion/INFORME.md`](./docs/validacion/INFORME.md). El catálogo está en
+[`skills/README.md`](./skills/README.md).
 
-Hay un catálogo parecido en
-[SaschaBrunnerCH/arcgis-maps-sdk-js-ai-context](https://github.com/SaschaBrunnerCH/arcgis-maps-sdk-js-ai-context)
-(SDK 5.0). Este apunta a 5.1.27 y valida cada bloque de código y cada afirmación contra el SDK real.
+### Los recursos de IA de Esri
+
+Esri publica skills oficiales para agentes en
+[Esri/esri-developer-agent-skills](https://github.com/Esri/esri-developer-agent-skills) (Apache-2.0, una skill amplia
+por SDK, sin atarse a una versión) y un servidor MCP gratuito de documentación en
+`https://developers-mcp.arcgis.com/mcp`. Complementan esta librería, que va a fondo en el SDK de JS 5.2 con cada
+afirmación medida. `arcgis-ai-dev-tooling` explica cómo usar las dos juntas. Un catálogo de la comunidad con los
+mismos nombres de skill, SaschaBrunnerCH/arcgis-maps-sdk-js-ai-context (SDK 5.0), ya no está en línea; queda una copia
+en [GeoDaoyu/arcgis-maps-sdk-js-ai-context](https://github.com/GeoDaoyu/arcgis-maps-sdk-js-ai-context).
 
 ## Instalación
 
