@@ -213,7 +213,8 @@ key in the shell or a secret manager, scoped to the location-service privileges 
 ## Related Skills
 
 - `arcgis-migration-5x` — the codemod and the deprecation audit
-- `arcgis-ai-components` — agents inside the map app (SkillAgent; MCPToolProvider exists but is `@internal` in 5.2.12)
+- `arcgis-ai-components` — agents inside the map app (SkillAgent; MCPToolProvider exists but is
+  `@internal` in 5.2.12)
 - `arcgis-authentication` — API keys and OAuth for the app itself
 - `arcgis-layers` — querying once you know the schema
 - `arcgis-starter-app` — a project the agent can type-check and run

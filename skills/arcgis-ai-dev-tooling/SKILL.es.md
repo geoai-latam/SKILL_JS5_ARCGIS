@@ -219,7 +219,8 @@ key en la shell o en un gestor de secretos, con solo los privilegios de servicio
 ## Skills Relacionadas
 
 - `arcgis-migration-5x` — el codemod y la auditoría de deprecaciones
-- `arcgis-ai-components` — agentes dentro de la app de mapas (SkillAgent; MCPToolProvider existe pero es `@internal` en 5.2.12)
+- `arcgis-ai-components` — agentes dentro de la app de mapas (SkillAgent; MCPToolProvider existe pero es
+  `@internal` en 5.2.12)
 - `arcgis-authentication` — API keys y OAuth para la app misma
 - `arcgis-layers` — consultar una vez que conoces el esquema
 - `arcgis-starter-app` — un proyecto que el agente puede chequear y correr

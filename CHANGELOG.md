@@ -3,6 +3,56 @@
 All notable changes to this project are documented here. The format is based on
 [Keep a Changelog](https://keepachangelog.com/) and the project follows semantic versioning.
 
+## [2.0.0] - 2026-12-06
+
+SDK 5.2. Every skill was moved to ArcGIS Maps SDK for JavaScript **5.2.12** (Calcite **5.2.2**) and re-validated one
+by one: code blocks type-checked, snippets compiled, and a runtime case per skill run in Chromium against public Esri
+services. Major version because skills now teach APIs that do not exist in 5.1 and drop ones that 5.2 removed.
+Changes from 5.1 to 5.2: `docs/validacion/cambios-sdk-5.2.md`. Per-skill logs: `docs/validacion/5.2/`.
+
+### Added
+
+- `arcgis-migration-5x`: upgrading a 4.x / 5.0 / 5.1 app to 5.2 and preparing for 6.0 (Q1 2027). Covers the official
+  `@arcgis/codemod` (run on a fixture; two bugs in its README examples found), the deprecation map, and which deprecated
+  APIs warn at runtime (4 of 13 do).
+- `arcgis-ai-dev-tooling`: grounding a coding agent with Esri's tools. Covers the docs MCP server
+  (`developers-mcp.arcgis.com/mcp`, checked live; its doc tool takes `url`, not `page_url`), the Location Services MCP
+  (beta), Esri's official agent skills, docs pages as Markdown, and a validation loop.
+- `arcgis-calcite`: Calcite 5.2 around map components. Covers version pairing, layout, `light-dark()` theming, icon
+  names, Calcite 5.2 deprecations, the 5.2 map focus region and localization.
+- `@arcgis/common-components` as a dev dependency (`arcgis-value-picker` moved there in 5.2).
+- `tests/runtime/embebido-5.2.mjs` and `cdn-5.2.mjs`.
+
+### Changed
+
+- All 37 existing skills: `sdk_version: ">=5.2 <6.0"`, version bump (0.3.0; `arcgis-ai-components` 0.4.0;
+  `arcgis-parquet` and `hello-world` 0.2.0). Every "measured with 5.1.27" claim was re-measured on 5.2.12.
+- Breaking for readers of 5.1 skills:
+  - `arcgis-map-tools` no longer teaches `arcgis-measurement`, removed in 5.2.
+  - `arcgis-time-animation` is rewritten on `arcgis-time-bar`, because `arcgis-time-slider` is deprecated.
+  - Geometry operators use the 5.2 named exports (`bufferExecute`, `projectLoad`…).
+  - The popup is driven from the map component (`popupElement`, `openPopup()`), not the view.
+  - `arcgis-ai-components` builds agents with classes (`new FunctionAgent()`, `SkillAgent`).
+  - Charts use the 5.2 renames.
+  - Widget view models give way to the `*Model` classes and `-next` components.
+- 5.2 features added where they belong:
+  - layers: `SketchLayer`, `GeospatialPDFLayer`, `Query.outDistance`, `timeInfo` overrides,
+    `DynamicWorkspaceLayer`, `reload()`, Parquet 5.2;
+  - interaction: selection toolbar and list, the sketch 5.2 API, `ViewOptions`, `DynamicChoiceInput`;
+  - map: focus region, label formatting tags, CIM callouts, time-series smart mapping;
+  - 3D: global illumination, scene time zone;
+  - utility networks: trace subcomponents and `traverseAssociations()`;
+  - charts saved in web maps;
+  - `using` / `Symbol.dispose` and ESM workers.
+- `arcgis-starter-app`: the scaffold failed under pnpm 10.34 (`ERR_PNPM_IGNORED_BUILDS` from a dependency of
+  `@arcgis/core` 5.2). It now writes `allowBuilds`.
+- `arcgis-custom-rendering`: in 5.2.12, `consumes` declared in `RenderNode.createSubclass()` is ignored and nothing
+  draws. The skill now uses `new Node({ view, consumes, produces })`.
+- `arcgis-charts`: the Calcite `~5.1.2` pin is gone; charts 5.2.12 draw with Calcite 5.2.2.
+- `scripts/check-code-blocks.mjs`: a temp directory per process, so parallel runs do not collide.
+- `tests/runtime/correr.mjs`: `PORT` and a Vite cache per port, to run casos in parallel.
+- The catalog lists 39 skills plus `hello-world` (`CATALOG` and its unit test).
+
 ## [1.2.0] - 2026-10-28
 
 ### Added

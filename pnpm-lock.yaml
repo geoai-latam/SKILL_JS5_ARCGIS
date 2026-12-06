@@ -17,6 +17,9 @@ importers:
       '@arcgis/coding-components':
         specifier: ^5.2.12
         version: 5.2.12(@arcgis/core@5.2.12)(@esri/calcite-components@5.2.2(luxon@3.7.2))
+      '@arcgis/common-components':
+        specifier: ^5.2.12
+        version: 5.2.12(@arcgis/core@5.2.12)(@esri/calcite-components@5.2.2(luxon@3.7.2))
       '@arcgis/core':
         specifier: ^5.2.12
         version: 5.2.12

@@ -1,8 +1,8 @@
 {
   "name": "arcgis-js5-skills",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "Bilingual (ES/EN) Agent Skills library for ArcGIS Maps SDK for JavaScript 5.0+",
+  "description": "Bilingual (ES/EN) Agent Skills library for ArcGIS Maps SDK for JavaScript 5.x (validated against 5.2)",
   "type": "module",
   "license": "MIT",
   "author": "GeoAI LATAM",
@@ -28,6 +28,7 @@
     "@arcgis/ai-components": "^5.2.12",
     "@arcgis/charts-components": "^5.2.12",
     "@arcgis/coding-components": "^5.2.12",
+    "@arcgis/common-components": "^5.2.12",
     "@arcgis/core": "^5.2.12",
     "@arcgis/map-components": "^5.2.12",
     "@esri/calcite-components": "~5.2.2",

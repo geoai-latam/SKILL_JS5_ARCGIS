@@ -1,8 +1,8 @@
 # Skills Catalog
 
-The 36-skill catalog for the ArcGIS Maps SDK for JavaScript 5.1 (35 from the original plan plus
-`arcgis-parquet`, added in v1.2.0). Status legend:
-✅ built · 🚧 planned. See [`../docs/planning/v2.md`](../docs/planning/v2.md) for full descriptions.
+The 39-skill catalog for the ArcGIS Maps SDK for JavaScript 5.2 (35 from the original plan,
+`arcgis-parquet` from v1.2.0, and `arcgis-migration-5x`, `arcgis-ai-dev-tooling` and `arcgis-calcite` from
+v2.0.0). Status legend: ✅ built · 🚧 planned. See [`../docs/planning/v2.md`](../docs/planning/v2.md) for full descriptions.
 
 | # | Skill | Category | Status |
 |---|---|---|---|
@@ -43,3 +43,6 @@ The 36-skill catalog for the ArcGIS Maps SDK for JavaScript 5.1 (35 from the ori
 | 34 | `arcgis-coding-components` | new-in-5.0 | ✅ |
 | 35 | `arcgis-embeddable-maps` | new-in-5.0 | ✅ (CDN-only) |
 | 36 | `arcgis-parquet` | layers | ✅ (beta) |
+| 37 | `arcgis-migration-5x` | core | ✅ |
+| 38 | `arcgis-ai-dev-tooling` | specialized | ✅ |
+| 39 | `arcgis-calcite` | widgets | ✅ |
