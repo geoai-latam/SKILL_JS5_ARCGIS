@@ -1,17 +1,17 @@
 ---
 name: arcgis-coding-components
 description: >
-  Embed an Arcade expression editor with the ArcGIS Maps SDK for JavaScript 5.1
+  Embed an Arcade expression editor with the ArcGIS Maps SDK for JavaScript 5.2
   coding components: arcgis-arcade-editor with a profile (validation and
-  autocomplete against real fields), diagnostics events, test data, the 5.1
-  debugger and the Arcade assistant switch. Use this skill whenever the user
+  autocomplete against real fields, a layer or a 5.2 { fields, title } definition),
+  diagnostics events, test data, the debugger and the Arcade assistant switch. Use this skill whenever the user
   builds an in-app editor for Arcade expressions (popups, labels, renderers).
 lang: en
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: new-in-5.0
 tags:
   - coding
@@ -22,8 +22,8 @@ tags:
 requires:
   - arcgis-arcade
 packages:
-  - "@arcgis/coding-components@^5.1"
-  - "@arcgis/core@^5.1"
+  - "@arcgis/coding-components@^5.2"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -74,7 +74,7 @@ declare function saveExpression(script: string): void;
    - Yes → `arcgis-arcade-editor` with the profile you will execute in.
 2. **Users write a SQL `where` clause?**
    - The package's `arcgis-sql-expression-editor` and `arcgis-sql-layer-editor` are marked
-     `@internal` in 5.1.27: not public API. Build the clause with your own UI and validate it with
+     `@internal` in 5.1.27 and still in 5.2.12: not public API. Build the clause with your own UI and validate it with
      a `queryFeatureCount` on the layer.
 3. **Generic code (JSON, CSS…)?**
    - `arcgis-code-editor` is also `@internal`; use Monaco or CodeMirror directly.
@@ -94,7 +94,7 @@ import "@arcgis/coding-components/components/arcgis-arcade-editor";
 ```html
 <!-- The core module script already registers the coding components (and charts, map, AI):
      a classic <script> without type="module" registers nothing -->
-<script type="module" src="https://js.arcgis.com/5.1/"></script>
+<script type="module" src="https://js.arcgis.com/5.2/"></script>
 <arcgis-arcade-editor></arcgis-arcade-editor>
 ```
 
@@ -112,8 +112,21 @@ import "@arcgis/coding-components/components/arcgis-arcade-editor";
 `profile` is a predefined profile (`{ id: "popup" | "labeling" | "visualization" |
 "field-calculation" | …, definitions: { $feature: layer } }`) or your own definition
 (`{ variables: [...], bundles: [...] }`). With it, the editor knows the variables, the functions
-and the layer's fields: measured with 5.1.27, `$feature.NO_EXISTE` is flagged with the list of real
+and the layer's fields: measured with 5.2.12, `$feature.NO_EXISTE` is flagged with the list of real
 field names. **Without a profile, even `$feature` is "not defined"**.
+
+Without a layer at hand, `$feature` can be just its fields; since 5.2 the definition also takes a
+`title` (`FieldsDefinitionMetadata`) for the variables panel:
+
+```typescript
+import type Field from "@arcgis/core/layers/support/Field.js";
+declare const fields: Field[]; // e.g. from a REST layer description
+
+editor.profile = { id: "popup", definitions: { $feature: { title: "Parcels", fields } } };
+```
+
+Measured with 5.2.12: with two fields, `$feature.pop2000` validates and `$feature.sub_region`
+gets "Invalid property identifier, expecting state_name | pop2000."
 
 ### Concept 2: Diagnostics are the validation
 
@@ -125,17 +138,19 @@ unknown fields and variables that the profile does not have all arrive this way.
 ### Concept 3: Test data, debugger and assistant
 
 `testData = { profileVariableInstances: { $feature: graphic } }` shows the Run button; without
-`testData` the run UX is hidden. `enableDebugger` (5.1) adds breakpoints and a console. The Arcade
-assistant (beta) is **on by default** in 5.1 when the user is signed in to an ArcGIS Online org that
-allows AI: set `disableAssistant = true` if your app must not offer it. `arcadeAssistant` is
-deprecated in 5.1.
+`testData` the run UX is hidden. `enableDebugger` (since 5.1) adds breakpoints and a console. The
+Arcade assistant (beta) is **on by default** (since 5.1) when the user is signed in to an ArcGIS
+Online org that allows AI: set `disableAssistant = true` if your app must not offer it.
+`arcadeAssistant` is deprecated since 5.1. There is no public method to run the script from code:
+`getTestResult()` (deprecated in 5.2) and its replacement `testRun()` are both `@internal`.
 
 ### Concept 4: Only the Arcade editor is public
 
-In 5.1.27 the declarations mark `arcgis-sql-expression-editor`, `arcgis-sql-layer-editor`,
-`arcgis-code-editor` and `arcgis-code-viewer` as `@internal`: they register and run, but they are
-not documented API and can change in any release. The 5.1 `I*` type names (`IPredefinedProfile`,
-`IEditorProfileDefinition`…) are deprecated in favour of the names without `I`.
+In 5.2.12 the declarations still mark `arcgis-sql-expression-editor`, `arcgis-sql-layer-editor`,
+`arcgis-code-editor`, `arcgis-code-viewer` and `arcgis-code-editor-shell` as `@internal`: they
+register and run, but they are not documented API and can change in any release. The 5.1 `I*`
+type names (`IPredefinedProfile`, `IEditorProfileDefinition`…) are deprecated in favour of the
+names without `I`.
 
 ## Common Pitfalls (Top 3)
 
@@ -152,7 +167,7 @@ editor.profile = { id: "popup", definitions: { $feature: layer } };
 editor.script = "$feature.state_name";
 ```
 
-**Impact:** measured with 5.1.27: without a profile a correct script gets "'$feature' is not
+**Impact:** measured with 5.2.12: without a profile a correct script gets "'$feature' is not
 defined", and a wrong field name gets the same message: users cannot tell real errors apart.
 
 ### Pitfall 2: Editing with one profile, running with another
@@ -211,6 +226,10 @@ to rely on.
 
 ## Changelog
 
+- **0.3.0** (2026-12-06): SDK 5.2. Nothing it taught is deprecated. Added the 5.2 `{ fields, title }`
+  definition (`FieldsDefinitionMetadata`) with a measured example; re-checked the declarations: the SQL and code
+  editors are still `@internal`, and `getTestResult()` (deprecated) / `testRun()` are internal too. Re-measured
+  with 5.2.12: the seven diagnostics cases give the same messages as in 5.1. CDN → 5.2.
 - **0.2.0** (2026-10-27): SDK 5.1. Rewritten: the 0.1.0 guide had no working code (comments only).
   Real profile, `testData`, diagnostics and script events; measured what the editor flags with and without a
   profile; the SQL and code editors are `@internal` (no longer offered); assistant on by default and

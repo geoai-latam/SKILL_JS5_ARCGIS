@@ -10,7 +10,7 @@
 
 ## Components and their status
 
-Checked against the declarations of `@arcgis/coding-components` 5.1.27.
+Checked against the declarations of `@arcgis/coding-components` 5.2.12.
 
 | Component | Status |
 |---|---|
@@ -21,7 +21,7 @@ Checked against the declarations of `@arcgis/coding-components` 5.1.27.
 | `arcgis-code-viewer` | `@internal` |
 
 Import path: `@arcgis/coding-components/components/<tag>`. CDN: the core module script
-`<script type="module" src="https://js.arcgis.com/5.1/">` already registers them.
+`<script type="module" src="https://js.arcgis.com/5.2/">` already registers them.
 
 ---
 
@@ -58,8 +58,9 @@ There is no `arcgisChange` event, no `isValid` property and no `layer` property.
 editor.profile = { id: "popup", definitions: { $feature: layer } };
 ```
 
-Predefined ids (`ArcadeProfileId` in 5.1.27) include `"popup"`, `"popup-element"`, `"labeling"`,
+Predefined ids (`ProfileId` from `@arcgis/languages-sdk-spec` in 5.2.12) include `"popup"`, `"popup-element"`, `"labeling"`,
 `"visualization"`, `"field-calculation"`, `"form-calculation"`, `"form-constraint"`,
 `"feature-z"`, `"popup-feature-reduction"`, `"measure-visualization"` and more. A definition for
-`$feature` can be a layer instance, `{ fields }`, `{ url }` or `{ portalItem: { id }, layerId }`.
+`$feature` can be a layer instance, `{ fields }` (plus an optional `title` since 5.2,
+`FieldsDefinitionMetadata`), `{ url }` or `{ portalItem: { id }, layerId }`.
 Custom profiles use `{ variables: ProfileVariable[], bundles? }`.

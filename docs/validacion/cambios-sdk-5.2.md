@@ -225,3 +225,26 @@ La CDN `https://js.arcgis.com/5.2/` sirve la 5.2.12.
   enseña la skill oficial de Esri, falla por validación. El servidor no tiene CORS. Las páginas `.md` del SDK sí
   existen; las de Calcite dan 404.
 - Componentes deprecados en Calcite 5.2: todos dibujan y solo Block `collapsible` avisa.
+- `arcgis-value-picker` y sus subcomponentes ya no están en `@arcgis/map-components`: un import de 5.1 deja de
+  resolver. Ahora vienen de `@arcgis/common-components`, que con pnpm hay que instalar aparte.
+- Un `reference-element` que no apunta a nada ahora escribe un `console.error`; en 5.1 no decía nada.
+- `LayerSearchSource` con `exactMatch` y `searchMode` a la vez: gana `searchMode` y `exactMatch` se lee `false`.
+- `arcgis-utility-network-picker` no se enlaza al mapa aunque esté anidado en él ("No map view found") hasta que se le
+  asigna `view`.
+- `createTraceLocation()`:
+  - devuelve `globalId: ""` si la red no está cargada;
+  - no lanza con un gráfico sin geometría (da `percentAlong: -1`), aunque el `.d.ts` dice que lanza.
+- Al asignar el `aggregatedGeometryGraphicsColor` deprecado también se asigna el nuevo
+  `aggregatedGeometryResultsGraphicsColor`.
+- `TraverseAssociationsParameters.direction` está tipado como arreglo, pero el ejemplo de la documentación usa un
+  string. Los dos se serializan igual; solo el arreglo compila.
+- `arcgis-time-bar`:
+  - no toma el rango de la capa (queda en estado "disabled");
+  - todos sus controles `show-*` vienen apagados;
+  - con `timeZone = "unknown"` su `state` es "disabled" mientras `disabled` sigue en `false`.
+- `arcgis-time-slider` (deprecado) sigue funcionando y avisa en consola.
+- Link chart:
+  - `focusRegionShortcutEnabled` se lee `undefined`, no el `false` documentado;
+  - `takeScreenshot()` existe en `LinkChartView` pero no en el componente;
+  - un `WebLinkChart` vacío deja `viewOnReady()` pendiente sin error.
+- La galería de basemaps pasó de 31 a 35 basemaps.

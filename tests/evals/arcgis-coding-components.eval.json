@@ -7,7 +7,10 @@
     "How do I give users autocomplete for Arcade?",
     "Use arcgis-arcade-editor with a profile",
     "¿Cómo agrego un editor de Arcade con autocompletado?",
-    "Necesito un editor de expresiones SQL para una capa"
+    "Necesito un editor de expresiones SQL para una capa",
+    "Give arcgis-arcade-editor only a list of fields and a title instead of a FeatureLayer",
+    "Is the SQL expression editor public in coding components 5.2?",
+    "¿Cómo le paso solo los campos y un título al editor de Arcade en 5.2?"
   ],
   "should_not_trigger": [
     "Run an Arcade expression in a renderer",

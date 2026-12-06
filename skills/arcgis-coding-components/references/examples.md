@@ -29,7 +29,7 @@ editor.addEventListener("arcgisScriptChange", (e) => {
 
 **Notes:**
 
-- Measured with 5.1.27: with a profile, `$feature.NO_EXISTE` gets one diagnostic listing the real
+- Measured with 5.2.12: with a profile, `$feature.NO_EXISTE` gets one diagnostic listing the real
   fields (`objectid | area | state_name | …`).
 
 ---

@@ -18,14 +18,16 @@ async function etiqueta(container: HTMLElement, expr: string) {
     source: [new Graphic({ geometry: new Point({ longitude: -74.1, latitude: 4.6 }), attributes: { OBJECTID: 1, NOMBRE: "Bogota Norte" } })],
     objectIdField: "OBJECTID", geometryType: "point", spatialReference: { wkid: 4326 },
     fields: [{ name: "OBJECTID", type: "oid" }, { name: "NOMBRE", type: "string" }] as never,
-    renderer: { type: "simple", symbol: { type: "simple-marker", size: 1, color: [0, 0, 0, 0], outline: null } } as never,
+    renderer: { type: "simple", symbol: { type: "simple-marker", size: 1, color: [0, 0, 0, 0], outline: { width: 0 } } } as never,
     labelingInfo: [{ labelExpressionInfo: { expression: expr }, labelPlacement: "center-center", symbol: { type: "text", color: "black", font: { size: 14 } } }] as never,
   });
-  const view = new MapView({ container: div, map: new Map({ layers: [fl] }), center: [-74.1, 4.6], zoom: 10 } as never);
-  await view.when();
+  const view = new MapView({ container: div, map: new Map({ layers: [fl] }), extent: { xmin: -74.3, xmax: -73.9, ymin: 4.5, ymax: 4.7, spatialReference: { wkid: 4326 } } } as never);
+  let fase = "when";
+  const reloj = setTimeout(() => console.warn(`etiqueta: atascada en ${fase}`), 30000);
+  await view.when(); fase = "updating";
   const t0 = performance.now();
   while (view.updating && performance.now() - t0 < 8000) await tick();
-  await tick(1500);
+  fase = "screenshot"; await tick(1500);
   const { data, width } = (await view.takeScreenshot({ format: "png" })).data;
   let oscuros = 0, rojos = 0, x0 = Infinity, x1 = -1;
   for (let i = 0; i < data.length; i += 4) {
@@ -36,7 +38,7 @@ async function etiqueta(container: HTMLElement, expr: string) {
     if (r > 180 && gg < 90 && b < 90) rojos++;
     if (marcado) { const x = (i / 4) % width; x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
   }
-  view.destroy();
+  clearTimeout(reloj); view.destroy();
   return { oscuros, rojos, ancho: x1 >= 0 ? x1 - x0 + 1 : 0 };
 }
 

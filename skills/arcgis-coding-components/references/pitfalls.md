@@ -45,7 +45,7 @@ const n = await layer.queryFeatureCount({ where: clause });
 
 ### Impact
 
-`arcgis-sql-expression-editor` is `@internal` in 5.1.27 (its profile is `{ id, definitions }`,
+`arcgis-sql-expression-editor` is `@internal` in 5.1.27 and 5.2.12 (its profile is `{ id, definitions }`,
 not a `layer` property): it can change or disappear in any release.
 
 ### Diagnosis
@@ -85,7 +85,7 @@ Completion offers no field names after `$feature.`.
 ### Anti-pattern
 
 ```typescript
-// ❌ Anti-pattern: the 5.1 default, in an app that must not send code to an AI service
+// ❌ Anti-pattern: the default since 5.1, in an app that must not send code to an AI service
 const editor = document.createElement("arcgis-arcade-editor");
 ```
 
@@ -97,7 +97,7 @@ editor.disableAssistant = true;
 
 ### Impact
 
-In 5.1 the assistant (beta) is on by default and appears for signed-in users of an ArcGIS Online
+Since 5.1 the assistant (beta) is on by default and appears for signed-in users of an ArcGIS Online
 org that allows AI assistants. `arcadeAssistant` (the 5.0 way to configure it) is deprecated.
 
 ### Diagnosis
