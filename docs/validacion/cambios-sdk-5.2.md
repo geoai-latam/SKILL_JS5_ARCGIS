@@ -315,3 +315,8 @@ La CDN `https://js.arcgis.com/5.2/` sirve la 5.2.12.
   y TS2353. Los creadores guardan los nombres de serie solo en `authoringInfo.visualVariables`.
 - `highlight(FeatureFilter)` no lanza en una `SceneView`, aunque la documentación dice que es solo 2D.
 - `timeZone` de la escena no cambia la fecha del sol. `globalIllumination` viene en `false`.
+- **Geoprocesamiento con `maxUrlLength: 0` (arcgis-spatial-analysis):** con una URL GET de ~20 000 caracteres,
+  sampleserver6 rechaza la petición sin cabeceras CORS y el SDK solo ve `Failed to fetch`, sin código HTTP. Con el
+  valor por defecto (2000) la misma entrada va por POST y funciona (73 polígonos). Forzar GET con entradas grandes es
+  un fallo silencioso y opaco. También: `statusCallback` de `submitJob` solo vio `job-executing`; `job-succeeded`
+  llega en el `JobInfo` con que resuelve la promesa.

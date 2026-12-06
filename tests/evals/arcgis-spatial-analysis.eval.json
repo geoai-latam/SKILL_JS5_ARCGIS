@@ -7,7 +7,11 @@
     "Run a viewshed analysis service",
     "How do I aggregate features by a group field?",
     "¿Cómo ejecuto un servicio de geoprocessing?",
-    "Necesito estadísticas agregadas sin descargar features"
+    "Necesito estadísticas agregadas sin descargar features",
+    "Find the 5 nearest features to a point sorted by distance with SDK 5.2",
+    "My geoprocessing request with a large FeatureSet fails with Failed to fetch, is maxUrlLength involved?",
+    "¿Cómo obtengo las 5 ciudades más cercanas a un punto con Query.outDistance?",
+    "¿Cómo uso maxUrlLength en geoprocessor.execute con entradas grandes?"
   ],
   "should_not_trigger": [
     "Buffer a geometry client-side",

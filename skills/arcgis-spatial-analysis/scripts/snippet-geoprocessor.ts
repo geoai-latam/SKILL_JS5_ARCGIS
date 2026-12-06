@@ -1,4 +1,4 @@
-// snippet-geoprocessor.ts — run a synchronous geoprocessing task. Smoke-tested (SDK 5.1).
+// snippet-geoprocessor.ts — run a synchronous geoprocessing task. Smoke-tested (SDK 5.2).
 import * as geoprocessor from "@arcgis/core/rest/geoprocessor.js";
 import FeatureSet from "@arcgis/core/rest/support/FeatureSet.js";
 import LinearUnit from "@arcgis/core/rest/support/LinearUnit.js";

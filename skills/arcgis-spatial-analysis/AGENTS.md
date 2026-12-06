@@ -1,6 +1,6 @@
 # Agent Guide: arcgis-spatial-analysis
 
-Quick-reference for server-side analysis (SDK 5.1). Read before running GP/statistics.
+Quick-reference for server-side analysis (SDK 5.2). Read before running GP/statistics.
 
 ## Quick Decision Tree
 
@@ -8,6 +8,9 @@ Quick-reference for server-side analysis (SDK 5.1). Read before running GP/stati
 2. **Synchronous?** → `geoprocessor.execute(url, params)`.
 3. **Asynchronous?** → `geoprocessor.submitJob` + `waitForJobCompletion` (in `try`) + `fetchResultData`.
 4. **Aggregates?** → `query.outStatistics` on the layer.
+5. **N nearest features?** → `query.outDistance` (5.2) + `num`, if `supportsOutDistance`.
+6. **Interactive 3D viewshed / line of sight?** → `ViewshedAnalysis`/`LineOfSightAnalysis`, not GP; 5.2 adds no
+   1.5 m on placement (pass `place({ elevationInfo })`).
 
 ## Setup Checklist
 
@@ -16,6 +19,7 @@ Quick-reference for server-side analysis (SDK 5.1). Read before running GP/stati
 - [ ] `try/catch` around `waitForJobCompletion()`: failures reject with the JobInfo.
 - [ ] Find outputs by `paramName`.
 - [ ] Statistics queries, never client-side sums.
+- [ ] Leave `maxUrlLength` at its default for GP calls with feature inputs (long ones switch to POST).
 
 ## Anti-patterns (one-liner reminders)
 
@@ -23,6 +27,8 @@ Quick-reference for server-side analysis (SDK 5.1). Read before running GP/stati
 - ❌ A number for a `GPLinearUnit`, a `Graphic` for a feature set.
 - ❌ Checking `jobStatus` after `await waitForJobCompletion()` instead of catching.
 - ❌ `execute` on an async GP service.
+- ❌ `maxUrlLength: 0` on a GP call with a large `FeatureSet` (`Failed to fetch`).
+- ❌ `num` + `distance` as "nearest" without `outDistance` (not sorted by distance).
 
 ## Files in This Skill
 

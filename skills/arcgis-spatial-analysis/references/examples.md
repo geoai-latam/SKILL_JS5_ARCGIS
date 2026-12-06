@@ -65,3 +65,33 @@ const { features } = await layer.queryFeatures(q);
 
 - `outStatistics` + `groupByFieldsForStatistics` aggregates server-side, over every row (no 1000-row cap).
 - Returns one feature per group, with `geometry` `null`.
+
+---
+
+## Example 4: The five nearest features (5.2)
+
+**Use case:** the five cities closest to a point, nearest first.
+
+```typescript
+import FeatureLayer from "@arcgis/core/layers/FeatureLayer.js";
+import OutDistance from "@arcgis/core/rest/support/OutDistance.js";
+import Point from "@arcgis/core/geometry/Point.js";
+
+const layer = new FeatureLayer({ url: citiesUrl });
+await layer.load();
+if (!layer.capabilities?.query.supportsOutDistance) throw new Error("Server cannot sort by distance");
+const q = layer.createQuery();
+q.geometry = new Point({ longitude: -77.0369, latitude: 38.9072 });
+q.distance = 100;
+q.units = "kilometers";
+q.num = 5;
+q.outFields = ["NAME"];
+q.outDistance = new OutDistance({ returnDistance: true, order: "ascending" });
+const rows = (await layer.queryFeatures(q)).features.map((f) => [f.attributes.NAME, f.distance]);
+```
+
+**Notes:**
+
+- Measured with 5.2.12: Washington, Arlington, Takoma Park, Chillum, Alexandria; without `outDistance` the same
+  query returned 5 cities in no distance order.
+- On a WGS84 service `distance` is in degrees (ranking only); see `arcgis-layers` for units.

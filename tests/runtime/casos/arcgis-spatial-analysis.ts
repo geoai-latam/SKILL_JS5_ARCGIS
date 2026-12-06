@@ -4,12 +4,20 @@ import LinearUnit from "@arcgis/core/rest/support/LinearUnit.js";
 import Graphic from "@arcgis/core/Graphic.js";
 import Point from "@arcgis/core/geometry/Point.js";
 import FeatureLayer from "@arcgis/core/layers/FeatureLayer.js";
+import OutDistance from "@arcgis/core/rest/support/OutDistance.js";
+import esriConfig from "@arcgis/core/config.js";
 import { intento } from "./_util.ts";
 
 // Public sample GP services: Viewshed is synchronous, 911 Calls Hotspot asynchronous.
 const VIEWSHED = "https://sampleserver6.arcgisonline.com/arcgis/rest/services/Elevation/ESRI_Elevation_World/GPServer/Viewshed";
 const HOTSPOT = "https://sampleserver6.arcgisonline.com/arcgis/rest/services/911CallsHotspot/GPServer/911%20Calls%20Hotspot";
 const CIUDADES = "https://sampleserver6.arcgisonline.com/arcgis/rest/services/USA/MapServer/0";
+// ArcGIS Online hosted layer (SR 4326) that advertises supportsOutDistance (5.2 Query.outDistance).
+const CIUDADES_AGOL = "https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/USA_Major_Cities_/FeatureServer/0";
+const espera = (ms = 300) => new Promise((ok) => setTimeout(ok, ms));
+// GET requests carry the parameters in the URL, so a marker in a parameter shows up in Resource Timing; a POST does not.
+const porGet = (marca: string) => performance.getEntriesByType("resource").some((e) => e.name.includes("GPServer") && e.name.includes(marca));
+const obsLargo = (marca: string, n: number) => new FeatureSet({ features: [new Graphic({ geometry: new Point({ longitude: -122.42, latitude: 37.77 }), attributes: { nota: `${marca}${"x".repeat(n)}` } })] });
 const obs = () => new FeatureSet({ features: [new Graphic({ geometry: new Point({ longitude: -122.42, latitude: 37.77 }) })] });
 const fallo = (e: unknown) => { const x = e as { name?: string; message?: string; details?: { messages?: unknown[] } }; return `${x.name}: ${x.message?.slice(0, 120)}`; };
 type Res = { results: Array<{ paramName: string; dataType: string; value: { features?: unknown[] } }>; messages: unknown[] };
@@ -72,6 +80,64 @@ export async function run() {
     await intento("Repetición: execute con la instancia FeatureSet (en caliente)", async () => {
       const t = performance.now();
       return geoprocessor.execute(VIEWSHED, { Input_Observation_Point: obs(), Viewshed_Distance: new LinearUnit({ distance: 5, units: "kilometers" }) }).then((r) => `resolvió en ${Math.round(performance.now() - t)} ms: polígonos=${(r as Res).results[0]?.value.features?.length}`, fallo);
+    }),
+    await intento("5.2 maxUrlLength en GP: ¿execute va por GET o POST? (entrada corta y entrada de ~3000 caracteres)", async () => {
+      performance.setResourceTimingBufferSize(10000); performance.clearResourceTimings();
+      const km = new LinearUnit({ distance: 5, units: "kilometers" });
+      const corre = async (marca: string, n: number, ro?: object) => {
+        const t = performance.now();
+        const r = await geoprocessor.execute(VIEWSHED, { Input_Observation_Point: obsLargo(marca, n), Viewshed_Distance: km }, undefined, ro as never)
+          .then((x) => `${(x as Res).results[0]?.value.features?.length} polígonos`, fallo);
+        await espera();
+        return `${r} · ${porGet(marca) ? "GET" : "POST"} · ${Math.round(performance.now() - t)} ms`;
+      };
+      return [
+        `esriConfig.request.maxUrlLength=${esriConfig.request.maxUrlLength}`,
+        `corta por defecto: ${await corre("gpAcorta", 10)}`,
+        `~3000 por defecto: ${await corre("gpBlarga", 3000)}`,
+        `~3000 con maxUrlLength 0: ${await corre("gpClarga", 3000, { maxUrlLength: 0 })}`,
+        `~20000 con maxUrlLength 0: ${await corre("gpDenorme", 20000, { maxUrlLength: 0 })}`,
+        `~20000 por defecto: ${await corre("gpEenorme", 20000)}`,
+      ].join(" · ");
+    }),
+    await intento("5.2 maxUrlLength en submitJob: Query de más de 2000 caracteres", async () => {
+      performance.setResourceTimingBufferSize(10000);
+      const corta = "(\"DATE\" > date '1998-01-01 00:00:00' AND \"DATE\" < date '1998-01-31 00:00:00')";
+      // Same filter, padded with OR clauses that match nothing, so the result does not change.
+      const larga = `${corta} OR (${Array.from({ length: 60 }, (_, i) => `"DATE" = date '1901-01-${String((i % 28) + 1).padStart(2, "0")} 00:00:00'`).join(" OR ")})`;
+      const corre = async (query: string, ro?: object) => {
+        performance.clearResourceTimings();
+        const job = await geoprocessor.submitJob(HOTSPOT, { Query: query }, undefined, ro as never);
+        await espera();
+        const metodo = performance.getEntriesByType("resource").some((e) => e.name.includes("/submitJob?")) ? "GET" : "POST";
+        const fin = await job.waitForJobCompletion({ interval: 1500 }).then((j) => j.jobStatus, (e) => `rechazó: ${(e as { jobStatus?: string }).jobStatus}`);
+        return `${metodo} · ${fin}`;
+      };
+      return `larga (${larga.length}) por defecto: ${await corre(larga)}`;
+    }),
+    await intento("5.2 maxUrlLength 0 en submitJob con la misma Query larga", async () => {
+      performance.setResourceTimingBufferSize(10000); performance.clearResourceTimings();
+      const corta = "(\"DATE\" > date '1998-01-01 00:00:00' AND \"DATE\" < date '1998-01-31 00:00:00')";
+      const larga = `${corta} OR (${Array.from({ length: 60 }, (_, i) => `"DATE" = date '1901-01-${String((i % 28) + 1).padStart(2, "0")} 00:00:00'`).join(" OR ")})`;
+      const job = await geoprocessor.submitJob(HOTSPOT, { Query: larga }, undefined, { maxUrlLength: 0 });
+      await espera();
+      const metodo = performance.getEntriesByType("resource").some((e) => e.name.includes("/submitJob?")) ? "GET" : "POST";
+      const fin = await job.waitForJobCompletion({ interval: 1500 }).then((j) => j.jobStatus, (e) => `rechazó: ${(e as { jobStatus?: string }).jobStatus}`);
+      return `${metodo} · ${fin}`;
+    }),
+    await intento("5.2 los 5 más cercanos: num + distance sin outDistance vs con Query.outDistance", async () => {
+      const l = new FeatureLayer({ url: CIUDADES_AGOL });
+      const centro = new Point({ longitude: -77.0369, latitude: 38.9072 });
+      const base = () => { const q = l.createQuery(); q.geometry = centro; q.distance = 100; q.units = "kilometers"; q.outFields = ["NAME"]; q.returnGeometry = false; q.num = 5; return q; };
+      const ingenua = await l.queryFeatures(base());
+      const q = base();
+      q.outDistance = new OutDistance({ returnDistance: true, order: "ascending" });
+      const cercanas = await l.queryFeatures(q);
+      const todas = base(); todas.num = 2000;
+      todas.outDistance = new OutDistance({ returnDistance: true, order: "ascending" });
+      const n = (await l.queryFeatures(todas)).features.length;
+      const nombres = (fs: { features: Array<{ attributes: Record<string, unknown> }> }) => fs.features.map((f) => f.attributes.NAME).join(", ");
+      return `en 100 km hay ${n} ciudades · sin outDistance: ${nombres(ingenua)} · con outDistance: ${nombres(cercanas)} · distance=${cercanas.features.map((f) => f.distance?.toFixed(3)).join(",")} (grados: servicio 4326) · ordenado=${cercanas.features.every((f, i, a) => i === 0 || (a[i - 1].distance ?? 0) <= (f.distance ?? 0))}`;
     }),
   ];
 }
