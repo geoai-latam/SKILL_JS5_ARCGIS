@@ -7,7 +7,7 @@
 ### Anti-pattern
 
 ```typescript
-intersectionOperator.execute(webMercatorGeom, wgs84Geom);
+intersectionExecute(webMercatorGeom, wgs84Geom);
 ```
 
 ### Correct
@@ -31,14 +31,14 @@ An overlay that is always empty; compare `geometry.spatialReference.wkid` of bot
 ### Anti-pattern
 
 ```typescript
-const poly = bufferOperator.execute(g, 100);
+const poly = bufferExecute(g, 100);
 useIt(poly); // poly may be null/undefined
 ```
 
 ### Correct
 
 ```typescript
-const poly = bufferOperator.execute(g, 100);
+const poly = bufferExecute(g, 100);
 if (poly) useIt(poly);
 ```
 
@@ -57,14 +57,14 @@ Runtime errors on null geometry.
 ### Anti-pattern
 
 ```typescript
-areaOperator.execute(bigPolygonInWebMercator, { unit: "square-kilometers" });
+areaExecute(bigPolygonInWebMercator, { unit: "square-kilometers" });
 ```
 
 ### Correct
 
 ```typescript
-await geodeticAreaOperator.load();
-geodeticAreaOperator.execute(bigPolygonInWebMercator, { unit: "square-kilometers" });
+await geodeticAreaLoad();
+geodeticAreaExecute(bigPolygonInWebMercator, { unit: "square-kilometers" });
 ```
 
 ### Impact
@@ -83,14 +83,14 @@ Areas that look right near the equator and wrong at high latitudes.
 ### Anti-pattern
 
 ```typescript
-geodeticLengthOperator.execute(route, { unit: "kilometers" });
+geodeticLengthExecute(route, { unit: "kilometers" });
 ```
 
 ### Correct
 
 ```typescript
-await geodeticLengthOperator.load();
-geodeticLengthOperator.execute(route, { unit: "kilometers" });
+await geodeticLengthLoad();
+geodeticLengthExecute(route, { unit: "kilometers" });
 ```
 
 ### Impact
@@ -115,8 +115,8 @@ geometryEngine.union(polygons);
 ### Correct
 
 ```typescript
-import * as unionOperator from "@arcgis/core/geometry/operators/unionOperator.js";
-unionOperator.executeMany(polygons);
+import { unionExecuteMany } from "@arcgis/core/geometry/operators/unionOperator.js";
+unionExecuteMany(polygons);
 ```
 
 ### Impact

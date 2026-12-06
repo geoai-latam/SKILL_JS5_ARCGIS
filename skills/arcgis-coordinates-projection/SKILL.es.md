@@ -45,14 +45,14 @@ Cada geometría tiene una spatial reference; mezclar sistemas requiere reproyecc
 ## Inicio Rápido
 
 ```typescript
-import * as projectOperator from "@arcgis/core/geometry/operators/projectOperator.js";
+import { projectExecute, projectIsLoaded, projectLoad } from "@arcgis/core/geometry/operators/projectOperator.js";
 import SpatialReference from "@arcgis/core/geometry/SpatialReference.js";
 import Point from "@arcgis/core/geometry/Point.js";
 
-if (!projectOperator.isLoaded()) await projectOperator.load();
+if (!projectIsLoaded()) await projectLoad();
 const bogota = new Point({ longitude: -74.0761, latitude: 4.5981 }); // x = lon, y = lat
 // MAGNA-SIRGAS / Origen-Nacional, Colombia's official plane system since 2020
-const plano = projectOperator.execute(bogota, new SpatialReference({ wkid: 9377 }));
+const plano = projectExecute(bogota, new SpatialReference({ wkid: 9377 }));
 ```
 
 ## Árbol de Decisión
@@ -128,13 +128,13 @@ conocen WGS84 ↔ Web Mercator y no validan la entrada (ver los pitfalls).
 
 ```typescript
 // ❌ Anti-patrón
-projectOperator.execute(geom, outSR); // motor sin cargar
+projectExecute(geom, outSR); // motor sin cargar
 ```
 
 ```typescript
 // ✅ Correcto
-if (!projectOperator.isLoaded()) await projectOperator.load();
-projectOperator.execute(geom, outSR);
+if (!projectIsLoaded()) await projectLoad();
+projectExecute(geom, outSR);
 ```
 
 **Impacto:** medido con 5.1.27: lanza `p is not a function`, que no señala el `load()` que falta.
@@ -143,14 +143,14 @@ projectOperator.execute(geom, outSR);
 
 ```typescript
 // ❌ Anti-patrón
-intersectsOperator.execute(poly4326, poly3857);
+intersectsExecute(poly4326, poly3857);
 ```
 
 ```typescript
 // ✅ Correcto
-if (!projectOperator.isLoaded()) await projectOperator.load();
-const same = projectOperator.execute(poly4326, poly3857.spatialReference)!;
-intersectsOperator.execute(same, poly3857);
+if (!projectIsLoaded()) await projectLoad();
+const same = projectExecute(poly4326, poly3857.spatialReference)!;
+intersectsExecute(same, poly3857);
 ```
 
 **Impacto:** medido: para el mismo polígono en 4326 y en 3857, `intersectsOperator` devuelve `false`
@@ -167,7 +167,7 @@ const p = new Point({ x: -74.0761, y: 4.5981, spatialReference: { wkid: 4326 } }
 // ✅ Correcto
 const src = new Point({ x: -74.0761, y: 4.5981, spatialReference: { wkid: 4218 } });
 const t = geographicTransformationUtils.getTransformation(src.spatialReference, SpatialReference.WGS84, aoi);
-const p = projectOperator.execute(src, SpatialReference.WGS84, { geographicTransformation: t });
+const p = projectExecute(src, SpatialReference.WGS84, { geographicTransformation: t });
 ```
 
 **Impacto:** medido: 492 m de corrimiento en Bogotá. La cartografía colombiana antigua (y los datos

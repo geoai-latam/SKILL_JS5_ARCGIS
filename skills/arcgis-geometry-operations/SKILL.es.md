@@ -45,12 +45,12 @@ El SDK calcula geometría localmente (buffers, overlays, relaciones y mediciones
 ## Inicio Rápido
 
 ```typescript
-import * as geodesicBufferOperator from "@arcgis/core/geometry/operators/geodesicBufferOperator.js";
+import { geodesicBufferExecute, geodesicBufferLoad } from "@arcgis/core/geometry/operators/geodesicBufferOperator.js";
 import Point from "@arcgis/core/geometry/Point.js";
 
-await geodesicBufferOperator.load(); // los operadores geodésicos lanzan error sin esto
+await geodesicBufferLoad(); // los operadores geodésicos lanzan error sin esto
 const bogota = new Point({ longitude: -74.08, latitude: 4.6 });
-const ring = geodesicBufferOperator.execute(bogota, 1000, { unit: "meters" });
+const ring = geodesicBufferExecute(bogota, 1000, { unit: "meters" });
 ```
 
 Medido con 5.1.27: el área geodésica del anillo es 3,138 km² (un círculo de 1 km da 3,142). El
@@ -129,14 +129,14 @@ de 1000 m cubre 3,099 km² en Bogotá (1,4 % menos) y 0,787 km² a 60°N (75 % m
 
 ```typescript
 // ❌ Anti-patrón
-bufferOperator.execute(latLonPoint, 1000, { unit: "meters" });
+bufferExecute(latLonPoint, 1000, { unit: "meters" });
 ```
 
 ```typescript
 // ✅ Correcto
-import * as geodesicBufferOperator from "@arcgis/core/geometry/operators/geodesicBufferOperator.js";
-await geodesicBufferOperator.load();
-geodesicBufferOperator.execute(latLonPoint, 1000, { unit: "meters" });
+import { geodesicBufferExecute, geodesicBufferLoad } from "@arcgis/core/geometry/operators/geodesicBufferOperator.js";
+await geodesicBufferLoad();
+geodesicBufferExecute(latLonPoint, 1000, { unit: "meters" });
 ```
 
 **Impacto:** medido: no distorsiona; lanza "Unable to convert from a linear unit to an angular
@@ -146,13 +146,13 @@ unit". Olvidar el `load()` en la versión correcta también lanza error.
 
 ```typescript
 // ❌ Anti-patrón
-areaOperator.execute(bowtie); // un anillo en forma de ocho
+areaExecute(bowtie); // un anillo en forma de ocho
 ```
 
 ```typescript
 // ✅ Correcto
-const clean = simplifyOperator.isSimple(bowtie) ? bowtie : simplifyOperator.execute(bowtie);
-areaOperator.execute(clean as Polygon);
+const clean = simplifyIsSimple(bowtie) ? bowtie : simplifyExecute(bowtie);
+areaExecute(clean as Polygon);
 ```
 
 **Impacto:** medido sobre un moño de 10×10: el área del anillo crudo es **0** (los dos lóbulos se
@@ -163,7 +163,7 @@ los dos casos.
 
 ```typescript
 // ❌ Anti-patrón
-const buffers = bufferOperator.executeMany(bigGeoms, distances, { union: true }); // "va en lote"
+const buffers = bufferExecuteMany(bigGeoms, distances, { union: true }); // "va en lote"
 ```
 
 ```typescript

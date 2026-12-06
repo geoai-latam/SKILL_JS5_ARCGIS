@@ -45,14 +45,14 @@ Every geometry has a spatial reference; mixing systems requires reprojection.
 ## Quick Start
 
 ```typescript
-import * as projectOperator from "@arcgis/core/geometry/operators/projectOperator.js";
+import { projectExecute, projectIsLoaded, projectLoad } from "@arcgis/core/geometry/operators/projectOperator.js";
 import SpatialReference from "@arcgis/core/geometry/SpatialReference.js";
 import Point from "@arcgis/core/geometry/Point.js";
 
-if (!projectOperator.isLoaded()) await projectOperator.load();
+if (!projectIsLoaded()) await projectLoad();
 const bogota = new Point({ longitude: -74.0761, latitude: 4.5981 }); // x = lon, y = lat
 // MAGNA-SIRGAS / Origen-Nacional, Colombia's official plane system since 2020
-const plano = projectOperator.execute(bogota, new SpatialReference({ wkid: 9377 }));
+const plano = projectExecute(bogota, new SpatialReference({ wkid: 9377 }));
 ```
 
 ## Decision Tree
@@ -128,13 +128,13 @@ only know WGS84 ↔ Web Mercator and do not validate their input (see the pitfal
 
 ```typescript
 // ❌ Anti-pattern
-projectOperator.execute(geom, outSR); // engine not loaded yet
+projectExecute(geom, outSR); // engine not loaded yet
 ```
 
 ```typescript
 // ✅ Correct
-if (!projectOperator.isLoaded()) await projectOperator.load();
-projectOperator.execute(geom, outSR);
+if (!projectIsLoaded()) await projectLoad();
+projectExecute(geom, outSR);
 ```
 
 **Impact:** measured with 5.1.27: it throws `p is not a function`, which does not point at the
@@ -144,14 +144,14 @@ missing `load()`.
 
 ```typescript
 // ❌ Anti-pattern
-intersectsOperator.execute(poly4326, poly3857);
+intersectsExecute(poly4326, poly3857);
 ```
 
 ```typescript
 // ✅ Correct
-if (!projectOperator.isLoaded()) await projectOperator.load();
-const same = projectOperator.execute(poly4326, poly3857.spatialReference)!;
-intersectsOperator.execute(same, poly3857);
+if (!projectIsLoaded()) await projectLoad();
+const same = projectExecute(poly4326, poly3857.spatialReference)!;
+intersectsExecute(same, poly3857);
 ```
 
 **Impact:** measured: for the very same polygon in 4326 and in 3857, `intersectsOperator` returns
@@ -168,7 +168,7 @@ const p = new Point({ x: -74.0761, y: 4.5981, spatialReference: { wkid: 4326 } }
 // ✅ Correct
 const src = new Point({ x: -74.0761, y: 4.5981, spatialReference: { wkid: 4218 } });
 const t = geographicTransformationUtils.getTransformation(src.spatialReference, SpatialReference.WGS84, aoi);
-const p = projectOperator.execute(src, SpatialReference.WGS84, { geographicTransformation: t });
+const p = projectExecute(src, SpatialReference.WGS84, { geographicTransformation: t });
 ```
 
 **Impact:** measured: 492 m off in Bogotá. Old Colombian cartography (and NAD27, PSAD56, SAD69

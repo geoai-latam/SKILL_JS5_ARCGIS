@@ -7,15 +7,15 @@
 ### Anti-pattern
 
 ```typescript
-for (const g of geoms) { await projectOperator.load(); projectOperator.execute(g, sr); }
+for (const g of geoms) { await projectLoad(); projectExecute(g, sr); }
 // and executeMany with geometries in different SRs
 ```
 
 ### Correct
 
 ```typescript
-if (!projectOperator.isLoaded()) await projectOperator.load();
-const out = projectOperator.executeMany(geoms, sr); // all geoms in one SR
+if (!projectIsLoaded()) await projectLoad();
+const out = projectExecuteMany(geoms, sr); // all geoms in one SR
 ```
 
 ### Impact
@@ -42,8 +42,8 @@ const polo = webMercatorUtils.geographicToWebMercator(new Point({ x: 0, y: 90 })
 ### Correct
 
 ```typescript
-if (!projectOperator.isLoaded()) await projectOperator.load();
-const wm = projectOperator.execute(pointInMagnaSirgas4686, SpatialReference.WebMercator);
+if (!projectIsLoaded()) await projectLoad();
+const wm = projectExecute(pointInMagnaSirgas4686, SpatialReference.WebMercator);
 ```
 
 ### Impact
@@ -89,13 +89,13 @@ Points on the wrong continent; use `longitude`/`latitude` names instead of `x`/`
 ### Anti-pattern
 
 ```typescript
-projectOperator.execute(geom, geom.spatialReference); // no-op cost
+projectExecute(geom, geom.spatialReference); // no-op cost
 ```
 
 ### Correct
 
 ```typescript
-if (geom.spatialReference.wkid !== targetWkid) projectOperator.execute(geom, targetSR);
+if (geom.spatialReference.wkid !== targetWkid) projectExecute(geom, targetSR);
 ```
 
 ### Impact

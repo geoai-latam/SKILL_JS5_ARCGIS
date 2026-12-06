@@ -23,11 +23,11 @@ const wm = webMercatorUtils.geographicToWebMercator(new Point({ longitude: -74.0
 **Use case:** reproject to Colombia's official plane system (MAGNA-SIRGAS / Origen-Nacional, 9377).
 
 ```typescript
-import * as projectOperator from "@arcgis/core/geometry/operators/projectOperator.js";
+import { projectExecute, projectIsLoaded, projectLoad } from "@arcgis/core/geometry/operators/projectOperator.js";
 import SpatialReference from "@arcgis/core/geometry/SpatialReference.js";
 
-if (!projectOperator.isLoaded()) await projectOperator.load();
-const projected = projectOperator.execute(geom, new SpatialReference({ wkid: 9377 }));
+if (!projectIsLoaded()) await projectLoad();
+const projected = projectExecute(geom, new SpatialReference({ wkid: 9377 }));
 ```
 
 **Notes:**
@@ -43,10 +43,10 @@ const projected = projectOperator.execute(geom, new SpatialReference({ wkid: 937
 **Use case:** ensure two geometries share an SR before overlay.
 
 ```typescript
-import * as projectOperator from "@arcgis/core/geometry/operators/projectOperator.js";
+import { projectExecute, projectIsLoaded, projectLoad } from "@arcgis/core/geometry/operators/projectOperator.js";
 
-if (!projectOperator.isLoaded()) await projectOperator.load();
-const aligned = projectOperator.execute(geomA, geomB.spatialReference);
+if (!projectIsLoaded()) await projectLoad();
+const aligned = projectExecute(geomA, geomB.spatialReference);
 ```
 
 **Notes:**
@@ -61,17 +61,17 @@ const aligned = projectOperator.execute(geomA, geomB.spatialReference);
 **Use case:** bring old Colombian data in Bogotá 1975 (4218) to WGS84.
 
 ```typescript
-import * as projectOperator from "@arcgis/core/geometry/operators/projectOperator.js";
+import { projectExecute, projectLoad } from "@arcgis/core/geometry/operators/projectOperator.js";
 import * as geographicTransformationUtils from "@arcgis/core/geometry/operators/support/geographicTransformationUtils.js";
 import SpatialReference from "@arcgis/core/geometry/SpatialReference.js";
 import Extent from "@arcgis/core/geometry/Extent.js";
 
-await Promise.all([projectOperator.load(), geographicTransformationUtils.load()]);
+await Promise.all([projectLoad(), geographicTransformationUtils.load()]);
 const inSR = new SpatialReference({ wkid: 4218 });
 const aoi = new Extent({ xmin: -79, ymin: -4.3, xmax: -66.8, ymax: 12.5, spatialReference: SpatialReference.WGS84 });
 const candidatas = geographicTransformationUtils.getTransformations(inSR, SpatialReference.WGS84, aoi);
 const elegida = candidatas[0]; // check its steps' wkid against your data's documentation
-const wgs84 = projectOperator.execute(geom, SpatialReference.WGS84, { geographicTransformation: elegida });
+const wgs84 = projectExecute(geom, SpatialReference.WGS84, { geographicTransformation: elegida });
 ```
 
 **Notes:**

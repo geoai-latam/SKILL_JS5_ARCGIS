@@ -45,12 +45,12 @@ The SDK computes geometry locally (buffers, overlays, relationships, measurement
 ## Quick Start
 
 ```typescript
-import * as geodesicBufferOperator from "@arcgis/core/geometry/operators/geodesicBufferOperator.js";
+import { geodesicBufferExecute, geodesicBufferLoad } from "@arcgis/core/geometry/operators/geodesicBufferOperator.js";
 import Point from "@arcgis/core/geometry/Point.js";
 
-await geodesicBufferOperator.load(); // geodesic/geodetic operators throw without it
+await geodesicBufferLoad(); // geodesic/geodetic operators throw without it
 const bogota = new Point({ longitude: -74.08, latitude: 4.6 });
-const ring = geodesicBufferOperator.execute(bogota, 1000, { unit: "meters" });
+const ring = geodesicBufferExecute(bogota, 1000, { unit: "meters" });
 ```
 
 Measured with 5.1.27: the ring's geodetic area is 3.138 km² (a 1 km circle is 3.142). The planar
@@ -128,14 +128,14 @@ Mercator it uses projected meters, which grow with latitude: measured, a planar 
 
 ```typescript
 // ❌ Anti-pattern
-bufferOperator.execute(latLonPoint, 1000, { unit: "meters" });
+bufferExecute(latLonPoint, 1000, { unit: "meters" });
 ```
 
 ```typescript
 // ✅ Correct
-import * as geodesicBufferOperator from "@arcgis/core/geometry/operators/geodesicBufferOperator.js";
-await geodesicBufferOperator.load();
-geodesicBufferOperator.execute(latLonPoint, 1000, { unit: "meters" });
+import { geodesicBufferExecute, geodesicBufferLoad } from "@arcgis/core/geometry/operators/geodesicBufferOperator.js";
+await geodesicBufferLoad();
+geodesicBufferExecute(latLonPoint, 1000, { unit: "meters" });
 ```
 
 **Impact:** measured: it does not distort; it throws "Unable to convert from a linear unit to an
@@ -145,13 +145,13 @@ angular unit". Forgetting `load()` in the correct version also throws.
 
 ```typescript
 // ❌ Anti-pattern
-areaOperator.execute(bowtie); // a figure-eight ring
+areaExecute(bowtie); // a figure-eight ring
 ```
 
 ```typescript
 // ✅ Correct
-const clean = simplifyOperator.isSimple(bowtie) ? bowtie : simplifyOperator.execute(bowtie);
-areaOperator.execute(clean as Polygon);
+const clean = simplifyIsSimple(bowtie) ? bowtie : simplifyExecute(bowtie);
+areaExecute(clean as Polygon);
 ```
 
 **Impact:** measured on a 10×10 bowtie: the area of the raw ring is **0** (the two lobes cancel);
@@ -161,7 +161,7 @@ after `simplifyOperator` it is 2 rings and 50. The intersection with a box gave 
 
 ```typescript
 // ❌ Anti-pattern
-const buffers = bufferOperator.executeMany(bigGeoms, distances, { union: true }); // "it's batched"
+const buffers = bufferExecuteMany(bigGeoms, distances, { union: true }); // "it's batched"
 ```
 
 ```typescript
