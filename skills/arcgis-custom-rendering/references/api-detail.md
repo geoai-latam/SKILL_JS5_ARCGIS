@@ -89,3 +89,4 @@ instance from a layer's `createLayerView(view)`.
 | `requestRender()` | Ask for another frame |
 | `bindRenderTarget()` / `getRenderTarget()` | The framebuffer to draw into |
 | `tiles` | Tiles currently visible (tiled layer views) |
+| `hitTest(mapPoint, hitTarget)` | Implement to answer `MapView.hitTest()`; resolves `ViewHit[]`. In 5.2 `hitTarget` is a `ScreenPoint`, `ScreenRect` or (new) `ScreenPolygon` (typings; not measured) |

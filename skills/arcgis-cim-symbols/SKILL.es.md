@@ -88,7 +88,8 @@ const symbol = new CIMSymbol({
    - Sí → usa CIM primitive overrides.
 
 4. **¿Una etiqueta que apunta a su feature (globo, línea guía), un halo o un marcador en porción de torta?**
-   - Sí → callout de texto CIM en el símbolo de la etiqueta, `haloSize`/`haloSymbol`, `CIMGeometricEffectCircularSector` (5.2).
+   - Sí → callout de texto CIM en el símbolo de la etiqueta, `haloSize`/`haloSymbol`,
+     `CIMGeometricEffectCircularSector` (5.2).
 
 **Default:** símbolos simples primero; usa CIM solo cuando se requiere apilar capas.
 
@@ -184,7 +185,6 @@ layer.labelingInfo = [new LabelClass({
 
 Medido con 5.2.12: el globo pintó 640 píxeles de fondo; con un `CIMSimpleLineCallout`, `offsetDistance: 40` movió el
 texto de (30, −14) a (83, −67) px y dibujó la línea guía (180 px verdes). Sin callout, `offsetDistance` no cambió nada.
-
 
 ## Pitfalls Comunes (Top 3)
 

@@ -151,11 +151,10 @@ const symbol = new LineSymbol3D({
 ### Impact
 
 Measured with 5.2.12 from straight above: without `worldSized` the line was 132 px wide at 3 km and at 6 km (screen
-size); with it, 12 px at 3 km and 5 px at 6 km (it shrinks with distance, like the ground). `dashTemplate: [4, 4]` gave 5
-dashes in the view; the solid line gave 1.
+size); with it, 12 px at 3 km and 5 px at 6 km (it shrinks with distance, like the ground).
+`dashTemplate: [4, 4]` gave 5 dashes in the view; the solid line gave 1.
 
 ### Diagnosis
 
 A line that keeps the same pixel width as you zoom is in points. `PathSymbol3DLayer` is always in meters and ignores
 `worldSized`.
-

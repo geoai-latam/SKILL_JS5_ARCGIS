@@ -20,7 +20,7 @@ const frame = { xmin: 0, ymin: 0, xmax: 16, ymax: 16 };
 
 ### Impact
 
-The frame does not clip. Measured with 5.1.27: the same marker at `size: 20` paints 27 px with the
+The frame does not clip. Measured with 5.2.12: the same marker at `size: 20` paints 27 px with the
 geometry inside the frame and 120 px with it outside.
 
 ### Diagnosis
@@ -129,3 +129,58 @@ Time lost on a non-cause. Keep `enable: true` anyway: the typings require it.
 ### Diagnosis
 
 `symbolUtils.renderPreviewHTML(symbol)` on the symbol alone tells whether the JSON paints at all.
+
+---
+
+## Pitfall 6: A full-circle `CIMGeometricEffectCircularSector`
+
+### Anti-pattern
+
+```typescript
+const effects = [{ type: "CIMGeometricEffectCircularSector", startAngle: 0, endAngle: 360, radius: 20 }];
+```
+
+### Correct
+
+```typescript
+// A full disc: a circle polygon, or two sectors (0–180 and 180–360)
+const effects = [{ type: "CIMGeometricEffectCircularSector", startAngle: 0, endAngle: 180, radius: 20 }];
+```
+
+### Impact
+
+Measured with 5.2.12: 0–90° with `radius: 20` drew 3332 px, 0–360° drew 0 px. Putting the effect in
+`CIMVectorMarker.effects` instead of the fill of its `markerGraphic` was ignored (the plain frame square drew, 2809 px).
+
+### Diagnosis
+
+The marker disappears exactly when the angles span a whole turn.
+
+---
+
+## Pitfall 7: `haloSize` without `haloSymbol`
+
+### Anti-pattern
+
+```typescript
+const point = { type: "CIMPointSymbol", haloSize: 4, symbolLayers: [] };
+```
+
+### Correct
+
+```typescript
+const point = {
+  type: "CIMPointSymbol",
+  haloSize: 4,
+  haloSymbol: { type: "CIMPolygonSymbol", symbolLayers: [{ type: "CIMSolidFill", enable: true, color: [0, 0, 255, 255] }] },
+  symbolLayers: [],
+};
+```
+
+### Impact
+
+Measured with 5.2.12: with the blue `haloSymbol`, 796 blue px around the marker; without it, no halo and no error.
+
+### Diagnosis
+
+No halo and nothing in the console: check that both properties are set.

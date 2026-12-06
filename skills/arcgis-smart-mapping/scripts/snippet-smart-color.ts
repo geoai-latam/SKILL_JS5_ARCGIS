@@ -1,5 +1,5 @@
 // snippet-smart-color.ts — generate a data-driven color renderer with Smart Mapping.
-// Smoke-tested (SDK 5.1).
+// Smoke-tested (SDK 5.2).
 import type FeatureLayer from "@arcgis/core/layers/FeatureLayer.js";
 import type MapView from "@arcgis/core/views/MapView.js";
 import * as colorRendererCreator from "@arcgis/core/smartMapping/renderers/color.js";

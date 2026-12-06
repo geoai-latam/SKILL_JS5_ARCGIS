@@ -7,7 +7,12 @@
     "How do I make a complex cartographic symbol in ArcGIS?",
     "Use primitive overrides on a CIM symbol",
     "¿Cómo creo un símbolo CIM multi-capa?",
-    "Necesito un marcador personalizado con CIMSymbol"
+    "Necesito un marcador personalizado con CIMSymbol",
+    "Add a balloon callout to a CIM text symbol in ArcGIS 5.2",
+    "Draw a pie-slice CircularSector geometric effect on a CIM marker",
+    "Add a halo to a CIM text symbol label",
+    "Agregar un globo (balloon callout) a una etiqueta CIM en el SDK 5.2",
+    "Dibujar un sector circular con el efecto CIMGeometricEffectCircularSector"
   ],
   "should_not_trigger": [
     "Color a layer by category",

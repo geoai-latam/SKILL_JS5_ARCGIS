@@ -160,4 +160,3 @@ Accessor: subclass it with `createSubclass` (or `@subclass` from `core/accessorS
 ### Diagnosis
 
 The error comes from `new`, before any frame.
-

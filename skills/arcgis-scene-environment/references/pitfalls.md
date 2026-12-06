@@ -1,7 +1,7 @@
 # Extended Pitfalls: Scene Environment
 
 > Extends the Top 3 in SKILL.md. Format: Anti-pattern / Correct / Impact / Diagnosis.
-> Measured with 5.1.27 in `tests/runtime/casos/arcgis-scene-environment.ts`.
+> Measured with 5.2.12 in `tests/runtime/casos/arcgis-scene-environment.ts`.
 
 ## Pitfall 1: Dates without an explicit time zone
 
@@ -126,3 +126,63 @@ after construction.
 ### Diagnosis
 
 Low frame rate with shadows or weather on; lower the profile or turn one off.
+
+---
+
+## Pitfall 6: Using `view.timeZone` to set the sun's local time
+
+### Anti-pattern
+
+```typescript
+view.timeZone = "Asia/Tokyo"; // expecting the sun to move to Tokyo time
+```
+
+### Correct
+
+```typescript
+view.environment.lighting = {
+  type: "sun",
+  date: new Date("2026-06-21T15:00:00+09:00"), // the instant, with its offset
+  cameraTrackingEnabled: false,
+};
+view.timeZone = "Asia/Tokyo"; // only how dates are displayed (time bar, popups)
+```
+
+### Impact
+
+Measured with 5.2.12: after `view.timeZone = "Asia/Tokyo"` the lighting date stayed at `2026-06-21T17:00:00Z`. The
+sun is driven by `lighting.date`; `timeZone` (5.2) only formats displayed dates.
+
+### Diagnosis
+
+Shadows do not change when the time zone changes: set `lighting.date` instead.
+
+---
+
+## Pitfall 7: Waiting on `takeScreenshot()` with global illumination on a weak GPU
+
+### Anti-pattern
+
+```typescript
+view.environment.lighting = { type: "sun", globalIllumination: true };
+const shot = await view.takeScreenshot(); // can take very long
+```
+
+### Correct
+
+```typescript
+const lighting = view.environment.lighting;
+lighting.globalIllumination = false; // turn it off for the capture if speed matters
+const shot = await view.takeScreenshot();
+lighting.globalIllumination = true;
+```
+
+### Impact
+
+Per the 5.2 docs, screenshots with global illumination use a dedicated accumulation path and take longer. Measured in
+a headless browser with software WebGL: 10 s without it; with it the call did not finish and froze the page for
+~290 s. On a real GPU the time was not measured.
+
+### Diagnosis
+
+`takeScreenshot()` hangs only when `globalIllumination` is `true`.

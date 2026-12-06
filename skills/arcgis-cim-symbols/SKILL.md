@@ -184,7 +184,6 @@ Measured with 5.2.12: the balloon painted 640 background pixels; with a `CIMSimp
 moved the text from (30, −14) to (83, −67) px and drew the leader (180 green px). Without a callout, `offsetDistance`
 changed nothing.
 
-
 ## Common Pitfalls (Top 3)
 
 ### Pitfall 1: Wrong top-level type

@@ -85,4 +85,3 @@ The result records them in `renderer.authoringInfo.visualVariables[i]`.
 
 Import `@arcgis/map-components/components/<tag>`; `updateFromRendererResult(rendererResult, histogramResult?)` fills
 `min`, `max`, `stops` and the histogram; `arcgisThumbDrag` / `arcgisThumbChange` fire on user changes.
-

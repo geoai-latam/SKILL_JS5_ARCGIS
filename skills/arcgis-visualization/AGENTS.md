@@ -10,7 +10,8 @@ Quick-reference for renderers, labels and 3D line symbols on SDK 5.2. Read befor
 4. **Point density?** → `HeatmapRenderer`, on points only.
 5. **Continuous value?** → `visualVariables` (color/size) on a `SimpleRenderer`.
 6. **Mixed-format label (2D)?** → formatting tags (`<CLR>`, `<BOL>`…) in the label expression, each one closed.
-7. **3D line in meters / custom dashes?** → `LineSymbol3D.worldSized: true`, `pattern: { type: "template", dashTemplate }`.
+7. **3D line in meters / custom dashes?** → `LineSymbol3D.worldSized: true`,
+   `pattern: { type: "template", dashTemplate }`.
 
 ## Setup Checklist
 

@@ -1,4 +1,4 @@
-// snippet-environment.ts — configure 3D lighting/atmosphere on a SceneView. Smoke-tested (SDK 5.1).
+// snippet-environment.ts — configure 3D lighting/atmosphere on a SceneView. Smoke-tested (SDK 5.2).
 import SceneView from "@arcgis/core/views/SceneView.js";
 import type Map from "@arcgis/core/Map.js";
 

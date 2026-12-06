@@ -47,7 +47,7 @@ layer.featureEffect = new FeatureEffect({
 
 ### Impact
 
-Measured with 5.1.27: without a filter **every** feature counts as included, so the whole layer gets
+Measured with 5.2.12: without a filter **every** feature counts as included, so the whole layer gets
 `includedEffect` (and `excludedEffect` never applies).
 
 ### Diagnosis

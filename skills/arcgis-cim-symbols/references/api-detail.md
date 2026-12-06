@@ -69,7 +69,18 @@ CIMSymbolReference              (primitiveOverrides live here)
 | `symbols/support/cimSymbolUtils.js` | `getCIMSymbolSize`, `scaleCIMSymbolTo`, `getCIMSymbolColor`, `applyCIMSymbolColor`, `getCIMSymbolRotation`, `applyCIMSymbolRotation` |
 | `symbols/support/symbolUtils.js` | `renderPreviewHTML(symbol)` |
 
-New in 5.1 (beta): `CIMSymbolAnimationMoveAlongLine` (on a `CIMVectorMarker` inside a
-`CIMLineSymbol`, `movementType: "Distance" | "Speed"`) and `CIMMarkerPlacementAtMeasuredUnits`.
-In 5.1.27 the `CIMSymbolAnimation` union type does not list `MoveAlongLine` yet, so a typed object
-needs a cast.
+`CIMSymbolAnimationMoveAlongLine` (on a `CIMVectorMarker` inside a `CIMLineSymbol`,
+`movementType: "Distance" | "Speed"`) and `CIMMarkerPlacementAtMeasuredUnits` arrived in 5.1 as beta and are out of
+beta in 5.2 (2D). In the 5.2.12 typings the `CIMSymbolAnimation` union type still does not list `MoveAlongLine`, so a
+typed object needs a cast.
+
+---
+
+## New in 5.2 (2D)
+
+| Property / type | Where | Notes |
+|---|---|---|
+| `haloSize` (points) + `haloSymbol` (`CIMPolygonSymbol`) | `CIMPointSymbol` | Both needed; `haloSize` alone draws nothing (measured) |
+| `CIMGeometricEffectCircularSector` (`startAngle`, `endAngle`, `radius`) | `effects` of the fill layer of a `markerGraphic` (point geometry) of a `CIMVectorMarker` | Angles counter-clockwise from east; 0–360 draws nothing (measured) |
+| `CIMBalloonCallout`, `CIMPointSymbolCallout`, `CIMSimpleLineCallout`, `CIMBackgroundCallout` | `CIMTextSymbol.callout` of a label symbol | Typed as base `CIMCallout`: declare the callout with its own type |
+| `LabelClass.offsetDistance` | Label class | Only applies when the text symbol has a callout (measured) |

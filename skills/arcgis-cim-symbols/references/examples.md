@@ -56,7 +56,7 @@ const symbolLayers = [
 
 **Notes:**
 
-- Measured with 5.1.27: with a red layer at `[0]` and a blue one at `[1]` of the same size, the
+- Measured with 5.2.12: with a red layer at `[0]` and a blue one at `[1]` of the same size, the
   centre is red. Putting the fill first hides half of the outline.
 
 ---
@@ -120,3 +120,48 @@ cimSymbolUtils.applyCIMSymbolColor(symbol, new Color("#0077b6"));
 const preview = await symbolUtils.renderPreviewHTML(symbol); // an <img>: does it paint?
 document.body.append(preview);
 ```
+
+---
+
+## Example 5: A pie-slice marker with a halo (5.2, 2D)
+
+```typescript
+import CIMSymbol from "@arcgis/core/symbols/CIMSymbol.js";
+
+// Quarter disc: the CircularSector effect goes on the fill of a markerGraphic whose geometry is a point
+const slice = new CIMSymbol({
+  data: {
+    type: "CIMSymbolReference",
+    symbol: {
+      type: "CIMPointSymbol",
+      haloSize: 2, // points; needs haloSymbol
+      haloSymbol: { type: "CIMPolygonSymbol", symbolLayers: [{ type: "CIMSolidFill", enable: true, color: [255, 255, 255, 255] }] },
+      symbolLayers: [{
+        type: "CIMVectorMarker",
+        enable: true,
+        size: 40,
+        frame: { xmin: 0, ymin: 0, xmax: 16, ymax: 16 },
+        markerGraphics: [{
+          type: "CIMMarkerGraphic",
+          geometry: { x: 8, y: 8 },
+          symbol: {
+            type: "CIMPolygonSymbol",
+            symbolLayers: [{
+              type: "CIMSolidFill",
+              enable: true,
+              color: [255, 0, 0, 255],
+              effects: [{ type: "CIMGeometricEffectCircularSector", startAngle: 0, endAngle: 90, radius: 20 }],
+            }],
+          },
+        }],
+      }],
+    },
+  },
+});
+```
+
+**Notes:**
+
+- Measured with 5.2.12: 0–90° with `radius: 20` drew 3332 red px; `radius: 40` drew 13230 px; 0–360° drew nothing.
+- Angles go counter-clockwise from east. The halo was measured on its own (796 px with `haloSize: 4`), not together
+  with the sector.

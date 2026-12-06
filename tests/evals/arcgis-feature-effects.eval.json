@@ -7,7 +7,11 @@
     "Apply a drop-shadow or blur to my layer",
     "How do I emphasize selected features visually?",
     "¿Cómo aplico un efecto de bloom a una capa?",
-    "Necesito resaltar features filtradas y atenuar el resto"
+    "Necesito resaltar features filtradas y atenuar el resto",
+    "Highlight all features that match a SQL where clause with a FeatureFilter in 5.2",
+    "Pass a FeatureFilter to layerView.highlight() in a MapView",
+    "Resaltar con highlight() las entidades que cumplen un FeatureFilter en 2D",
+    "¿Cómo resalto por consulta (where) sin buscar primero los objectIds en el SDK 5.2?"
   ],
   "should_not_trigger": [
     "Color a layer by category with a renderer",

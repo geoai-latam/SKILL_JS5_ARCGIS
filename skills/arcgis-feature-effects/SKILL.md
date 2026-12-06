@@ -61,6 +61,9 @@ layer.effect = "bloom(1.5, 0.5px, 0.1)";
 3. **Filter by geometry/time instead of attributes?**
    - Yes → set `FeatureFilter.geometry` / `timeExtent`.
 
+4. **Highlight (halo + fill) every feature that matches a query, in 2D?**
+   - Yes → `layerView.highlight(new FeatureFilter({ where }))` (5.2), no query for objectIds first.
+
 **Default:** `effect` for global styling; `featureEffect` for focus interactions.
 
 ## Import Patterns
@@ -91,7 +94,7 @@ import "@arcgis/map-components/components/arcgis-map";
 `effect` is a CSS-like string: `bloom(...)`, `blur(2px)`, `drop-shadow(...)`, `brightness(1.2)`,
 `grayscale(50%)`, `opacity(40%)`, `hue-rotate(270deg)`. Chain several with spaces; they apply in
 order. It can also be an array of `{ scale, value }` stops for scale-dependent effects. Measured with
-5.1.27: `grayscale(100%)` turns a pure red square into `rgb(54,54,54)`; `blur(8px)` spreads it over
+5.2.12: `grayscale(100%)` turns a pure red square into `rgb(54,54,54)`; `blur(8px)` spreads it over
 ~10 px.
 
 ### Concept 2: featureEffect with a filter
@@ -108,8 +111,28 @@ with `includedEffect` (matches) and `excludedEffect` (the rest). Measured: with
 Effects are post-processing on top of the rendered symbols: they do not replace the renderer, and
 they do not remove anything. To really drop features from the view (and from clicks), use
 `layerView.filter` (client side) or `layer.definitionExpression` (server side). Effects are
-**ignored in a SceneView** and on heatmap layers (per the 5.1 docs; measured: assigning one in 3D
+**ignored in a SceneView** and on heatmap layers (per the 5.2 docs; measured: assigning one in 3D
 does not throw and does nothing visible).
+
+### Concept 4: highlight() with a FeatureFilter (5.2, 2D only)
+
+Since 5.2, `layerView.highlight()` also takes a `FeatureFilter` and highlights every feature that matches, including
+ones loaded later while navigating. It uses the view's `highlights` options (halo and fill), not an effect string, and
+returns a handle with `remove()`. Per the docs it is supported only in a 2D `MapView` / `arcgis-map`.
+
+```typescript
+import FeatureFilter from "@arcgis/core/layers/support/FeatureFilter.js";
+
+const layerView = await view.whenLayerView(layer); // view: a MapView (or arcgisMap.view)
+const handle = layerView.highlight(new FeatureFilter({ where: "POP > 1000000" }), { name: "default" });
+// later
+handle.remove();
+```
+
+Measured with 5.2.12: the matching square went from 160 to 1804 non-background pixels (halo and fill), the other one
+from 80 to 119 (only the edge of the neighbouring halo); `remove()` restored 160/80. A `where` with a field that does not
+exist did not throw and highlighted nothing. In a `SceneView` the call did not throw either (the visual result there was
+not measured; the 3D layer view typings do not accept a `FeatureFilter`).
 
 ## Common Pitfalls (Top 3)
 
@@ -177,9 +200,13 @@ focusLayer.featureEffect = new FeatureEffect({ filter, includedEffect: "bloom(2,
 
 - [Layer effects](https://developers.arcgis.com/javascript/latest/sample-code/intro-effect-layer/)
 - [Feature effect](https://developers.arcgis.com/javascript/latest/sample-code/)
+- [Highlight features by geometry](https://developers.arcgis.com/javascript/latest/sample-code/highlight-features-by-geometry/)
 
 ## Changelog
 
+- **0.3.0** (2026-12-06): SDK 5.2. Nothing taught was deprecated. Added `layerView.highlight(FeatureFilter)` (new in
+  5.2, 2D), measured with pixels (1804 px highlighted vs 160 without; `remove()` restores it; a bad `where` does not
+  throw). The 5.1 measurements were repeated with 5.2.12 and gave the same values.
 - **0.2.0** (2026-10-27): SDK 5.1. The code ran. Measured with pixels: an effect without a unit is ignored
   with an `Invalid Effect` console warning (no throw); `opacity(0%)` features stay in hitTest. The extended pitfall
   "featureEffect without a filter emphasizes nothing" was false: everything gets `includedEffect`. Added the

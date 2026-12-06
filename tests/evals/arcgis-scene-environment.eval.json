@@ -7,7 +7,13 @@
     "Configure atmosphere and stars in a scene",
     "How do I use virtual lighting instead of the sun?",
     "¿Cómo activo sombras y la posición del sol en 3D?",
-    "Necesito simular clima lluvioso en mi escena"
+    "Necesito simular clima lluvioso en mi escena",
+    "Set the time zone of a SceneView so the sun uses local time in 5.2",
+    "Turn on globalIllumination for scene lighting",
+    "Save the time zone in a slide of a web scene",
+    "Make a mesh material unlit so it ignores scene lighting",
+    "Configurar la zona horaria de arcgis-scene con time-zone en el SDK 5.2",
+    "Activar la iluminación global (globalIllumination) en una escena 3D"
   ],
   "should_not_trigger": [
     "Add a SceneLayer of buildings",
