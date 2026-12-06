@@ -7,7 +7,12 @@
     "What is reactiveUtils and how do I use watch?",
     "How do I work with the ArcGIS Collection type?",
     "¿Cómo observo cuándo cambia el zoom de la vista en ArcGIS?",
-    "Necesito cancelar peticiones asíncronas con promiseUtils"
+    "Necesito cancelar peticiones asíncronas con promiseUtils",
+    "Can I use the using keyword to destroy an ArcGIS layer automatically?",
+    "Find the last visible layer in map.layers",
+    "esriConfig.workers is deprecated in 5.2, how do I write a custom worker now?",
+    "¿Cómo abro un worker ESM propio con workers.open e isESM?",
+    "¿Collection tiene findLast en el SDK 5.2?"
   ],
   "should_not_trigger": [
     "Create a 2D map with a basemap",

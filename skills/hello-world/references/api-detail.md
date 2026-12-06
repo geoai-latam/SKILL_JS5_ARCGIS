@@ -20,7 +20,7 @@ enforces these rules (Plan Maestro §5).
 | `lang` | `string` | `en` in `SKILL.md`, `es` in `SKILL.es.md` |
 | `version` | `string` | valid semver (e.g. `0.1.0`) |
 | `status` | `string` | `stable` \| `beta` \| `deprecated` |
-| `sdk_version` | `string` | valid semver range (e.g. `">=5.0 <6.0"`) |
+| `sdk_version` | `string` | valid semver range (e.g. `">=5.2 <6.0"`) |
 | `created` | `string` | ISO date `YYYY-MM-DD` |
 | `updated` | `string` | ISO date `YYYY-MM-DD`; must be ≥ `created` |
 | `category` | `string` | one of the [enumerations](#enumerations) |

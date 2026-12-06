@@ -1,7 +1,7 @@
 # Extended Pitfalls: Performance
 
 > Extends the Top 3 in SKILL.md. Format: Anti-pattern / Correct / Impact / Diagnosis.
-> Measured with 5.1.27 in `tests/runtime/casos/arcgis-performance.ts` and `tests/bundle/medir.mjs`.
+> Measured with 5.2.12 in `tests/runtime/casos/arcgis-performance.ts` and `tests/bundle/medir.mjs`.
 
 ## Pitfall 1: Root or barrel imports
 
@@ -45,8 +45,8 @@ const { default: CSVLayer } = await import("@arcgis/core/layers/CSVLayer.js"); /
 
 ### Impact
 
-Measured: moving CSVLayer and KMLLayer behind `import()` saved 24 KB (6 KB gzip) from a 1494 KB initial chunk; the SDK
-already loads most of its code in ~748 lazy chunks.
+Measured: moving CSVLayer and KMLLayer behind `import()` saved 28 KB (11 KB gzip) from a 1585 KB initial chunk; the SDK
+already loads most of its code in ~1014 lazy chunks.
 
 ### Diagnosis
 

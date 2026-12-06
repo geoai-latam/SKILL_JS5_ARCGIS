@@ -63,3 +63,34 @@ console.log("layers:", el!.view.map.layers.length);
 
 - `item-id` pulls basemap, layers, and popups from the saved webmap.
 - `viewOnReady()` resolves once the view is ready; the ready event's `detail` is `null`.
+
+---
+
+## Example 4: Popup component and keyboard focus region (5.2)
+
+**Use case:** open popups from code and let keyboard users pick features without a mouse.
+
+```typescript
+import "@arcgis/map-components/components/arcgis-map";
+import "@arcgis/map-components/components/arcgis-popup";
+// <arcgis-map item-id="<webmap-item-id>" popup-component-enabled></arcgis-map>
+const el = document.querySelector("arcgis-map")!;
+await el.viewOnReady();
+
+// el.openPopup() replaces the deprecated view.openPopup()
+await el.openPopup({ title: "Bogotá", content: "Capital district", location: el.view.center });
+
+// Shift+Alt+O also toggles it; Enter/Space selects what is inside.
+el.focusRegionVisible = true;
+el.addEventListener("arcgisViewFocusRegionSelect", async (event) => {
+  event.detail.preventDefault(); // skip the default popup
+  if (!el.focusRegion) return;
+  const features = await el.fetchPopupFeatures(el.focusRegion);
+  for await (const graphic of features) console.log(graphic.attributes);
+});
+```
+
+**Notes:**
+
+- Measured with 5.2.12: `el.popupElement` is an `arcgis-popup` right after `viewOnReady()`.
+- The focus region is centered (236×236 px on a 400×300 map, measured).

@@ -7,7 +7,12 @@
     "Show me how to use the arcgis-map component with a basemap",
     "How do I set the basemap and center of my map?",
     "Necesito crear un mapa con ArcGIS y elegir un basemap",
-    "¿Cómo hago una escena 3D con terreno en ArcGIS?"
+    "¿Cómo hago una escena 3D con terreno en ArcGIS?",
+    "How do I open a popup from code on arcgis-map now that view.openPopup is deprecated?",
+    "Add the keyboard focus region (Shift+Alt+O) to my map component",
+    "Make the map attribution follow the Calcite dark/light mode",
+    "¿Cómo reemplazo view.popup y widthBreakpoint, deprecados en 5.2?",
+    "Activa la región de foco del teclado en arcgis-map y escucha la selección"
   ],
   "should_not_trigger": [
     "How do I query features from a FeatureLayer?",

@@ -1,7 +1,7 @@
 # Extended Pitfalls: Starter App
 
 > Extends the Top 3 in SKILL.md. Format: Anti-pattern / Correct / Impact / Diagnosis.
-> Measured on 2026-10-27 by running `scripts/scaffold.sh` and `tests/runtime/casos/arcgis-starter-app.ts`.
+> Measured on 2026-12-06 (SDK 5.2.12) by running `scripts/scaffold.sh` and `tests/runtime/casos/arcgis-starter-app.ts`.
 
 ## Pitfall 1: Wrong moduleResolution
 
@@ -66,13 +66,13 @@ pnpm add @esri/calcite-components@^3.3
 ### Correct
 
 ```bash
-pnpm add @esri/calcite-components@^5.1
+pnpm add @esri/calcite-components@^5.2
 ```
 
 ### Impact
 
-`@arcgis/core` and `@arcgis/map-components` 5.1.27 declare `@esri/calcite-components` `^5.1.1`: a 3.x install is a
-second, incompatible copy. With `^5.1` the scaffold resolved a single 5.2.0.
+`@arcgis/core` 5.2.12 depends on `@esri/calcite-components` `^5.2.2` and `@arcgis/map-components` declares it as a peer:
+a 3.x install is a second, incompatible copy. With `^5.2` the scaffold resolved a single 5.2.2.
 
 ### Diagnosis
 
@@ -121,9 +121,38 @@ import "@arcgis/map-components/components/arcgis-map"; // the custom element + o
 
 ### Impact
 
-`@arcgis/map-components-react` 5.1.27 is still published (not marked deprecated on npm), but React 19 handles
-custom elements and their events natively, so it is an extra dependency to keep in step.
+`@arcgis/map-components-react` 5.2.12 is still published (not marked deprecated on npm, checked 2026-12-06), but React
+19 handles custom elements and their events natively, so it is an extra dependency to keep in step.
 
 ### Diagnosis
 
 `@arcgis/map-components-react` in a React 19 `package.json`.
+
+---
+
+## Pitfall 6: pnpm 10 stops on ignored build scripts
+
+### Anti-pattern
+
+```bash
+set -e
+pnpm add @arcgis/core@^5.2 @arcgis/map-components@^5.2   # exits 1, the rest of the script never runs
+```
+
+### Correct
+
+```bash
+printf 'allowBuilds:\n  "@vaadin/vaadin-usage-statistics": false\n' > pnpm-workspace.yaml
+pnpm add @arcgis/core@^5.2 @arcgis/map-components@^5.2
+```
+
+### Impact
+
+Measured with pnpm 10.34: the packages install, but the command exits with `ERR_PNPM_IGNORED_BUILDS`
+("Ignored build scripts: @vaadin/vaadin-usage-statistics", pulled in by `@arcgis/core` through `@vaadin/grid`). Under
+`set -e` or in CI the setup stops halfway. Denying that build (it is not needed) makes `pnpm add` exit 0; so does
+`--config.strict-dep-builds=false`. npm is not affected.
+
+### Diagnosis
+
+`ERR_PNPM_IGNORED_BUILDS` and the suggestion to run `pnpm approve-builds`.

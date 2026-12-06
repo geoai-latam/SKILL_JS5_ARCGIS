@@ -6,7 +6,9 @@
     "How do I author a new ArcGIS skill correctly?",
     "What frontmatter fields does a skill need?",
     "¿Cómo se organiza una skill de esta librería?",
-    "Dame la plantilla de referencia para crear una skill arcgis"
+    "Dame la plantilla de referencia para crear una skill arcgis",
+    "How do I check a new skill's code blocks against SDK 5.2?",
+    "¿Cómo valido que una skill nueva no enseñe APIs deprecadas en 5.2?"
   ],
   "should_not_trigger": [
     "How do I query a FeatureLayer?",

@@ -7,7 +7,9 @@
     "How do I prevent memory leaks when switching routes with a MapView?",
     "How do I lazy-load ArcGIS layers?",
     "Mi mapa de ArcGIS va lento con muchos datos, ¿cómo lo optimizo?",
-    "¿Cómo evito fugas de memoria al destruir la vista?"
+    "¿Cómo evito fugas de memoria al destruir la vista?",
+    "Does `using view = new MapView()` clean up the WebGL context?",
+    "¿using sobre un MapView también destruye el mapa compartido?"
   ],
   "should_not_trigger": [
     "Create a basic 2D map",

@@ -1,12 +1,12 @@
 # Agent Guide: arcgis-performance
 
-Quick-reference for performance work (SDK 5.1). Read before tuning a slow or leaky app.
+Quick-reference for performance work (SDK 5.2). Read before tuning a slow or leaky app.
 
 ## Quick Decision Tree
 
 1. **WebGL contexts lost / memory grows?** → `view.destroy()` on unmount (`view.map = null` first to keep the map).
 2. **Jank on pan/zoom?** → watch `view.stationary`; `minScale`/`maxScale`; `featureReduction`; `layer.visible`.
-3. **Big bundle?** → per-module imports and only the components you render; `import()` helps little (24 KB measured).
+3. **Big bundle?** → per-module imports and only the components you render; `import()` helps little (28 KB measured).
 
 ## Setup Checklist
 
@@ -19,8 +19,8 @@ Quick-reference for performance work (SDK 5.1). Read before tuning a slow or lea
 ## Anti-patterns (one-liner reminders)
 
 - ❌ `container.innerHTML = ""` as teardown (views stay alive).
-- ❌ `view.destroy()` and then reusing its map (destroyed with it).
-- ❌ `watch(() => view.center, ...)` for heavy work (92 fires per goTo).
+- ❌ `view.destroy()` (or `using view`, 5.2) and then reusing its map (destroyed with it).
+- ❌ `watch(() => view.center, ...)` for heavy work (85–93 fires per goTo).
 - ❌ `import ... from "@arcgis/core"` or `"@arcgis/core/layers"` (do not resolve).
 
 ## Files in This Skill

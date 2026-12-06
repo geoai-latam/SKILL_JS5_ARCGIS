@@ -20,7 +20,7 @@
 
 ### Impact
 
-The map collapses to 0 px and appears blank. Measured with 5.1.27: the view never becomes ready
+The map collapses to 0 px and appears blank. Measured with 5.2.12: the view never becomes ready
 (`view.height` is 0, `when()` still pending after 10 s), so code awaiting it hangs too.
 
 ### Diagnosis
@@ -103,7 +103,7 @@ Properties populate after `await ...load()`; before that they are empty/partial.
 
 ---
 
-## Pitfall 5: Mixing 4.x `esri/` AMD paths with 5.0 ESM
+## Pitfall 5: Mixing 4.x `esri/` AMD paths with 5.x ESM
 
 ### Anti-pattern
 
@@ -120,8 +120,66 @@ import MapView from "@arcgis/core/views/MapView.js";
 
 ### Impact
 
-`require is not defined` or unresolved modules under the 5.x CDN/bundler.
+`require is not defined` or unresolved modules under a bundler. On the CDN, `require()` is deprecated since 5.0
+and is removed in 6.0 (Q1 2027), like the `__esri` type namespace.
 
 ### Diagnosis
 
-Any `require([...])` or `esri/` path is legacy 4.x — migrate to `@arcgis/core/*.js` ESM.
+Any `require([...])` or `esri/` path is legacy 4.x: migrate to `@arcgis/core/*.js` ESM, or to
+`await $arcgis.import("@arcgis/core/Map.js")` on the CDN (`https://js.arcgis.com/5.2/`). For `__esri` types,
+`npx @arcgis/codemod run refactor-out-esri-namespace` rewrites them as per-module type imports.
+
+---
+
+## Pitfall 6: Keeping the view's popup API (deprecated in 5.2)
+
+### Anti-pattern
+
+```typescript
+// ❌ deprecated in 5.2, removed in 6.0
+el.view.popupEnabled = false;
+await el.view.openPopup({ title: "Hi", location: el.view.center });
+```
+
+### Correct
+
+```typescript
+el.popupDisabled = true;
+await el.openPopup({ title: "Hi", location: el.view.center });
+```
+
+### Impact
+
+Measured with 5.2.12: the old calls still work and print no warning, so nothing tells you until 6.0 removes
+them. `view.popup` is even `undefined` until something opens it.
+
+### Diagnosis
+
+`check-code-blocks`/TypeScript strike-through (`@deprecated`) on `view.popup*`; add `popup-component-enabled`
+and move to the element's members.
+
+---
+
+## Pitfall 7: Responsive layout from view breakpoints
+
+### Anti-pattern
+
+```typescript
+// ❌ deprecated in 5.2
+reactiveUtils.watch(() => view.widthBreakpoint, (bp) => panel.collapsed = bp === "xsmall");
+```
+
+### Correct
+
+```typescript
+new ResizeObserver(([entry]) => { panel.collapsed = entry.contentRect.width < 545; }).observe(el);
+```
+
+### Impact
+
+`breakpoints`, `widthBreakpoint`, `heightBreakpoint` and `orientation` are deprecated (no runtime warning,
+measured) and go away with the view UI in 6.0.
+
+### Diagnosis
+
+Any read of `*Breakpoint` or `orientation` on a view.

@@ -7,7 +7,10 @@
     "How do I share a webmap with minimal code?",
     "Embed a map without a build pipeline",
     "¿Cómo embebo un webmap de ArcGIS en mi sitio?",
-    "Necesito mostrar un mapa guardado con un script CDN"
+    "Necesito mostrar un mapa guardado con un script CDN",
+    "Embed a web map with a time bar using the 5.2 embeddable components",
+    "Open the embedded map searching for an address with find-value",
+    "¿Cuál es el script de embeddable components para la 5.2?"
   ],
   "should_not_trigger": [
     "Build a custom map app with Map Components",

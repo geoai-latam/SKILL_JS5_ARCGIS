@@ -7,7 +7,11 @@
     "How do I integrate ArcGIS Map Components in React 19?",
     "How do I configure my ArcGIS API key with Vite env variables?",
     "Necesito iniciar un proyecto ArcGIS con Vite y TypeScript",
-    "¿Cómo integro el SDK de ArcGIS en Angular?"
+    "¿Cómo integro el SDK de ArcGIS en Angular?",
+    "Should I use npm create @arcgis or a plain Vite template for a new 5.2 app?",
+    "pnpm add @arcgis/core fails with ERR_PNPM_IGNORED_BUILDS",
+    "¿Cómo creo un proyecto con npx @arcgis/create y la plantilla de Vite?",
+    "Arma un proyecto nuevo con el SDK 5.2 y Calcite 5.2"
   ],
   "should_not_trigger": [
     "How do I add a heatmap renderer?",

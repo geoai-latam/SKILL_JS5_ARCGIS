@@ -6,7 +6,7 @@
 
 ```typescript
 import "@arcgis/map-components/components/arcgis-map";
-import "@esri/calcite-components/dist/components/calcite-shell";
+import "@esri/calcite-components/components/calcite-shell";
 import esriConfig from "@arcgis/core/config.js";
 
 esriConfig.apiKey = import.meta.env.VITE_ARCGIS_API_KEY as string;

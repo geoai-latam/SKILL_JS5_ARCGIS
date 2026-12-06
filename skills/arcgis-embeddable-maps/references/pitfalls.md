@@ -13,7 +13,7 @@ import "@arcgis/embeddable-components/dist/components/arcgis-embedded-map"; // p
 ### Correct
 
 ```html
-<script type="module" src="https://js.arcgis.com/5.1/embeddable-components/"></script>
+<script type="module" src="https://js.arcgis.com/5.2/embeddable-components/"></script>
 ```
 
 ### Impact
@@ -31,13 +31,13 @@ Module-not-found for embeddable; use the CDN script.
 ### Anti-pattern
 
 ```html
-<script type="module" src="https://js.arcgis.com/embeddable-components/5.1/arcgis-embeddable-components.esm.js"></script>
+<script type="module" src="https://js.arcgis.com/embeddable-components/5.2/arcgis-embeddable-components.esm.js"></script>
 ```
 
 ### Correct
 
 ```html
-<script type="module" src="https://js.arcgis.com/5.1/embeddable-components/"></script>
+<script type="module" src="https://js.arcgis.com/5.2/embeddable-components/"></script>
 ```
 
 ### Impact

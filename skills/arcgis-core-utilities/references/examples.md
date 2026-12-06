@@ -69,3 +69,51 @@ export async function getServiceInfo(url: string) {
 
 - `esriRequest` respects `esriConfig.request` interceptors and auth.
 - Prefer it over raw `fetch` so identity/token handling is consistent.
+
+---
+
+## Example 4: A temporary layer with `using` (5.2)
+
+**Use case:** query a service once without leaving a layer object behind.
+
+```typescript
+/// <reference lib="esnext.disposable" />
+// Or add "ESNext.Disposable" to compilerOptions.lib in tsconfig.json.
+import FeatureLayer from "@arcgis/core/layers/FeatureLayer.js";
+
+export async function countCities(url: string): Promise<number> {
+  using layer = new FeatureLayer({ url });
+  return await layer.queryFeatureCount(); // await: without it, destroy() runs before the query ends
+}
+```
+
+**Notes:**
+
+- `return await`, not `return`: measured, without `await` the query rejected with "Aborted" (the layer was
+  disposed at the `return`); with it, 3557.
+- Works for any Accessor; watch handles are not disposable, keep `handle.remove()`.
+- `using` on a `Map` or a view destroys the map's layers too.
+
+---
+
+## Example 5: An ES module worker (5.2)
+
+**Use case:** run a CPU-heavy function off the main thread.
+
+```typescript
+import * as workers from "@arcgis/core/core/workers.js";
+
+// public/max-worker.js:  export function getMaxNumber(numbers) { return Math.max(...numbers); }
+const connection = await workers.open(new URL("/max-worker.js", location.href).href, { isESM: true });
+try {
+  const max = await connection.invoke("getMaxNumber", [0, 1, 2, 3, 4]); // 4 (measured)
+  console.log(max);
+} finally {
+  connection.close();
+}
+```
+
+**Notes:**
+
+- `isESM: true` replaces the deprecated AMD loader config in `esriConfig.workers`.
+- Without it the module still ran in 5.2.12 but logged a deprecation warning; 6.0 makes ESM the default.

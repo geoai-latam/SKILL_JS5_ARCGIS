@@ -1,17 +1,19 @@
 ---
 name: arcgis-core-utilities
 description: >
-  Usa las utilidades core del ArcGIS Maps SDK for JavaScript 5.1: reactiveUtils
+  Usa las utilidades core del ArcGIS Maps SDK for JavaScript 5.2: reactiveUtils
   para observar propiedades de Accessor, promiseUtils para async cancelable,
-  esriRequest para llamadas REST, y Collection para arrays observables. Usa esta
-  skill cuando el usuario necesite reaccionar a cambios de estado de view/layer,
-  hacer debounce o cancelar requests, llamar un endpoint REST, o usar Collection.
+  esriRequest para llamadas REST, Collection para arrays observables (findLast),
+  using y Symbol.dispose para limpiar, y workers ESM propios. Usa esta skill
+  cuando el usuario necesite reaccionar a cambios de estado de view/layer, hacer
+  debounce o cancelar requests, llamar un endpoint REST, usar Collection, o
+  correr workers propios.
 lang: es
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: core
 tags:
   - reactiveutils
@@ -19,8 +21,9 @@ tags:
   - esrirequest
   - collection
   - accessor
+  - workers
 packages:
-  - "@arcgis/core@^5.1"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -65,7 +68,11 @@ const handle = reactiveUtils.when(
 3. **¿Llamar un endpoint REST?**
    - Sí → `esriRequest`.
 
-**Default:** `reactiveUtils`. El método de instancia `.watch()` sigue existiendo en 5.1 pero está
+4. **¿Cálculo pesado fuera del hilo principal?**
+   - Sí → un worker escrito como módulo ES con `workers.open(url, { isESM: true })`. `esriConfig.workers`
+     (configuración del cargador AMD) está deprecado en 5.2.
+
+**Default:** `reactiveUtils`. El método de instancia `.watch()` sigue existiendo en 5.2 pero está
 deprecado desde 4.32 (el SDK escribe un aviso de deprecación).
 
 ## Patrones de Import
@@ -98,7 +105,7 @@ import "@arcgis/map-components/components/arcgis-map";
 Las clases basadas en Accessor exponen propiedades observables. `reactiveUtils.watch(getValue,
 callback)` retorna un handle; llama `handle.remove()` para dejar de observar y liberar memoria.
 
-Los callbacks son **asíncronos y agrupados** por defecto (medido con 5.1.27): tres asignaciones
+Los callbacks son **asíncronos y agrupados** por defecto (medido con 5.2.12): tres asignaciones
 seguidas dan cero llamadas en el momento y **una** después, con el último valor. Pasa
 `{ sync: true }` para recibir cada cambio (3 llamadas), `{ initial: true }` para correr también con
 el valor actual, `{ once: true }` para parar después de la primera llamada. El getter corre de
@@ -117,8 +124,32 @@ del handler no agrupa nada (3 llamadas → 3 ejecuciones).
 
 `Collection<T>` es el array observable del SDK (usado por `map.layers`, `graphics`, etc.). Emite
 eventos `change` (agrupados: `add`, `addMany` y `removeAt` en el mismo tick llegan como un solo
-evento con `added`/`removed`) y ofrece `add`, `addMany`, `getItemAt`, `filter`, `map` y `toArray`.
-No tiene acceso por índice: `collection[0]` no es un elemento.
+evento con `added`/`removed`) y ofrece `add`, `addMany`, `getItemAt`, `filter`, `map`, `toArray` y, nuevos
+en 5.2, `findLast`/`findLastIndex` (medido: con las capas a y b visibles y c oculta, `findLast(visible)` es b
+y `findLastIndex` da 1). No tiene acceso por índice: `collection[0]` no es un elemento.
+
+### Concepto 4: `using` y `Symbol.dispose` (5.2)
+
+Todo Accessor (capas, mapas, vistas, graphics) implementa `[Symbol.dispose]()`, que llama a `destroy()`, así que
+`using layer = new GraphicsLayer()` la destruye al terminar el bloque (medido: `destroyed === true`). Cuatro
+trampas, todas medidas:
+
+- TypeScript necesita la lib `ESNext.Disposable` (o `ESNext`). Con la `lib` de la plantilla de Vite (`ES2023`) o
+  la de la plantilla de Esri (`ES2024`), `using` falla con `TS2318: Cannot find global type 'Disposable'`.
+- Los handles de watch **no** son disposables: `using h = reactiveUtils.watch(...)` da `TS2850`, y el handle no
+  tiene `[Symbol.dispose]` en runtime. Sigue usando `handle.remove()`.
+- Hacer dispose de un `Map` o de una vista es `destroy()`: se lleva las capas del mapa.
+- En una función `async`, `return layer.queryFeatureCount()` destruye la capa antes de que termine la consulta:
+  rechazó con "Aborted"; `return await …` resolvió (3557).
+
+### Concepto 5: Workers e i18n (deprecados en 5.2)
+
+`esriConfig.workers` (`loaderUrl`, `workerPath`, `loaderConfig`) y los workers propios AMD están deprecados (se
+quitan en 6.0). Escribe el worker como módulo ES y ábrelo con `workers.open(url, { isESM: true })`. Medido:
+corrió (`invoke("getMaxNumber", [0,1,2,3,4])` → 4). Sin `isESM`, el mismo módulo igual corrió pero escribió
+"🛑 DEPRECATED - 'isESM' value: false". Tocar `esriConfig.workers` no escribe nada. Las funciones de message
+bundles de `intl` (`fetchMessageBundle`, `registerMessageBundleLoader`, `createJSONLoader`) también están
+deprecadas: traducen widgets, que se van en 6.0; carga tus textos con `fetch()` o una librería de i18n.
 
 ## Pitfalls Comunes (Top 3)
 
@@ -190,6 +221,13 @@ capa vieja y no se dispara ningún evento `change`. En TypeScript, `Collection` 
 
 ## Changelog
 
+- **0.3.0** (2026-12-06): SDK 5.2. Vuelto a medir con 5.2.12, mismos números: `watch` agrupa (3 → 1 llamada, 3
+  con `sync`), `when` 3/3, un getter que lanza hace lanzar a `watch()`, `debounce` corre 2 de 3, asignar por
+  índice se ignora. Nuevo: `Collection.findLast`/`findLastIndex`; `using`/`Symbol.dispose` (destruye el objeto;
+  necesita la lib `ESNext.Disposable`, que no traen ni la plantilla de Vite ni la de Esri; `return` sin `await`
+  aborta la consulta; los handles de watch
+  no son disposables); workers ESM con `workers.open(url, { isESM: true })` (corrió; sin `isESM` corre y avisa)
+  en lugar de `esriConfig.workers`; message bundles de `intl` deprecados.
 - **0.2.0** (2026-10-27): SDK 5.1. Medido: `when` corre cada vez que el valor se vuelve verdadero (el árbol lo
   daba como de una vez); los callbacks de `watch` son asíncronos y agrupados (3 cambios → 1 llamada) salvo con
   `sync: true`; un getter que lanza hace lanzar a `watch()` (no "se detiene en silencio"); `debounce` corre la

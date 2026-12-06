@@ -9,7 +9,9 @@ Quick-reference for the SDK core utilities. Read before wiring reactive/async lo
    (or `{ once: true }`). Callbacks are async and batched; `{ sync: true }` for every change.
 3. **Async that can be superseded?** → `promiseUtils.debounce` + `isAbortError`.
 4. **REST call?** → `esriRequest`.
-5. **Observable array?** → `Collection<T>`.
+5. **Observable array?** → `Collection<T>` (`findLast`/`findLastIndex` since 5.2).
+6. **Scoped cleanup?** → `using x = new SomeAccessor()` (5.2; needs the `ESNext.Disposable` lib; not for watch handles).
+7. **Custom worker?** → ES module + `workers.open(url, { isESM: true })`; not `esriConfig.workers`.
 
 ## Setup Checklist
 
@@ -24,6 +26,8 @@ Quick-reference for the SDK core utilities. Read before wiring reactive/async lo
 - ❌ Showing errors for abort errors.
 - ❌ `collection[i] = x` — use `add`/`removeAt`.
 - ❌ Preferring legacy `instance.watch()` over `reactiveUtils`.
+- ❌ `using h = reactiveUtils.watch(...)`: handles are not disposable.
+- ❌ `esriConfig.workers` / AMD workers / `intl.fetchMessageBundle` (deprecated in 5.2, silent at runtime).
 
 ## Files in This Skill
 
@@ -31,4 +35,4 @@ Quick-reference for the SDK core utilities. Read before wiring reactive/async lo
 - `references/api-detail.md` — utility signatures
 - `references/examples.md` — watch / debounce / request examples
 - `references/pitfalls.md` — extended troubleshooting
-- `scripts/snippet-reactive.ts`, `snippet-request.ts`, `snippet-collection.ts`
+- `scripts/snippet-reactive.ts`, `snippet-request.ts`, `snippet-collection.ts`, `snippet-worker.ts`

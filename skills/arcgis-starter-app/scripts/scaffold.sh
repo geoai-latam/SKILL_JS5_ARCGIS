@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
-# scaffold.sh — bootstrap a Vite + TypeScript + ArcGIS Maps SDK 5.1 project.
+# scaffold.sh — bootstrap a Vite + TypeScript + ArcGIS Maps SDK 5.2 project.
 # Idempotent: refuses to overwrite an existing directory.
-# Tested 2026-10-27 with pnpm 10 and npm 11 (Vite 8, TypeScript 7, SDK 5.1.27, Calcite 5.2).
+# Tested 2026-12-06 (SDK 5.2.12, Calcite 5.2.2). Esri's own generator is `npm create @arcgis`
+# (package @arcgis/create); this script is the minimal, keyless alternative.
 set -euo pipefail
 
 PROJECT_NAME="${1:-my-arcgis-app}"
@@ -16,13 +17,20 @@ echo "📦 Creating Vite + TS project: $PROJECT_NAME"
 "$PKG_MANAGER" create vite@latest "$PROJECT_NAME" --template vanilla-ts -- --quiet
 cd "$PROJECT_NAME"
 
-# Calcite must match the SDK major (5.x; 3.x is the 4.x era). The SDK 5.1 packages
-# declare @esri/calcite-components ^5.1.1 as a peer, so ^5.1 dedupes to one copy.
+# Calcite must match the SDK major (5.x; 3.x is the 4.x era). The SDK 5.2 packages
+# pair with Calcite 5.2 (5.2.2 at the time of testing).
+# pnpm 10 exits with ERR_PNPM_IGNORED_BUILDS because a transitive dependency of @arcgis/core
+# (@vaadin/vaadin-usage-statistics, via @vaadin/grid) has a postinstall script. It is not needed:
+# deny it explicitly so `pnpm add` succeeds (measured with pnpm 10.34, 2026-12-06).
+if [ "$PKG_MANAGER" = "pnpm" ] && [ ! -f pnpm-workspace.yaml ]; then
+  printf 'allowBuilds:\n  "@vaadin/vaadin-usage-statistics": false\n' > pnpm-workspace.yaml
+fi
+
 echo "📦 Installing ArcGIS dependencies..."
 "$PKG_MANAGER" add \
-  "@arcgis/map-components@^5.1" \
-  "@arcgis/core@^5.1" \
-  "@esri/calcite-components@^5.1"
+  "@arcgis/map-components@^5.2" \
+  "@arcgis/core@^5.2" \
+  "@esri/calcite-components@^5.2"
 
 # The current Vite template sets moduleResolution "bundler" but not "strict".
 if ! grep -q '"strict"' tsconfig.json; then
@@ -35,7 +43,7 @@ grep -qx ".env" .gitignore 2>/dev/null || printf '\n# ArcGIS API key\n.env\n' >>
 cat > src/main.ts <<'EOF'
 import "@arcgis/map-components/components/arcgis-map";
 import "@arcgis/map-components/components/arcgis-zoom";
-import "@esri/calcite-components/dist/components/calcite-shell";
+import "@esri/calcite-components/components/calcite-shell";
 import esriConfig from "@arcgis/core/config.js";
 
 const apiKey = import.meta.env.VITE_ARCGIS_API_KEY as string | undefined;

@@ -6,7 +6,16 @@ import FeatureLayer from "@arcgis/core/layers/FeatureLayer.js";
 import GraphicsLayer from "@arcgis/core/layers/GraphicsLayer.js";
 import Map from "@arcgis/core/Map.js";
 import Basemap from "@arcgis/core/Basemap.js";
+import * as workers from "@arcgis/core/core/workers.js";
+import esriConfig from "@arcgis/core/config.js";
 import { intento } from "./_util.ts";
+
+async function avisos<T>(fn: () => Promise<T>): Promise<[T, string[]]> {
+  const vistos: string[] = [];
+  const w = console.warn;
+  console.warn = (...a: unknown[]) => { vistos.push(a.map(String).join(" ")); w(...a); };
+  try { return [await fn(), vistos]; } finally { console.warn = w; }
+}
 
 const tick = (ms = 50) => new Promise((ok) => setTimeout(ok, ms));
 
@@ -120,10 +129,62 @@ export async function run() {
       c.abort();
       try { await p; return "no abortó"; } catch (e) { return `rechaza · isAbortError=${promiseUtils.isAbortError(e)}`; }
     }),
-    await intento("Legado: layer.watch() en 5.1", async () => {
+    await intento("Legado: layer.watch() en 5.2", async () => {
       const l = new FeatureLayer({ url: "https://example.invalid/FeatureServer/0" });
       const fn = (l as unknown as { watch?: unknown }).watch;
       return `layer.watch existe=${typeof fn === "function"}`;
+    }),
+    // ---- 5.2 ----
+    await intento("5.2: Collection.findLast / findLastIndex", async () => {
+      const m = new Map({ layers: [new GraphicsLayer({ title: "a", visible: true }), new GraphicsLayer({ title: "b", visible: true }), new GraphicsLayer({ title: "c", visible: false })] });
+      return `findLast(visible)=${m.layers.findLast((l) => l.visible)?.title} · findLastIndex(visible)=${m.layers.findLastIndex((l) => l.visible)} · find(visible)=${m.layers.find((l) => l.visible)?.title}`;
+    }),
+    await intento("5.2: Accessor[Symbol.dispose] y using", async () => {
+      const sym = typeof (Symbol as unknown as { dispose?: symbol }).dispose;
+      let fuera: GraphicsLayer;
+      {
+        using capa = new GraphicsLayer();
+        fuera = capa;
+      }
+      const h = reactiveUtils.watch(() => fuera.opacity, () => undefined);
+      const handleDisposable = typeof (h as unknown as Record<symbol, unknown>)[Symbol.dispose];
+      h.remove();
+      const m = new Map({ basemap: "osm", layers: [new GraphicsLayer()] });
+      const capaDelMapa = m.layers.getItemAt(0)!;
+      { using _m = m; }
+      return `Symbol.dispose en el navegador=${sym} · capa tras salir del bloque: destroyed=${fuera.destroyed} · WatchHandle tiene [Symbol.dispose]=${handleDisposable !== "undefined"} · using sobre un Map: map.destroyed=${m.destroyed} · su capa destroyed=${capaDelMapa.destroyed}`;
+    }),
+    await intento("5.2: workers.open() con un módulo ESM e isESM: true", async () => {
+      const url = new URL("/arcgis-core-utilities-worker.js", location.href).href;
+      const c = await workers.open(url, { isESM: true });
+      try { return `invoke("getMaxNumber", [0..4]) → ${await c.invoke("getMaxNumber", [0, 1, 2, 3, 4])}`; } finally { c.close(); }
+    }),
+    await intento("5.2: el mismo módulo ESM sin isESM (cargador AMD, deprecado)", async () => {
+      const url = new URL("/arcgis-core-utilities-worker.js", location.href).href;
+      const [r, v] = await avisos(async () => {
+        const c = await Promise.race([workers.open(url), new Promise<"tope">((ok) => setTimeout(() => ok("tope"), 15000))]);
+        if (c === "tope") return "open() sigue pendiente a los 15 s";
+        try { return `invoke → ${await c.invoke("getMaxNumber", [0, 1, 2, 3, 4])}`; } catch (e) { return `invoke rechaza: ${(e as Error).message}`; } finally { c.close(); }
+      });
+      return `${r} · avisos=${v.length}${v.length ? " («" + v[0].slice(0, 160) + "»)" : ""}`;
+    }),
+    await intento("5.2: esriConfig.workers (deprecado): ¿avisa al leerlo o escribirlo?", async () => {
+      const [r, v] = await avisos(async () => {
+        const w = esriConfig.workers;
+        const antes = w.loaderConfig;
+        w.loaderConfig = { ...(antes ?? {}) };
+        w.loaderConfig = antes;
+        return `esriConfig.workers existe=${!!w} · claves=${Object.keys(w).join(",")}`;
+      });
+      return `${r} · avisos=${v.filter((x) => /deprecat/i.test(x)).length}`;
+    }),
+    await intento("5.2: using + return sin await (la consulta sobrevive a su capa)", async () => {
+      const URL_CIUDADES = "https://sampleserver6.arcgisonline.com/arcgis/rest/services/USA/MapServer/0";
+      async function sinAwait() { using capa = new FeatureLayer({ url: URL_CIUDADES }); return capa.queryFeatureCount(); }
+      async function conAwait() { using capa = new FeatureLayer({ url: URL_CIUDADES }); return await capa.queryFeatureCount(); }
+      const a = await sinAwait().then((n) => `resuelve ${n}`).catch((e: Error) => `rechaza: ${e.message}`);
+      const b = await conAwait().then((n) => `resuelve ${n}`).catch((e: Error) => `rechaza: ${e.message}`);
+      return `return capa.queryFeatureCount() → ${a} · return await → ${b}`;
     }),
   ];
 }

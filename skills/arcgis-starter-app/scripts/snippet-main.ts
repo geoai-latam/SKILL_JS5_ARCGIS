@@ -1,7 +1,7 @@
-// snippet-main.ts — the entry point scaffold.sh generates. Smoke-tested with tsc --noEmit (SDK 5.1).
+// snippet-main.ts — the entry point scaffold.sh generates. Smoke-tested with tsc --noEmit (SDK 5.2).
 import "@arcgis/map-components/components/arcgis-map";
 import "@arcgis/map-components/components/arcgis-zoom";
-import "@esri/calcite-components/dist/components/calcite-shell";
+import "@esri/calcite-components/components/calcite-shell";
 import esriConfig from "@arcgis/core/config.js";
 
 const apiKey = import.meta.env.VITE_ARCGIS_API_KEY as string | undefined;

@@ -1,17 +1,18 @@
 ---
 name: arcgis-core-utilities
 description: >
-  Use the ArcGIS Maps SDK for JavaScript 5.1 core utilities: reactiveUtils for
+  Use the ArcGIS Maps SDK for JavaScript 5.2 core utilities: reactiveUtils for
   watching Accessor properties, promiseUtils for cancellable async work,
-  esriRequest for REST calls, and Collection for observable arrays. Use this
-  skill whenever the user needs to react to view/layer state changes, debounce or
-  cancel requests, call a REST endpoint, or work with the SDK's Collection type.
+  esriRequest for REST calls, Collection for observable arrays (findLast), using
+  and Symbol.dispose for cleanup, and ESM custom workers. Use this skill whenever
+  the user needs to react to view/layer state changes, debounce or cancel
+  requests, call a REST endpoint, work with Collection, or run custom workers.
 lang: en
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: core
 tags:
   - reactiveutils
@@ -19,8 +20,9 @@ tags:
   - esrirequest
   - collection
   - accessor
+  - workers
 packages:
-  - "@arcgis/core@^5.1"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -65,7 +67,11 @@ const handle = reactiveUtils.when(
 3. **Calling a REST endpoint?**
    - Yes → `esriRequest`.
 
-**Default:** `reactiveUtils`. The `.watch()` instance method still exists in 5.1 but is deprecated
+4. **Heavy computation off the main thread?**
+   - Yes → an ES module worker with `workers.open(url, { isESM: true })`. `esriConfig.workers` (AMD loader
+     config) is deprecated in 5.2.
+
+**Default:** `reactiveUtils`. The `.watch()` instance method still exists in 5.2 but is deprecated
 since 4.32 (the SDK logs a deprecation warning).
 
 ## Import Patterns
@@ -97,7 +103,7 @@ import "@arcgis/map-components/components/arcgis-map";
 Accessor-based classes expose observable properties. `reactiveUtils.watch(getValue, callback)`
 returns a handle; call `handle.remove()` to stop watching and free memory.
 
-Callbacks are **asynchronous and batched** by default (measured with 5.1.27): three assignments in a
+Callbacks are **asynchronous and batched** by default (measured with 5.2.12): three assignments in a
 row produce zero calls right away and **one** call afterwards, with the last value. Pass
 `{ sync: true }` to get every change (3 calls), `{ initial: true }` to also run with the current
 value, `{ once: true }` to stop after the first call. The getter runs immediately: if it throws
@@ -115,8 +121,32 @@ debounces nothing (3 calls → 3 executions).
 
 `Collection<T>` is the SDK's observable array (used for `map.layers`, `graphics`, etc.). It emits
 `change` events (batched: `add`, `addMany` and `removeAt` in one tick arrive as one event with
-`added`/`removed`) and offers `add`, `addMany`, `getItemAt`, `filter`, `map`, and `toArray`. It has
-no index access: `collection[0]` is not an item.
+`added`/`removed`) and offers `add`, `addMany`, `getItemAt`, `filter`, `map`, `toArray` and, new in 5.2,
+`findLast`/`findLastIndex` (measured: with layers a, b visible and c hidden, `findLast(visible)` is b and
+`findLastIndex` 1). It has no index access: `collection[0]` is not an item.
+
+### Concept 4: `using` and `Symbol.dispose` (5.2)
+
+Every Accessor (layers, maps, views, graphics) implements `[Symbol.dispose]()`, which calls `destroy()`, so
+`using layer = new GraphicsLayer()` destroys it when the block ends (measured: `destroyed === true`). Four
+catches, all measured:
+
+- TypeScript needs the `ESNext.Disposable` lib (or `ESNext`). With the `lib` of the Vite template (`ES2023`) or of
+  Esri's template (`ES2024`), `using` fails with `TS2318: Cannot find global type 'Disposable'`.
+- Watch handles are **not** disposable: `using h = reactiveUtils.watch(...)` is `TS2850`, and the handle has no
+  `[Symbol.dispose]` at runtime. Keep `handle.remove()`.
+- Disposing a `Map` or a view is `destroy()`: it takes the map's layers with it.
+- In an `async` function, `return layer.queryFeatureCount()` disposes the layer before the query ends: it
+  rejected with "Aborted"; `return await …` resolved (3557).
+
+### Concept 5: Workers and i18n (deprecated in 5.2)
+
+`esriConfig.workers` (`loaderUrl`, `workerPath`, `loaderConfig`) and AMD custom workers are deprecated (removed in
+6.0). Write the worker as an ES module and open it with `workers.open(url, { isESM: true })`. Measured: it ran
+(`invoke("getMaxNumber", [0,1,2,3,4])` → 4). Without `isESM`, the same module still ran but logged
+"🛑 DEPRECATED - 'isESM' value: false". Touching `esriConfig.workers` logs nothing. The `intl` message-bundle
+functions (`fetchMessageBundle`, `registerMessageBundleLoader`, `createJSONLoader`) are deprecated too: they
+translate widgets, which leave in 6.0; load your own strings with `fetch()` or an i18n library.
 
 ## Common Pitfalls (Top 3)
 
@@ -187,6 +217,13 @@ layer and no `change` event fires. In TypeScript, `Collection` has no index sign
 
 ## Changelog
 
+- **0.3.0** (2026-12-06): SDK 5.2. Re-measured with 5.2.12, same numbers: `watch` batches (3 → 1 call, 3 with
+  `sync`), `when` 3/3, a throwing getter makes `watch()` throw, `debounce` runs 2 of 3, index assignment ignored.
+  New: `Collection.findLast`/`findLastIndex`; `using`/`Symbol.dispose` (destroys the object; needs the
+  `ESNext.Disposable` lib, which neither the Vite nor the Esri template has; watch handles are not disposable;
+  `return` without `await` aborts the query);
+  ESM workers with `workers.open(url, { isESM: true })` (ran; without `isESM` it runs and warns) replacing
+  `esriConfig.workers`; `intl` message bundles deprecated.
 - **0.2.0** (2026-10-27): SDK 5.1. Measured: `when` fires every time the value turns truthy (the tree called it
   one-time); `watch` callbacks are asynchronous and batched (3 changes → 1 call) unless `sync: true`; a getter that
   throws makes `watch()` throw (it does not "silently stop"); `debounce` runs the first and the last of a burst;

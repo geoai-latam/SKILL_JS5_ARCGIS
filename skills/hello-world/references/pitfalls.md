@@ -38,7 +38,7 @@ description: "Maps stuff."
 
 ```yaml
 description: >
-  Initialize 2D MapView and 3D SceneView with ArcGIS Maps SDK 5.0, covering
+  Initialize 2D MapView and 3D SceneView with ArcGIS Maps SDK 5.2, covering
   basemaps, navigation, and the Map Components vs Core API decision.
 ```
 

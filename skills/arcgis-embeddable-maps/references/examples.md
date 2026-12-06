@@ -5,7 +5,7 @@
 **Use case:** show a saved WebMap on a page.
 
 ```html
-<script type="module" src="https://js.arcgis.com/5.1/embeddable-components/"></script>
+<script type="module" src="https://js.arcgis.com/5.2/embeddable-components/"></script>
 <arcgis-embedded-map item-id="10f5128431d44f9180d9936834100ac5"></arcgis-embedded-map>
 ```
 

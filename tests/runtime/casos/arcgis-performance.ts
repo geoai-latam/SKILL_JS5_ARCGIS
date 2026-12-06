@@ -92,9 +92,28 @@ export async function run(container: HTMLElement) {
       v.destroy();
       return `3 alternancias de visible → ${conVisible} pedidos al servicio · 3 recreaciones → ${recreando} pedidos`;
     }),
-    await intento("featureReduction cluster como objeto plano en 5.1", async () => {
+    await intento("featureReduction cluster como objeto plano en 5.2", async () => {
       const l = new FeatureLayer({ url: CIUDADES, featureReduction: { type: "cluster", clusterRadius: 60 } as never });
       return `featureReduction.type=${l.featureReduction?.type} · declaredClass=${(l.featureReduction as unknown as { declaredClass: string })?.declaredClass}`;
+    }),
+    await intento("5.2: using sobre un MapView (Accessor[Symbol.dispose] llama a destroy())", async () => {
+      container.innerHTML = "";
+      const capa = new GraphicsLayer();
+      const map = new Map({ basemap: "osm", layers: [capa] });
+      let v!: MapView;
+      {
+        using vista = new MapView({ container: div(container), map, center: [-74.08, 4.6], zoom: 10 });
+        v = vista;
+        await vista.when();
+      }
+      const a = `al salir del bloque: view.destroyed=${v.destroyed} · map.destroyed=${map.destroyed} · capa.destroyed=${capa.destroyed}`;
+      const map2 = new Map({ basemap: "osm", layers: [new GraphicsLayer()] });
+      {
+        using vista = new MapView({ container: div(container), map: map2, center: [-74.08, 4.6], zoom: 10 });
+        await vista.when();
+        vista.map = null;
+      }
+      return `${a} · con view.map = null dentro del bloque: map2.destroyed=${map2.destroyed}, capas=${map2.layers.length}`;
     }),
   ];
 }

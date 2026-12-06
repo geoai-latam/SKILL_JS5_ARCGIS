@@ -17,6 +17,7 @@
 | `view.map = null` | Detach the map first to keep it for another view |
 | `view.fatalError` | Set when the view lost its WebGL context; `view.tryFatalErrorRecovery()` retries |
 | `handle.remove()` | Stops a `watch` / `on` subscription |
+| `using view = new MapView(...)` | 5.2: `destroy()` at block end (map and layers too, unless `view.map = null` first); needs the `ESNext.Disposable` lib |
 
 ---
 
@@ -24,7 +25,7 @@
 
 | Watch | Fires (measured, one 1.5 s `goTo`) |
 |---|---|
-| `() => view.center` | 92 times |
+| `() => view.center` | 85–93 times |
 | `() => view.stationary` (true) | once |
 | `() => view.updating` | when fetching/drawing starts or ends |
 
@@ -49,6 +50,6 @@
 | Technique | Measured effect (Vite, `tests/bundle/medir.mjs`) |
 |---|---|
 | Per-module ESM (`@arcgis/core/<path>.js`) | The only form that resolves; no root or barrel modules |
-| SDK internal splitting | Map + MapView + FeatureLayer: 748 chunks, 1494 KB (430 KB gzip) initial |
-| `import()` of CSVLayer + KMLLayer | −24 KB (−6 KB gzip) initial |
+| SDK internal splitting | Map + MapView + FeatureLayer: 1014 chunks, 1585 KB (500 KB gzip) initial |
+| `import()` of CSVLayer + KMLLayer | −28 KB (−11 KB gzip) initial |
 | Components | Import only the `arcgis-*` tags the page renders |

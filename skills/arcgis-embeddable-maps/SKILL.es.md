@@ -2,18 +2,18 @@
 name: arcgis-embeddable-maps
 description: >
   Embebe un WebMap guardado de ArcGIS en cualquier sitio con el Embeddable Map del
-  ArcGIS Maps SDK for JavaScript 5.1: un custom element solo-CDN (sin paquete npm)
-  que se carga desde su propio script, js.arcgis.com/5.1/embeddable-components/
+  ArcGIS Maps SDK for JavaScript 5.2: un custom element solo-CDN (sin paquete npm)
+  que se carga desde su propio script, js.arcgis.com/5.2/embeddable-components/
   (el script unificado del SDK no lo registra), más un elemento
   arcgis-embedded-map con un item id. Las herramientas se encienden por atributo
   (legend-enabled, bookmarks-enabled, ...). Usa esta skill cuando el usuario
   quiera embeber o compartir un mapa con mínimo código.
 lang: es
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: new-in-5.0
 tags:
   - embeddable
@@ -45,11 +45,11 @@ El Embeddable Map pinta un WebMap guardado con un tag de script y un custom elem
 ## Inicio Rápido
 
 ```html
-<script type="module" src="https://js.arcgis.com/5.1/embeddable-components/"></script>
+<script type="module" src="https://js.arcgis.com/5.2/embeddable-components/"></script>
 <arcgis-embedded-map item-id="10f5128431d44f9180d9936834100ac5" legend-enabled></arcgis-embedded-map>
 ```
 
-Medido con Chromium (2026-10-27): esto registra el elemento y carga el WebMap público
+Medido con Chromium (2026-12-06, 5.2): esto registra el elemento y carga el WebMap público
 ("Educational Attainment and Household Size", 2 capas); `el.webMap.loadStatus === "loaded"`.
 
 ## Árbol de Decisión
@@ -62,7 +62,7 @@ Medido con Chromium (2026-10-27): esto registra el elemento y carga el WebMap p�
 
 3. **¿No hay herramientas de build?**
    - Sí → Embeddable Map (HTML puro/CDN). El SDK completo también funciona desde el CDN
-     (`https://js.arcgis.com/5.1/`), pero ese script **no** incluye `arcgis-embedded-map`.
+     (`https://js.arcgis.com/5.2/`), pero ese script **no** incluye `arcgis-embedded-map`.
 
 **Default:** Embeddable Map para compartir/embeber; el SDK completo para apps custom.
 
@@ -71,13 +71,13 @@ Medido con Chromium (2026-10-27): esto registra el elemento y carga el WebMap p�
 ### ESM Directo (recomendado para npm/Vite/Webpack)
 
 ```text
-No aplica: @arcgis/embeddable-components no está en npm (404, revisado el 2026-10-27).
+No aplica: @arcgis/embeddable-components no está en npm (404, revisado el 2026-12-06).
 ```
 
 ### Imports Dinámicos (CDN)
 
 ```html
-<script type="module" src="https://js.arcgis.com/5.1/embeddable-components/"></script>
+<script type="module" src="https://js.arcgis.com/5.2/embeddable-components/"></script>
 ```
 
 ### Map Components (recomendado para proyectos nuevos)
@@ -91,8 +91,8 @@ Para apps completas usa @arcgis/map-components (arcgis-map); los Embeddable Maps
 ### Concepto 1: Su propio script de CDN
 
 Los embeddable components se publican aparte del SDK:
-`https://js.arcgis.com/5.1/embeddable-components/` (5.1). Medido: el script unificado
-`https://js.arcgis.com/5.1/` registra `arcgis-map`, charts y Calcite, pero
+`https://js.arcgis.com/5.2/embeddable-components/` (5.2). Medido: el script unificado
+`https://js.arcgis.com/5.2/` registra `arcgis-map`, charts y Calcite, pero
 `customElements.get("arcgis-embedded-map")` sigue en `undefined`: el tag queda como un elemento
 vacío, sin ningún error. No hay paquete npm.
 
@@ -107,8 +107,10 @@ una key para items o servicios que la necesiten.
 Cada atributo de herramienta es un booleano que por defecto está en `false`: `legend-enabled`,
 `bookmarks-enabled`, `basemap-gallery-enabled`, `heading-enabled`, `information-enabled`,
 `share-enabled`, `locate-enabled`, `track-enabled`, `floor-filter-enabled`,
-`time-zone-label-enabled`, `scroll-enabled` (zoom con la rueda). El único negativo es
-`fullscreen-disabled`. `theme` es `light` o `dark`; `center`, `scale` y `extent` fijan la vista
+`time-zone-label-enabled`, `scroll-enabled` (zoom con la rueda) y, nuevo en 5.2, `time-bar-enabled` (una
+barra de tiempo para mapas con tiempo). El único negativo es `fullscreen-disabled`. También nuevo en 5.2:
+`find-value`, una búsqueda inicial (un feature en las capas con búsqueda del WebMap, o una dirección), como el
+parámetro `find=` de la URL de Map Viewer. `theme` es `light` o `dark`; `center`, `scale` y `extent` fijan la vista
 inicial.
 
 ## Pitfalls Comunes (Top 3)
@@ -117,18 +119,18 @@ inicial.
 
 ```html
 <!-- ❌ Anti-patrón -->
-<script type="module" src="https://js.arcgis.com/5.1/"></script>
+<script type="module" src="https://js.arcgis.com/5.2/"></script>
 <arcgis-embedded-map item-id="..."></arcgis-embedded-map>
 ```
 
 ```html
 <!-- ✅ Correcto -->
-<script type="module" src="https://js.arcgis.com/5.1/embeddable-components/"></script>
+<script type="module" src="https://js.arcgis.com/5.2/embeddable-components/"></script>
 <arcgis-embedded-map item-id="..."></arcgis-embedded-map>
 ```
 
 **Impacto:** medido: el elemento nunca se define, la página muestra una caja vacía y la consola no
-tiene ningún error. Pasa lo mismo con `/5.0/`. Tampoco lo instales con `npm`: el paquete no existe.
+tiene ningún error. Pasa lo mismo con `/5.0/` y `/5.1/`. Tampoco lo instales con `npm`: el paquete no existe.
 
 ### Pitfall 2: Atributos `hide-*`
 
@@ -181,6 +183,11 @@ sus `observedAttributes`) y no hacen nada. La leyenda y los bookmarks ya vienen 
 
 ## Changelog
 
+- **0.3.0** (2026-12-06): SDK 5.2. El script ahora es `js.arcgis.com/5.2/embeddable-components/`; vuelto a medir
+  en `tests/runtime/embebido-5.2.mjs`: registra el elemento y carga el WebMap (2 capas), el unificado
+  `js.arcgis.com/5.2/` sigue sin registrarlo, la ruta estilo 4.x `/embeddable-components/5.2/…esm.js` da 404,
+  sin estilo sigue midiendo 400 px y sigue sin haber paquete npm. Se agregaron los dos atributos nuevos de 5.2
+  (`time-bar-enabled`, `find-value`; comparando `observedAttributes` de 5.1 y 5.2).
 - **0.2.0** (2026-10-27): SDK 5.1. La skill no funcionaba: el script unificado `js.arcgis.com/5.0/` no registra
   `arcgis-embedded-map` (medido con 5.0 y 5.1: elemento vacío, sin error); los embeddable components tienen su propio
   script, `js.arcgis.com/5.1/embeddable-components/`. Los atributos `hide-*` no existen: las herramientas se

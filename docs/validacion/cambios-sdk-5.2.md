@@ -197,3 +197,16 @@ La CDN `https://js.arcgis.com/5.2/` sirve la 5.2.12.
 (Se completa a medida que se mide cada skill.)
 
 - `arcgis-measurement` desapareció sin pasar por deprecado: en 5.1.27 no tenía `@deprecated`.
+- Las deprecaciones del popup y de los breakpoints del view (`popupEnabled`, `openPopup()`, `widthBreakpoint`) y
+  `esriConfig.workers` no avisan nada en consola. `workers.open()` sin `isESM` sí avisa, y aun así corre un módulo ESM.
+- `using` / `Accessor[Symbol.dispose]` (5.2) no compila con las plantillas de Vite (ES2023) ni de Esri (ES2024): falta
+  la lib `ESNext.Disposable` (TS2318). Los `ResourceHandle` de `watch`/`when`/`on` no son desechables (TS2850).
+  `using` sobre un `Map` destruye sus capas, y `using view` destruye el mapa compartido salvo que antes se haga
+  `view.map = null`.
+- `@arcgis/core` 5.2 depende de `@vaadin/grid`: con pnpm 10.34, `pnpm add` sale con `ERR_PNPM_IGNORED_BUILDS` por
+  `@vaadin/vaadin-usage-statistics`. Se arregla con `allowBuilds` en `pnpm-workspace.yaml`.
+- `@arcgis/core` no tiene mapa de `exports`: las rutas sin `.js` funcionan en Vite, tsc y `$arcgis.import`, y solo
+  fallan en Node ESM.
+- El embeddable 5.2 (`js.arcgis.com/5.2/embeddable-components/`) suma los atributos `find-value` y
+  `time-bar-enabled`, que las notas no nombran. El script unificado `/5.2/` sigue sin registrarlo y no hay paquete npm.
+- La CDN 5.2 todavía define `require` (deprecado; se quita en 6.0).

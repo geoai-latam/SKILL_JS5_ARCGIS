@@ -18,16 +18,18 @@ Quick-reference for the reference/template skill. Read before authoring or revie
 
 - [ ] `pnpm install` at the repo root (installs SDK + tooling once).
 - [ ] `pnpm new-skill <name>` to scaffold.
-- [ ] Fill frontmatter; keep Calcite at `^5.0` (not 3.x) where relevant.
+- [ ] Fill frontmatter; keep `@arcgis/*` and Calcite at `^5.2` (not 3.x) where relevant.
 - [ ] Mirror every heading in `SKILL.es.md`.
 - [ ] Add `scripts/snippet-*.ts` if the skill ships code.
+- [ ] `node scripts/check-code-blocks.mjs --skill=<name>` ends with `0 with errors · 0 with deprecated APIs`.
+- [ ] HTML tags/attributes and prose checked by hand (the checker cannot see them).
 
 ## Anti-patterns (one-liner reminders)
 
 - ❌ Don't hand-copy a skill folder — frontmatter will desync. Use the CLI.
 - ❌ Don't omit the `.js` extension in `@arcgis/core/*` imports.
-- ❌ Don't pin Calcite to 3.x — that's the 4.x era; use `^5.0`.
-- ❌ Don't import the `__esri` namespace (unsupported as of 5.0).
+- ❌ Don't pin Calcite to 3.x — that's the 4.x era; use `^5.2` with SDK 5.2.
+- ❌ Don't use the `__esri` namespace or `require()` (removed in 6.0; `npx @arcgis/codemod run refactor-out-esri-namespace`).
 
 ## Files in This Skill
 

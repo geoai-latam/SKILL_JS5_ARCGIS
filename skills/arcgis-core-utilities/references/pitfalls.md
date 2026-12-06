@@ -18,7 +18,7 @@ reactiveUtils.watch(() => view.map?.layers.length, cb);
 
 ### Impact
 
-Measured with 5.1.27: the getter runs immediately, so `watch()` itself throws ("Cannot read
+Measured with 5.2.12: the getter runs immediately, so `watch()` itself throws ("Cannot read
 properties of null"); code after it never runs. With `?.` it fires as soon as the map appears.
 
 ### Diagnosis
@@ -130,3 +130,59 @@ Browser blocks the response; the promise rejects with a network error.
 ### Diagnosis
 
 Console shows a CORS error; configure a proxy or enable CORS on the server.
+
+---
+
+## Pitfall 6: `using` on a watch handle
+
+### Anti-pattern
+
+```typescript
+// ❌ ResourceHandle is not Disposable
+using handle = reactiveUtils.watch(() => view.zoom, cb);
+```
+
+### Correct
+
+```typescript
+const handle = reactiveUtils.watch(() => view.zoom, cb);
+// on teardown:
+handle.remove();
+```
+
+### Impact
+
+`TS2850` at compile time; at runtime the handle has no `[Symbol.dispose]` (measured), so `using` throws a
+`TypeError`. Only Accessor instances (layers, maps, views) are disposable in 5.2.
+
+### Diagnosis
+
+`TS2850: The initializer of a 'using' declaration must be either an object with a '[Symbol.dispose]()' method`.
+
+---
+
+## Pitfall 7: Configuring AMD workers in 5.2
+
+### Anti-pattern
+
+```typescript
+// ❌ deprecated in 5.2, removed in 6.0
+import esriConfig from "@arcgis/core/config.js";
+esriConfig.workers.loaderConfig = { paths: { app: "/js/app" } };
+```
+
+### Correct
+
+```typescript
+import * as workers from "@arcgis/core/core/workers.js";
+const connection = await workers.open(new URL("./worker.js", import.meta.url).href, { isESM: true });
+```
+
+### Impact
+
+Measured with 5.2.12: setting `esriConfig.workers` logs nothing, so the deprecation is invisible until 6.0 removes
+the AMD loader. `open()` without `isESM` does warn ("DEPRECATED - 'isESM' value: false").
+
+### Diagnosis
+
+Any `esriConfig.workers.*` assignment or `open()` call without `isESM: true`.

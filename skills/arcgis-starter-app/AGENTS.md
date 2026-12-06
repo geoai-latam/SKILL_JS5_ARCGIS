@@ -1,6 +1,6 @@
 # Agent Guide: arcgis-starter-app
 
-Quick-reference for scaffolding an ArcGIS Maps SDK 5.1 project. Read before generating setup code.
+Quick-reference for scaffolding an ArcGIS Maps SDK 5.2 project. Read before generating setup code.
 
 ## Quick Decision Tree
 
@@ -11,11 +11,15 @@ Quick-reference for scaffolding an ArcGIS Maps SDK 5.1 project. Read before gene
 
 2. **Package manager?**
    - Default pnpm; `PKG_MANAGER=npm bash scripts/scaffold.sh` to override.
+   - pnpm 10: `pnpm add` of the SDK exits with `ERR_PNPM_IGNORED_BUILDS` unless `pnpm-workspace.yaml` has
+     `allowBuilds: { "@vaadin/vaadin-usage-statistics": false }` (the scaffold writes it).
+
+3. **Esri's own template?** → `npx @arcgis/create -n my-app -t vite|react|vue|angular|cdn` (`npm create @arcgis`).
 
 ## Setup Checklist
 
 - [ ] Vite `vanilla-ts` template, `moduleResolution: "bundler"`, plus `"strict": true` (the template omits it).
-- [ ] `@arcgis/core`, `@arcgis/map-components` and `@esri/calcite-components` all `^5.1`.
+- [ ] `@arcgis/core`, `@arcgis/map-components` and `@esri/calcite-components` all `^5.2` (Calcite 5.2.2 with SDK 5.2.12).
 - [ ] `esriConfig.apiKey = import.meta.env.VITE_ARCGIS_API_KEY`.
 - [ ] `.env` in `.gitignore` (the template does not do it); ship `.env.example`.
 - [ ] View from `await el.viewOnReady(); el.view`, never `event.detail.view`.

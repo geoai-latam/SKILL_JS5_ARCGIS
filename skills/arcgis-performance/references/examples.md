@@ -42,7 +42,7 @@ const handle = reactiveUtils.when(
 
 **Notes:**
 
-- Fires once per pan or zoom, not once per frame (1 vs 92 measured on a `goTo`).
+- Fires once per pan or zoom, not once per frame (1 vs 85–93 measured on a `goTo`).
 
 ---
 

@@ -2,17 +2,17 @@
 name: hello-world
 description: >
   Skill de referencia y plantilla gold-standard para la librería de skills del
-  ArcGIS Maps SDK for JavaScript 5.x. Demuestra la estructura canónica de
+  ArcGIS Maps SDK for JavaScript 5.x (validada contra 5.2). Demuestra la estructura canónica de
   archivos, el formato bilingüe EN/ES, el schema de frontmatter, el progressive
   disclosure y un snippet type-checked. Usa esta skill como plano al crear o
   revisar cualquier skill arcgis-*, o cuando necesites entender cómo se organiza
   una skill de este repositorio.
 lang: es
-version: 0.1.0
+version: 0.2.0
 status: stable
-sdk_version: ">=5.0 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-05-31
+updated: 2026-12-06
 category: core
 tags:
   - reference
@@ -20,7 +20,7 @@ tags:
   - gold-standard
   - bilingual
 packages:
-  - "@arcgis/core@^5.0"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -102,7 +102,13 @@ mismo orden) y el mismo número de bloques de código. Los headings se traducen;
 ### Concepto 3: Snippets verificables
 
 Cada `scripts/snippet-*.ts` se type-checkea en CI. Si un import o tipo está mal, el
-smoke test falla — así los ejemplos nunca se desincronizan de la API real del SDK.
+smoke test falla — así los ejemplos nunca se desincronizan de la API real del SDK. Los snippets no son el
+único código: `node scripts/check-code-blocks.mjs --skill=<nombre>` compila cada bloque del Markdown contra el
+SDK instalado (5.2.12) y marca las APIs `@deprecated`. No ve HTML ni prosa, así que los nombres de etiquetas y
+atributos (por ejemplo `arcgis-time-slider`, deprecado en 5.2) igual hay que cotejarlos con los `.d.ts` o con
+la referencia de Esri, que desde 5.2 también se sirve en Markdown (agrega `.md` a la URL de una página de
+referencia). Lo que se afirma del comportamiento va en un caso de runtime (`tests/runtime/casos/<nombre>.ts`)
+y se escribe como "Medido con 5.2.12: …".
 
 ## Pitfalls Comunes (Top 3)
 
@@ -118,8 +124,10 @@ import Map from "@arcgis/core/Map";
 import Map from "@arcgis/core/Map.js";
 ```
 
-**Impacto:** los subpath exports del SDK 5.0 no resuelven y el build lanza
-"Cannot find module", así que no se renderiza nada.
+**Impacto:** medido con 5.2.12, depende de quién lo resuelva. `@arcgis/core` no tiene mapa de `exports`, así
+que Vite, `tsc` (`moduleResolution: "bundler"`) y `$arcgis.import()` en la CDN aceptan la ruta sin extensión,
+pero Node ESM (SSR, scripts, tests fuera de Vite) falla con `ERR_MODULE_NOT_FOUND`. La ruta con `.js` funciona
+en todos lados; además es el estilo de la casa.
 
 ### Pitfall 2: Editar un solo idioma
 
@@ -169,4 +177,7 @@ esriConfig.apiKey = import.meta.env.VITE_ARCGIS_API_KEY as string;
 
 ## Changelog
 
+- **0.2.0** (2026-12-06): SDK 5.2. Frontmatter y paquetes a `^5.2`; Calcite en `^5.2` (5.2.2). El pitfall del
+  `.js` exageraba: medido, Vite, `tsc` y la CDN aceptan `@arcgis/core/Map`; solo falla Node ESM. El Concepto 3
+  ahora cubre `check-code-blocks`, lo que no ve (HTML, prosa) y las páginas de referencia en `.md`.
 - **0.1.0** (2026-05-31): Skill de referencia inicial.

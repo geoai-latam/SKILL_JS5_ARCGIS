@@ -1,18 +1,18 @@
 ---
 name: arcgis-performance
 description: >
-  Optimiza apps del ArcGIS Maps SDK for JavaScript 5.1: desmonta las vistas con
+  Optimiza apps del ArcGIS Maps SDK for JavaScript 5.2: desmonta las vistas con
   view.destroy() (sabiendo que también destruye el mapa y las capas), evita los
   watch de alta frecuencia, pinta menos con rangos de escala, feature reduction y
   visibilidad, y ten expectativas honestas del bundle (el SDK ya se divide solo).
   Usa esta skill cuando el usuario reporte un mapa lento, un bundle grande, saltos
   al desplazarse, contextos WebGL perdidos o memoria que crece con el tiempo.
 lang: es
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: core
 tags:
   - performance
@@ -21,7 +21,7 @@ tags:
   - memory
   - optimization
 packages:
-  - "@arcgis/core@^5.1"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -33,7 +33,7 @@ license: MIT
 
 ## Resumen
 
-El rendimiento en el SDK sale de tres palancas: limpiar, pintar menos y enviar menos código. Medido con 5.1.27, las dos
+El rendimiento en el SDK sale de tres palancas: limpiar, pintar menos y enviar menos código. Medido con 5.2.12, las dos
 primeras pesan mucho más que la tercera.
 
 - **Problema que resuelve:** contextos WebGL perdidos, fugas en SPAs de larga vida, saltos al desplazarse, cargas lentas.
@@ -104,6 +104,11 @@ import "@arcgis/map-components/components/arcgis-map";
 (pestañas, rutas, un store compartido), pon `view.map = null` antes de destruir: medido, el mapa sobrevivió con sus
 capas. Quita también tus handles de `watch`/`on`.
 
+5.2 agrega `using` (todo Accessor tiene `[Symbol.dispose]()`, que llama a `destroy()`). `using view = new MapView(...)`
+desmonta la vista al terminar el bloque, con la misma trampa: medido, el mapa y sus capas también se destruyeron; con
+`view.map = null` dentro del bloque el mapa sobrevivió con su capa. Los handles de watch no son disposables, y
+TypeScript necesita la lib `ESNext.Disposable` para `using` (ver `arcgis-core-utilities`).
+
 ### Concepto 2: pintar menos
 
 `minScale`/`maxScale` suspenden una capa fuera de su rango (medido: a escala de país, una capa con `minScale: 50000`
@@ -115,8 +120,8 @@ alternancias hicieron **0** pedidos al servicio, y 3 ciclos de quitar y recrear 
 
 No hay módulo raíz: `import * from "@arcgis/core"` y `"@arcgis/core/layers"` no resuelven (TS2307), así que esos
 errores de "barrel" rompen el build en vez de inflarlo. El SDK ya se divide solo: un build de Vite con Map + MapView +
-FeatureLayer produjo **748 chunks** con un chunk inicial de 1494 KB (430 KB gzip). Pasar `CSVLayer` y `KMLLayer` a
-`import()` solo ahorró **24 KB (6 KB gzip)** de código inicial (`tests/bundle/medir.mjs`). Usa `import()` para lo
+FeatureLayer produjo **1014 chunks** con un chunk inicial de 1585 KB (500 KB gzip). Pasar `CSVLayer` y `KMLLayer` a
+`import()` solo ahorró **28 KB (11 KB gzip)** de código inicial (`tests/bundle/medir.mjs`). Usa `import()` para lo
 opcional, pero no esperes que arregle una primera carga lenta.
 
 ## Pitfalls Comunes (Top 3)
@@ -166,7 +171,7 @@ reactiveUtils.watch(() => view.center, () => expensiveRecompute());
 reactiveUtils.watch(() => view.stationary, (stationary) => { if (stationary) expensiveRecompute(); });
 ```
 
-**Impacto:** medido durante un `goTo` de 1,5 s: el watch de `center` se disparó **92** veces, el de `stationary`
+**Impacto:** medido durante un `goTo` de 1,5 s: el watch de `center` se disparó **85–93** veces (tres corridas), el de `stationary`
 **una**.
 
 ## Cuándo leer references/
@@ -190,6 +195,11 @@ reactiveUtils.watch(() => view.stationary, (stationary) => { if (stationary) exp
 
 ## Changelog
 
+- **0.3.0** (2026-12-06): SDK 5.2. Vuelto a medir con 5.2.12: 20 vistas sin `destroy()` → 20 vivas, 4 con
+  `fatalError` (0 con `destroy()`); `destroy()` sigue llevándose el mapa y las capas; `watch(center)` 85–93 disparos
+  contra 1; `minScale` suspende; alternar `visible` 0 pedidos contra 24. Bundle (`tests/bundle/medir.mjs`): 1014
+  chunks, 1585 KB (500 KB gzip) iniciales, el `import()` de dos capas ahorra 28 KB (11 KB gzip). Nuevo: `using` sobre
+  una vista (`Symbol.dispose` de 5.2) también destruye el mapa salvo que antes se ponga `view.map = null` (medido).
 - **0.2.0** (2026-10-27): SDK 5.1. Medido en `tests/runtime/casos/arcgis-performance.ts` y `tests/bundle/medir.mjs`.
   El viejo pitfall 1 (`import * from "@arcgis/core"`) y su gemelo de barrel no resuelven, así que no pueden "inflar el
   bundle"; el `import()` del inicio rápido ahorró 24 KB de un chunk inicial de 1494 KB porque el SDK ya se divide en

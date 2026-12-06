@@ -8,4 +8,8 @@ numbers.addMany([5, 6]);
 const evens = numbers.filter((n) => n % 2 === 0);
 console.log(evens.toArray());
 
-export { numbers, evens };
+// 5.2: findLast / findLastIndex, like Array.prototype.
+const lastEven = numbers.findLast((n) => n % 2 === 0); // 6
+const lastEvenIndex = numbers.findLastIndex((n) => n % 2 === 0); // 5
+
+export { numbers, evens, lastEven, lastEvenIndex };

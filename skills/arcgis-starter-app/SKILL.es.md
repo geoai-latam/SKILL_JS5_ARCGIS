@@ -1,7 +1,7 @@
 ---
 name: arcgis-starter-app
 description: >
-  Arma desde cero un proyecto web nuevo del ArcGIS Maps SDK for JavaScript 5.1
+  Arma desde cero un proyecto web nuevo del ArcGIS Maps SDK for JavaScript 5.2
   con Vite y TypeScript (strict). Cubre las dependencias, la API key por
   variables de entorno (y dejar .env fuera de git, que la plantilla de Vite no
   hace), el registro de Map Components, obtener la vista con viewOnReady() (el
@@ -9,11 +9,11 @@ description: >
   React 19 y Angular. Usa esta skill cuando el usuario empiece un proyecto ArcGIS
   nuevo, pregunte cómo configurar el SDK o lo conecte a un framework.
 lang: es
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: core
 tags:
   - scaffolding
@@ -22,21 +22,21 @@ tags:
   - setup
   - framework
 packages:
-  - "@arcgis/core@^5.1"
-  - "@arcgis/map-components@^5.1"
-  - "@esri/calcite-components@^5.1"
+  - "@arcgis/core@^5.2"
+  - "@arcgis/map-components@^5.2"
+  - "@esri/calcite-components@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
 
 # App Inicial
 
-> **Cuándo usar:** Activa esta skill cuando el usuario inicie un proyecto ArcGIS Maps SDK 5.0,
+> **Cuándo usar:** Activa esta skill cuando el usuario inicie un proyecto ArcGIS Maps SDK 5.x,
 > configure dependencias, defina el API key, o integre el SDK con Vite, React 19 o Angular.
 
 ## Resumen
 
-Esta skill arranca un proyecto SDK 5.1 funcional y lo cablea correctamente para que el primer mapa renderice.
+Esta skill arranca un proyecto SDK 5.2 funcional y lo cablea correctamente para que el primer mapa renderice.
 
 - **Problema que resuelve:** ir de carpeta vacía a una app ArcGIS corriendo y tipada en minutos.
 - **A quién sirve:** desarrolladores (en especial SEs LATAM) que inician apps web ArcGIS nuevas.
@@ -52,8 +52,16 @@ cp .env.example .env   # agrega VITE_ARCGIS_API_KEY (el scaffold ignora .env en 
 pnpm dev
 ```
 
-Medido el 2026-10-27 (pnpm 10 y npm 11): el scaffold resolvió `@arcgis/core` y `@arcgis/map-components` 5.1.27,
-`@esri/calcite-components` 5.2.0, Vite 8.3 y TypeScript 7.0, y `pnpm build` (`tsc && vite build`) pasó.
+Medido el 2026-12-06 (pnpm 10.34 y npm 10.9): el scaffold resolvió `@arcgis/core` y `@arcgis/map-components`
+5.2.12, `@esri/calcite-components` 5.2.2, Vite 8.4 y TypeScript 7.0; el `build` (`tsc && vite build`) pasó, y la app
+construida escribió `View ready: 2d` en Chromium con `basemap="osm"`. Con pnpm 10.34, `pnpm add` del SDK **termina
+con `ERR_PNPM_IGNORED_BUILDS`** (el postinstall de una dependencia transitiva, `@vaadin/vaadin-usage-statistics`), y
+eso corta un script con `set -e`; ahora el scaffold niega ese build en `pnpm-workspace.yaml` (`allowBuilds`).
+
+Esri también publica un generador: `npm create @arcgis` (paquete `@arcgis/create` 5.2.12; sin preguntas:
+`npx @arcgis/create -n my-app -t vite`, plantillas `vite`, `react`, `vue`, `angular`, `cdn`…). Medido con `-t vite`:
+descarga la plantilla de Esri (necesita git y acceso a GitHub) con `@arcgis/*` y Calcite `^5.2.1`, TypeScript 6
+`strict`, un WebMap público con `popup-component-enabled` y un chart. Su `.gitignore` tampoco lista `.env`.
 
 ## Árbol de Decisión
 
@@ -62,7 +70,11 @@ Medido el 2026-10-27 (pnpm 10 y npm 11): el scaffold resolvió `@arcgis/core` y 
    - React 19+ → usa Map Components directamente (custom elements + props de evento `onarcgis*`).
    - Angular → agrega `CUSTOM_ELEMENTS_SCHEMA`; importa el CSS de los componentes explícitamente.
 
-2. **¿Ya tienes API key?**
+2. **¿Quieres la plantilla completa de Esri (charts, WebMap, variantes React/Vue/Angular)?**
+   - Sí → `npx @arcgis/create -n my-app -t <plantilla>`.
+   - No → `scripts/scaffold.sh` (mínimo, funciona sin key).
+
+3. **¿Ya tienes API key?**
    - No → usa `basemap="osm"` mientras desarrollas; los basemaps `arcgis/*` necesitan key (ver Pitfall 3).
    - Sí → ponla en `.env` como `VITE_ARCGIS_API_KEY`.
 
@@ -122,7 +134,7 @@ await mapEl.viewOnReady();
 console.log(mapEl.view.type); // "2d"
 ```
 
-**Impacto:** medido con 5.1.27: el evento se disparó una vez con `detail === null`, así que `detail.view` lanza
+**Impacto:** medido con 5.2.12: el evento se disparó una vez con `detail === null`, así que `detail.view` lanza
 `Cannot read properties of null`. El scaffold de la versión anterior de esta skill traía esa línea.
 
 ### Pitfall 2: Un `.env` que git no ignora
@@ -176,6 +188,13 @@ historial de git. Tampoco pongas la key en el código.
 
 ## Changelog
 
+- **0.3.0** (2026-12-06): SDK 5.2. Se volvió a correr el scaffold con pnpm 10.34 y npm 10.9: SDK 5.2.12, Calcite
+  5.2.2, Vite 8.4, TypeScript 7.0, el build pasó y la app quedó lista en Chromium. Con pnpm fallaba: `pnpm add`
+  termina con `ERR_PNPM_IGNORED_BUILDS` (`@vaadin/vaadin-usage-statistics`, vía `@arcgis/core`); se arregló con
+  `allowBuilds` en `pnpm-workspace.yaml`. Dependencias en `^5.2`; Calcite importado desde `components/` como en la
+  plantilla de Esri. Se agregó el generador de Esri (`npm create @arcgis`, verificado con `npm view` y corrido con
+  `-t vite`). Vuelto a medir: `detail` nulo, sin key → diálogo de inicio de sesión y sin quedar lista, 0 px →
+  `viewOnReady()` pendiente a los 15 s.
 - **0.2.0** (2026-10-27): SDK 5.1. Se corrió el scaffold de punta a punta (pnpm y npm), se compiló y se abrió en
   Chromium; las pruebas en tiempo de ejecución están en `tests/runtime/casos/arcgis-starter-app.ts`. Se arregló el
   scaffold: su `main.ts` leía `(e as CustomEvent).detail.view`, que lanza (`detail` es `null`); la plantilla de Vite

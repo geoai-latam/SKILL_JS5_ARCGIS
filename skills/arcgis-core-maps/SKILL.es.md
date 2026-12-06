@@ -1,17 +1,18 @@
 ---
 name: arcgis-core-maps
 description: >
-  Inicializa MapView 2D y SceneView 3D con el ArcGIS Maps SDK for JavaScript 5.1.
+  Inicializa MapView 2D y SceneView 3D con el ArcGIS Maps SDK for JavaScript 5.2.
   Cubre el objeto Map, la selección de basemap, la navegación de la vista (center,
-  zoom, camera), los Map Components arcgis-map / arcgis-scene, y la decisión entre
-  Map Components y la Core API. Usa esta skill cuando el usuario cree un mapa o
-  escena, fije un basemap, o pregunte cómo mostrar datos geográficos en la web.
+  zoom, camera), los Map Components arcgis-map / arcgis-scene (popup en el
+  componente, región de foco, attributionMode), y la decisión entre Map Components
+  y la Core API. Usa esta skill cuando el usuario cree un mapa o escena, fije un
+  basemap, o pregunte cómo mostrar datos geográficos en la web.
 lang: es
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: core
 tags:
   - map
@@ -22,8 +23,8 @@ tags:
 requires:
   - arcgis-starter-app
 packages:
-  - "@arcgis/core@^5.1"
-  - "@arcgis/map-components@^5.1"
+  - "@arcgis/core@^5.2"
+  - "@arcgis/map-components@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -63,6 +64,11 @@ console.log("ready", mapEl.view.zoom);
 2. **¿Necesitas control programático fino del ciclo de vida de la vista, o un contexto sin DOM?**
    - Sí → **Core API** (`new MapView(...)` / `new SceneView(...)`).
    - No → Map Components.
+
+3. **¿Popup, UI de la vista o diseño adaptable?**
+   - Usa el componente: `popup-component-enabled`, `popupElement`, `popupDisabled`, `openPopup()`.
+     `view.popup`, `view.popupEnabled`, `view.openPopup()` y los breakpoints de la vista están
+     deprecados en 5.2 y se van en 6.0 (Q1 2027), junto con los widgets y la UI de la vista.
 
 **Default:** Map Components, salvo que tengas una razón concreta para la Core API.
 
@@ -105,10 +111,38 @@ key en `esriConfig.apiKey`.
 
 Nunca uses la vista antes de que esté lista. Con la Core API, `await view.when()`. Con Map
 Components, `await el.viewOnReady()` o escucha `arcgisViewReadyChange` y lee `el.view` (o
-`event.target.view`): en 5.1.27 el `detail` del evento es `null`, así que `event.detail.view` lanza
+`event.target.view`): en 5.2.12 el `detail` del evento sigue siendo `null`, así que `event.detail.view` lanza
 error. `el.view` ya existe antes (un objeto con `ready === false`), así que "¿está definida?" no
 sirve para saber si está lista. Una vista cuyo contenedor no tiene alto, o cuyo basemap no carga,
 **nunca** queda lista (medido: `when()` sigue pendiente a los 10–30 s).
+
+### Concepto 4: 5.2 pasa el popup y la UI de la vista al componente
+
+5.2 es el último release con widgets y con el popup/UI de `MapView`/`SceneView`. En el elemento:
+
+- `popup-component-enabled` hace del popup un `arcgis-popup` (beta), accesible como `el.popupElement`.
+- `popup-disabled` evita que se abra al hacer clic.
+- `el.openPopup({ title, content, location })` y `el.closePopup()` lo abren y lo cierran.
+
+Medido con 5.2.12: `popupElement` era un `arcgis-popup` justo después de `viewOnReady()`, y
+`el.openPopup()` lo abrió. Los deprecados `view.popup`, `view.popupEnabled` y `view.openPopup()` siguen
+funcionando y **no** escriben ningún aviso; solo los tipos los marcan. Los breakpoints de la vista
+(`widthBreakpoint`, `heightBreakpoint`, `orientation`, `breakpoints`) también están deprecados: usa un
+`ResizeObserver` sobre el elemento.
+
+### Concepto 5: Accesibilidad y tema (nuevo en 5.2)
+
+- **Región de foco:** un área manejada con el teclado para explorar features. `Shift`+`Alt`/`Option`+`O`
+  la muestra u oculta (por defecto solo si hay un componente de popup), `Shift`+`Alt`+Arriba/Abajo la
+  redimensiona, y `Enter`/`Espacio` abre el popup de lo que queda dentro. En código: `focusRegionVisible`,
+  `focusRegionShortcutEnabled`, la propiedad de solo lectura `focusRegion` (un `ScreenRect`, `null` mientras
+  está oculta) y el evento `arcgisViewFocusRegionSelect` (`event.detail.preventDefault()` reemplaza el popup
+  por defecto). Medido: en un mapa de 400×300 la región es un rectángulo centrado de 236×236.
+- **Paneo con teclado:** las flechas mueven el mapa; `Alt`+flecha mueve menos, `Shift`+flecha más, y dos
+  flechas a la vez en diagonal.
+- **`attribution-mode="auto"`** sigue el modo de Calcite más cercano; si no hay ninguno queda claro
+  (medido: `view.attributionMode === "light"`).
+- **`timeZone` en `arcgis-scene`/`SceneView`** (antes solo en 2D): por defecto `"system"` (medido).
 
 ## Pitfalls Comunes (Top 3)
 
@@ -129,7 +163,7 @@ el.addEventListener("arcgisViewReadyChange", () => {
 // o: await el.viewOnReady(); console.log(el.view.zoom);
 ```
 
-**Impacto:** medido con 5.1.27: `detail` es `null`, el handler lanza "Cannot read properties of null
+**Impacto:** medido con 5.2.12: `detail` es `null`, el handler lanza "Cannot read properties of null
 (reading 'view')" y no corre nada de lo que sigue. El cast a `CustomEvent` es lo que se lo esconde a
 TypeScript.
 
@@ -188,6 +222,11 @@ sin tipos corre y el tilt se ignora (medido: la vista queda lista, plana, en el 
 
 ## Changelog
 
+- **0.3.0** (2026-12-06): SDK 5.2. Vuelto a medir con 5.2.12: `detail` sigue en `null`; sin key o sin alto la
+  vista sigue sin quedar lista. Nuevo: el popup en el componente (`popup-component-enabled`, `popupElement`,
+  `openPopup()`) con el popup y los breakpoints de la vista deprecados (medido: siguen funcionando y no avisan);
+  la región de foco (236×236 en un mapa de 400×300), el paneo con teclado, `attributionMode="auto"` (cae en
+  claro) y `timeZone` en `SceneView`. El pitfall de `require()` ahora dice que se va en 6.0.
 - **0.2.0** (2026-10-27): SDK 5.1. El Inicio Rápido lanzaba error: `arcgisViewReadyChange` trae `detail` en
   `null`, así que `event.detail.view` falla (medido); ahora `viewOnReady()` / `el.view`. Sin API key → 401 y una
   vista que nunca queda lista (no solo un lienzo gris); un contenedor de alto 0 tampoco queda listo; un `center`

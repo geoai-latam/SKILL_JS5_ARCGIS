@@ -1,4 +1,4 @@
-// snippet-cleanup.ts — destroy views and remove handles to avoid leaks. Smoke-tested (SDK 5.1).
+// snippet-cleanup.ts — destroy views and remove handles to avoid leaks. Smoke-tested (SDK 5.2).
 import type MapView from "@arcgis/core/views/MapView.js";
 
 interface Removable {

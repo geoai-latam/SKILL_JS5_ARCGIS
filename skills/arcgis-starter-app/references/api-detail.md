@@ -29,7 +29,7 @@
 | `module` | `"ESNext"` | ESM only |
 | `target` | `"ES2020"`+ | Modern output |
 | `strict` | `true` | Project standard; the Vite template omits it, the scaffold adds it |
-| `lib` | `["ES2020","DOM","DOM.Iterable"]` | Browser + iterables |
+| `lib` | `["ES2023","DOM","DOM.Iterable"]` | Browser + iterables; add `"ESNext.Disposable"` to use `using` with SDK objects (5.2) |
 
 ---
 

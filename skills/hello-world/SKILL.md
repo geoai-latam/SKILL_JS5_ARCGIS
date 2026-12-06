@@ -2,17 +2,17 @@
 name: hello-world
 description: >
   Reference skill and gold-standard template for the ArcGIS Maps SDK for
-  JavaScript 5.x skills library. It demonstrates the canonical file layout,
+  JavaScript 5.x skills library (validated against 5.2). It demonstrates the canonical file layout,
   bilingual EN/ES structure, frontmatter schema, progressive disclosure, and a
   type-checked snippet. Use this skill as the blueprint when authoring or
   reviewing any new arcgis-* skill, or when you need to understand how a skill
   in this repository is organized.
 lang: en
-version: 0.1.0
+version: 0.2.0
 status: stable
-sdk_version: ">=5.0 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-05-31
+updated: 2026-12-06
 category: core
 tags:
   - reference
@@ -20,7 +20,7 @@ tags:
   - gold-standard
   - bilingual
 packages:
-  - "@arcgis/core@^5.0"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -102,7 +102,12 @@ order) and the same number of code blocks. Headings are translated; code stays i
 ### Concept 3: Verifiable snippets
 
 Every `scripts/snippet-*.ts` is type-checked in CI. If an import or type is wrong, the
-smoke test fails — so examples never drift from the real SDK API.
+smoke test fails — so examples never drift from the real SDK API. The snippets are not the only code:
+`node scripts/check-code-blocks.mjs --skill=<name>` compiles every fenced block of the Markdown against the
+installed SDK (5.2.12) and flags `@deprecated` APIs. It cannot see HTML or prose, so tag and attribute names
+(for example `arcgis-time-slider`, deprecated in 5.2) still need a check against the `.d.ts` or Esri's
+reference, which 5.2 also serves as Markdown (append `.md` to a reference page URL). Claims about behavior
+go in a runtime caso (`tests/runtime/casos/<name>.ts`) and are written as "Measured with 5.2.12: …".
 
 ## Common Pitfalls (Top 3)
 
@@ -118,8 +123,10 @@ import Map from "@arcgis/core/Map";
 import Map from "@arcgis/core/Map.js";
 ```
 
-**Impact:** the SDK 5.0 subpath exports fail to resolve and the build throws
-"Cannot find module", so nothing renders.
+**Impact:** measured with 5.2.12, it depends on who resolves it. `@arcgis/core` has no `exports` map, so Vite,
+`tsc` (`moduleResolution: "bundler"`) and `$arcgis.import()` on the CDN all accept the extensionless path,
+but Node ESM (SSR, scripts, tests outside Vite) fails with `ERR_MODULE_NOT_FOUND`. The `.js` path works
+everywhere; it is also the house style.
 
 ### Pitfall 2: Editing only one language
 
@@ -169,4 +176,7 @@ esriConfig.apiKey = import.meta.env.VITE_ARCGIS_API_KEY as string;
 
 ## Changelog
 
+- **0.2.0** (2026-12-06): SDK 5.2. Frontmatter and packages to `^5.2`; Calcite pairing `^5.2` (5.2.2). The `.js`
+  pitfall was overstated: measured, Vite, `tsc` and the CDN accept `@arcgis/core/Map`; only Node ESM fails.
+  Concept 3 now covers `check-code-blocks`, what it cannot see (HTML, prose) and the `.md` reference pages.
 - **0.1.0** (2026-05-31): Initial reference skill.
