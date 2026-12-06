@@ -5,6 +5,8 @@
 - [Renderer creator modules](#renderer-creator-modules)
 - [Common parameters](#common-parameters)
 - [Result object](#result-object)
+- [Time-series statistics (5.2)](#time-series-statistics-52)
+- [Slider components](#slider-components)
 
 ---
 
@@ -46,3 +48,41 @@ Other modules in the same folder: `heatmap`, `dotDensity`, `predominance`, `rela
 | `statistics` | `min`, `max`, `avg`, `stddev`, `count` of the whole (filtered) layer |
 | `visualVariable` | Color continuous: the color variable with its stops |
 | `basemapId` / `basemapTheme` | The background read (`"light"` / `"dark"`) |
+
+---
+
+## Time-series statistics (5.2)
+
+| Function | Module | Parameters |
+|---|---|---|
+| `summaryStatisticsForTimeSeries` | `smartMapping/statistics/summaryStatisticsForTimeSeries.js` (default export) | `layer`, `timeSeriesName`, `timeSeriesCalculationName?`, `minValue?`, `maxValue?`, `outStatisticTypes?`, `view?` |
+| `histogramForTimeSeries` | `smartMapping/statistics/histogramForTimeSeries.js` (default export) | same, plus `numBins?` (default 10) |
+
+`layer` is a `DataSeriesLayer` (`FeatureLayer`, `OrientedImageryLayer`, `ParquetLayer`) with `dataSeriesInfos`
+(`TimeSeriesInfo`: `name`, `fieldTimeMappings`, `timeInterval`, `timeIntervalUnits`, `timeValueUnits`,
+`calculationMethods` 5.2). `TimeSeriesCalculationMethod` (`layers/support/TimeSeriesCalculationMethod.js`):
+`name`, `title`, `type` = `change-from-average` | `change-from-first` | `change-from-previous` |
+`percent-change-from-average` | `percent-change-from-first` | `percent-change-from-previous`. Median is not supported.
+
+Creators (`color`, `size`, `opacity`, `type`, `univariateColorSize`) take `dataSeriesName` and, in 5.2,
+`dataSeriesCalculationName`; precedence is `dataSeriesName` > `valueExpression` > `field`, and a `view` is required.
+The result records them in `renderer.authoringInfo.visualVariables[i]`.
+
+---
+
+## Slider components
+
+| Deprecated (view model 5.2, widget 5.0) | Component |
+|---|---|
+| `ColorSlider` | `arcgis-slider-color-legacy` |
+| `ClassedColorSlider` | `arcgis-slider-classed-color-legacy` |
+| `SizeSlider` | `arcgis-slider-size-legacy` |
+| `ClassedSizeSlider` | `arcgis-slider-classed-size-legacy` |
+| `ColorSizeSlider` | `arcgis-slider-color-size-legacy` |
+| `BinaryColorSizeSlider` | `arcgis-slider-binary-color-size-legacy` |
+| `HeatmapSlider` | `arcgis-slider-heatmap-legacy` |
+| `OpacitySlider` | `arcgis-slider-opacity-legacy` |
+
+Import `@arcgis/map-components/components/<tag>`; `updateFromRendererResult(rendererResult, histogramResult?)` fills
+`min`, `max`, `stops` and the histogram; `arcgisThumbDrag` / `arcgisThumbChange` fire on user changes.
+

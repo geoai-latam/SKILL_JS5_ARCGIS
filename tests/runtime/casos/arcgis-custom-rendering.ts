@@ -56,20 +56,41 @@ export async function run(container: HTMLElement) {
       n.destroy(); view.destroy();
       return out;
     }),
-    await intento("Correcto: createSubclass con consumes { required: ['composite-color'] }", async () => {
+    await intento("5.2: consumes en el prototipo de createSubclass (lo que enseñaba 0.2.0)", async () => {
       const view = await escena(container);
-      const Nodo = RenderNode.createSubclass({ consumes: { required: ["composite-color"] }, produces: "composite-color", render: pintarRojo });
+      let entradas = "", error = "";
+      const Nodo = RenderNode.createSubclass({
+        consumes: { required: ["composite-color"] }, produces: "composite-color",
+        render(this: RenderNode & { n: number }, inputs: Array<{ name: string }>) {
+          entradas = inputs.map((i) => i.name).join("|") || "ninguna";
+          try { return pintarRojo.call(this); } catch (e) { error = (e as Error).message; throw e; }
+        },
+      });
       const n = new Nodo({ view }) as RenderNode & { n: number };
+      const c = JSON.stringify(n.consumes);
+      const fin = Date.now() + 15000; while (view.updating && Date.now() < fin) await tick(100);
+      n.requestRender(); await tick(1000);
+      const out = `n.consumes=${c} · render llamado ${n.n ?? 0} veces · entradas=${entradas} · bindRenderTarget lanza: ${error || "no"} · ${await pixel(view)}`;
+      n.destroy(); view.destroy();
+      return out;
+    }),
+    await intento("Correcto (5.2): createSubclass({ render }) y consumes/produces en el constructor", async () => {
+      const view = await escena(container);
+      const Nodo = RenderNode.createSubclass({ render: pintarRojo });
+      const n = new Nodo({ view, consumes: { required: ["composite-color"] }, produces: "composite-color" }) as RenderNode & { n: number };
       await tick(1500);
-      const quieto = n.n ?? 0;
-      await tick(3000);
-      const quieto2 = n.n ?? 0;
-      n.requestRender(); await tick(3000);
-      const tras = n.n;
+      const inicio = n.n ?? 0;
+      const fin = Date.now() + 15000; while (view.updating && Date.now() < fin) await tick(100);
+      await tick(1000);
+      const asentada = n.n ?? 0;
+      await tick(2000);
+      const quieta = (n.n ?? 0) - asentada;
+      n.requestRender(); await tick(1000);
+      const tras = (n.n ?? 0) - asentada - quieta;
       const px = await pixel(view);
       n.destroy(); await tick(300);
       const despues = n.n; view.camera = view.camera.clone().set({ heading: 30 }) as never; await tick(800);
-      const out = `${px} · render: ${quieto} al inicio, ${quieto2} 1,5 s después sin mover nada, ${tras} tras requestRender() · tras destroy() y mover la cámara: ${n.n} (antes ${despues})`;
+      const out = `${px} · render: ${inicio} en el primer 1,5 s, ${asentada} hasta que view.updating=false · luego, 2 s sin tocar nada: +${quieta} · requestRender(): +${tras} · tras destroy() y mover la cámara: +${(n.n ?? 0) - (despues ?? 0)}`;
       view.destroy();
       return out;
     }),
@@ -94,7 +115,6 @@ export async function run(container: HTMLElement) {
       const s0 = await view.takeScreenshot({ format: "png", width: 300, height: 200 });
       const base = s0.data.data;
       const Nodo = RenderNode.createSubclass({
-        consumes: { required: ["composite-color"] }, produces: "composite-color",
         render() {
           const out = this.bindRenderTarget();
           const gl = this.gl;
@@ -102,7 +122,7 @@ export async function run(container: HTMLElement) {
           return out;
         },
       });
-      const n = new Nodo({ view });
+      const n = new Nodo({ view, consumes: { required: ["composite-color"] }, produces: "composite-color" });
       view.camera = view.camera.clone().set({ heading: 90 }) as never;
       await tick(2000);
       const s = await view.takeScreenshot({ format: "png", width: 300, height: 200 });
@@ -125,10 +145,9 @@ export async function run(container: HTMLElement) {
       const view = await escena(container);
       let info = "";
       const Nodo = RenderNode.createSubclass({
-        consumes: { required: ["composite-color"] }, produces: "composite-color",
         render() { const c = this.camera; info = `viewMatrix=${c.viewMatrix.length} · projectionMatrix=${c.projectionMatrix.length} · viewport=${c.viewport.join("x")} · pixelRatio=${c.pixelRatio} · gl=${this.gl.constructor.name}`; return this.bindRenderTarget(); },
       });
-      const n = new Nodo({ view }); n.requestRender(); await tick(3000);
+      const n = new Nodo({ view, consumes: { required: ["composite-color"] }, produces: "composite-color" }); n.requestRender(); await tick(3000);
       n.destroy(); view.destroy();
       return info || "render no se llamó";
     }),

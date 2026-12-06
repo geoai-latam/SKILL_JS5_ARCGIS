@@ -4,6 +4,8 @@
 
 - [Renderers](#renderers)
 - [Visual variables](#visual-variables)
+- [Labels (5.2 additions)](#labels-52-additions)
+- [3D line symbols (5.2 additions)](#3d-line-symbols-52-additions)
 
 ---
 
@@ -35,3 +37,21 @@ Without `defaultSymbol`, features with no matching class or a null value are not
 | `RotationVariable` | `renderers/visualVariables/RotationVariable.js` | rotation |
 
 `stops`: `{ value: number, color | size | opacity }[]`.
+
+---
+
+## Labels (5.2 additions)
+
+| API | Notes |
+|---|---|
+| Formatting tags in the label text | `<CLR red green blue>`, `<BOL>`, `<ITA>`, `<UND>`, `<FNT name size>`; 2D `FeatureLayer`/`MapImageLayer` labels with Arcade; the font family must support the style. Close every tag. |
+| `LabelClass.offsetDistance` | `number`, default `0`, in points. Only used when the label symbol is a `CIMSymbol` whose `CIMTextSymbol` has a `callout`; ignored otherwise (measured). |
+
+---
+
+## 3D line symbols (5.2 additions)
+
+| API | Module | Notes |
+|---|---|---|
+| `LineSymbol3D.worldSized` | `symbols/LineSymbol3D.js` | `boolean`, default `false`. `true`: `LineSymbol3DLayer.size` in meters. `PathSymbol3DLayer` is always in meters. |
+| `LineTemplatePattern3D` | `symbols/patterns/LineTemplatePattern3D.js` | `type: "template"`, `dashTemplate: number[]` (dash, gap, … in line widths; odd lengths repeat). Set as `LineSymbol3DLayer.pattern`. |

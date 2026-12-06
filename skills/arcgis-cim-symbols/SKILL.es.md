@@ -5,7 +5,10 @@ description: >
   JavaScript 5.2. Cubre la estructura CIM JSON (CIMSymbolReference, símbolos de
   punto/línea/polígono, symbol layers, vector markers) y cuándo CIM supera a los
   símbolos simples. Usa esta skill cuando el usuario necesite íconos en capas,
-  patrones de línea complejos, overrides por dato, o símbolos cartográficos precisos.
+  patrones de línea complejos, overrides por dato, callouts en etiquetas o símbolos
+  cartográficos precisos. Incluye lo de 5.2: halos en símbolos de punto, el efecto de
+  sector circular, callouts en etiquetas 2D con LabelClass.offsetDistance y la animación
+  a lo largo de una línea (ya no es beta).
 lang: es
 version: 0.3.0
 status: stable
@@ -19,6 +22,7 @@ tags:
   - cartography
   - vector-marker
   - multi-layer
+  - callouts
 requires:
   - arcgis-visualization
 packages:
@@ -83,6 +87,9 @@ const symbol = new CIMSymbol({
 3. **¿El símbolo debe reaccionar a primitivas de datos?**
    - Sí → usa CIM primitive overrides.
 
+4. **¿Una etiqueta que apunta a su feature (globo, línea guía), un halo o un marcador en porción de torta?**
+   - Sí → callout de texto CIM en el símbolo de la etiqueta, `haloSize`/`haloSymbol`, `CIMGeometricEffectCircularSector` (5.2).
+
 **Default:** símbolos simples primero; usa CIM solo cuando se requiere apilar capas.
 
 ## Patrones de Import
@@ -116,7 +123,7 @@ import "@arcgis/map-components/components/arcgis-map";
 
 ### Concepto 2: Vector markers: `size` en puntos, geometría en unidades del `frame`
 
-Un `CIMVectorMarker` lleva su `frame` a `size`, y `size` está en **puntos**: medido con 5.1.27,
+Un `CIMVectorMarker` lleva su `frame` a `size`, y `size` está en **puntos**: medido con 5.2.12,
 `size: 20` pinta 27 px y `size: 40` pinta 54 px (1 pt = 1,33 px). La geometría de cada
 `markerGraphic` va en unidades del frame, y el frame no recorta: un anillo que llega a 100 en un
 frame 0..16 pinta un marcador de 120 px en vez de 27 px.
@@ -134,9 +141,50 @@ tamaño base).
 `cimSymbolUtils` lee y cambia un símbolo ya armado: `getCIMSymbolSize`/`scaleCIMSymbolTo`,
 `getCIMSymbolColor`/`applyCIMSymbolColor`, `getCIMSymbolRotation`/`applyCIMSymbolRotation`.
 `symbolUtils.renderPreviewHTML(symbol)` dibuja una vista previa, la forma más rápida de saber si un
-JSON CIM pinta algo. Nuevo en 5.1 (beta): `CIMSymbolAnimationMoveAlongLine` (un marcador que
-avanza por una línea) y `CIMMarkerPlacementAtMeasuredUnits`. Las animaciones no corren en un
-SceneView ni en la leyenda.
+JSON CIM pinta algo. `CIMSymbolAnimationMoveAlongLine` (un marcador que avanza por una línea, 5.1)
+deja de ser beta en 5.2; junto con `CIMMarkerPlacementAtMeasuredUnits` es solo 2D. Las animaciones
+no corren en un SceneView ni en la leyenda, y el tipo `CIMSymbolAnimation` de 5.2.12 todavía no
+incluye `MoveAlongLine`, así que un objeto tipado necesita un cast.
+
+### Concepto 5: Nuevo en 5.2: halos, sectores circulares y callouts en etiquetas (2D)
+
+- **Halo en un símbolo de punto:** `CIMPointSymbol.haloSize` (puntos) + `haloSymbol` (un `CIMPolygonSymbol`). Medido con
+  5.2.12: `haloSize: 4` con un relleno azul pintó 796 píxeles azules alrededor del marcador; `haloSize` sin
+  `haloSymbol` no pintó nada.
+- **`CIMGeometricEffectCircularSector`** (`startAngle`, `endAngle`, en sentido antihorario desde el este, y `radius`)
+  convierte un punto en una porción de torta. Va en `effects` del relleno de un `markerGraphic` cuya geometría es un
+  punto; `radius` está en unidades del frame, escalado por el `size` del marcador como el resto del frame. Medido:
+  0–90° dibujó un cuarto de disco (3332 px), el doble de radio ×4 (13230 px), pero **0–360° no dibujó nada**, y el mismo
+  efecto puesto en el `CIMVectorMarker` se ignoró (se dibujó el cuadrado sin cambios).
+- **Callouts en etiquetas:** una etiqueta cuyo símbolo es un `CIMSymbol` que envuelve un `CIMTextSymbol` con `callout`
+  (`CIMBalloonCallout`, `CIMBackgroundCallout`, `CIMSimpleLineCallout`, `CIMPointSymbolCallout`). En 5.2 funciona en
+  clases de etiquetas 2D, y `LabelClass.offsetDistance` fija cuánto se aleja el texto del feature.
+
+```typescript
+import CIMSymbol from "@arcgis/core/symbols/CIMSymbol.js";
+import LabelClass from "@arcgis/core/layers/support/LabelClass.js";
+import type { CIMBalloonCallout, CIMColor, CIMPolygonSymbol } from "@arcgis/core/symbols/cim/types.js";
+
+const fill = (color: CIMColor): CIMPolygonSymbol => ({ type: "CIMPolygonSymbol", symbolLayers: [{ type: "CIMSolidFill", enable: true, color }] });
+// CIMTextSymbol.callout está tipado como el CIMCallout base: una variable tipada evita el error de propiedad de más
+const balloon: CIMBalloonCallout = { type: "CIMBalloonCallout", balloonStyle: "RoundedRectangle", backgroundSymbol: fill([255, 255, 200, 255]) };
+
+layer.labelingInfo = [new LabelClass({
+  labelExpressionInfo: { expression: "$feature.NAME" },
+  labelPlacement: "above-right",
+  offsetDistance: 30, // puntos del feature al texto: solo se usa porque hay callout
+  symbol: new CIMSymbol({
+    data: {
+      type: "CIMSymbolReference",
+      symbol: { type: "CIMTextSymbol", height: 10, fontFamilyName: "Arial", symbol: fill([0, 0, 0, 255]), callout: balloon },
+    },
+  }),
+})];
+```
+
+Medido con 5.2.12: el globo pintó 640 píxeles de fondo; con un `CIMSimpleLineCallout`, `offsetDistance: 40` movió el
+texto de (30, −14) a (83, −67) px y dibujó la línea guía (180 px verdes). Sin callout, `offsetDistance` no cambió nada.
+
 
 ## Pitfalls Comunes (Top 3)
 
@@ -152,7 +200,7 @@ new CIMSymbol({ data: { type: "CIMPointSymbol", symbolLayers: [] } as any });
 new CIMSymbol({ data: { type: "CIMSymbolReference", symbol: { type: "CIMPointSymbol", symbolLayers: [] } } });
 ```
 
-**Impacto:** medido con 5.1.27: no da error al construirlo; la vista previa lanza "Cannot read
+**Impacto:** medido con 5.2.12: no da error al construirlo; la vista previa lanza "Cannot read
 properties of null" y no se dibuja nada. TypeScript lo atrapa solo si no está el `as any`.
 
 ### Pitfall 2: Alfa en escala 0–1
@@ -197,7 +245,7 @@ con `"size"` los dos quedan en el tamaño base (210 y 196 px), sin aviso.
 
 ## Skills Relacionadas
 
-- `arcgis-visualization` — renderers que usan el símbolo
+- `arcgis-visualization` — renderers que usan el símbolo, etiquetas de formato
 - `arcgis-arcade` — expresiones para primitive overrides
 - `arcgis-layers` — la capa que se simboliza
 
@@ -205,9 +253,16 @@ con `"size"` los dos quedan en el tamaño base (210 y 196 px), sin aviso.
 
 - [CIMSymbol](https://developers.arcgis.com/javascript/latest/sample-code/sandbox/?sample=cim-symbols)
 - [CIM primitive overrides](https://developers.arcgis.com/javascript/latest/visualization/)
+- [Labeling guide](https://developers.arcgis.com/javascript/latest/labeling/)
 
 ## Changelog
 
+- **0.3.0** (2026-12-06): SDK 5.2. Las quince pruebas de 5.1 se repitieron con 5.2.12 con los mismos valores. Se
+  agregó, medido en `tests/runtime/casos/arcgis-cim-symbols.ts`: halos en símbolos de punto (796 px; nada sin
+  `haloSymbol`), el efecto de sector circular (un cuarto de disco 3332 px; 0–360° no dibuja nada; se ignora en el
+  vector marker) y los callouts en etiquetas 2D con `LabelClass.offsetDistance` (globo 640 px; el offset 40 mueve el
+  texto 53 px, y solo con callout). La animación a lo largo de una línea ya no es beta; el tipo `CIMSymbolAnimation`
+  todavía necesita un cast para ella.
 - **0.2.0** (2026-10-27): SDK 5.1. El Inicio Rápido no dibujaba nada (`symbolLayers` vacío); el pitfall
   "si olvidas `enable: true` no se dibuja" era falso (medido: sin `enable` dibuja, solo `false` lo oculta); la
   geometría fuera del frame no se recorta, agranda el marcador; `size` va en puntos; la primera capa queda encima;

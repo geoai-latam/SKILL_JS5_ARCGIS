@@ -74,3 +74,64 @@ layer.renderer = new SimpleRenderer({
 
 - Visual variables interpolate between stops; their order in the array does not matter.
 - Combine color + size for two-variable maps.
+
+---
+
+## Example 4: Mixed-format labels (5.2, 2D)
+
+**Use case:** the city name in red and the population in bold, in one label.
+
+```typescript
+import FeatureLayer from "@arcgis/core/layers/FeatureLayer.js";
+import LabelClass from "@arcgis/core/layers/support/LabelClass.js";
+import TextSymbol from "@arcgis/core/symbols/TextSymbol.js";
+
+const cities = new FeatureLayer({
+  url: "https://sampleserver6.arcgisonline.com/arcgis/rest/services/USA/MapServer/0",
+  outFields: ["areaname", "pop2000"],
+  labelingInfo: [
+    new LabelClass({
+      symbol: new TextSymbol({ color: "black", font: { size: 11, family: "Arial" } }),
+      labelPlacement: "above-center",
+      labelExpressionInfo: {
+        expression: "`<CLR red='200' green='0' blue='0'>${$feature.areaname}</CLR> <BOL>${Text($feature.pop2000, '#,###')}</BOL>`",
+      },
+    }),
+  ],
+});
+```
+
+**Notes:**
+
+- Close every tag; an unclosed one prints the markup (measured).
+- Tags are for 2D labels. `offsetDistance` does nothing here: it only applies with a CIM callout.
+
+---
+
+## Example 5: A world-sized, dashed 3D line (5.2)
+
+**Use case:** a 20 m wide road marking that keeps its real width as the camera moves.
+
+```typescript
+import Graphic from "@arcgis/core/Graphic.js";
+import Polyline from "@arcgis/core/geometry/Polyline.js";
+import LineSymbol3D from "@arcgis/core/symbols/LineSymbol3D.js";
+
+const road = new Graphic({
+  geometry: new Polyline({ paths: [[[-74.08, 4.55], [-74.08, 4.65]]], spatialReference: { wkid: 4326 } }),
+  symbol: new LineSymbol3D({
+    worldSized: true, // size in meters, not points
+    symbolLayers: [{
+      type: "line",
+      size: 20,
+      material: { color: "#ffcc00" },
+      pattern: { type: "template", dashTemplate: [4, 4] }, // dash, gap, in line widths
+    }],
+  }),
+});
+```
+
+**Notes:**
+
+- Measured with 5.2.12: `worldSized: true` made a `size: 100` line 12 px wide at 3 km and 5 px at 6 km; without it,
+  132 px at both.

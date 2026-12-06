@@ -3,7 +3,8 @@ name: arcgis-custom-rendering
 description: >
   Agrega rendering WebGL2 custom a un SceneView con la RenderNode API del ArcGIS
   Maps SDK for JavaScript 5.2 (externalRenderers ya no existe en 5.x):
-  RenderNode.createSubclass con consumes/produces, bindRenderTarget, la cámara de
+  RenderNode.createSubclass con consumes/produces pasados al constructor (en 5.2 un
+  consumes declarado en createSubclass se ignora), bindRenderTarget, la cámara de
   render, toRenderCoordinates, y BaseLayerViewGL2D para WebGL custom en un
   MapView 2D. Usa esta skill cuando el usuario necesite visuales WebGL a medida,
   shaders custom, o integrar una librería de render en un mapa o escena.
@@ -41,8 +42,8 @@ license: MIT
 
 - **Problema que resuelve:** dibujar WebGL custom que las capas estándar no pueden expresar.
 - **A quién sirve:** desarrolladores que ya saben WebGL.
-- **Patrón que enseña:** `RenderNode.createSubclass({ consumes, produces, render })` y luego
-  `new Node({ view })`; para 2D, `BaseLayerViewGL2D`.
+- **Patrón que enseña:** `RenderNode.createSubclass({ render })` y luego
+  `new Node({ view, consumes, produces })`; para 2D, `BaseLayerViewGL2D`.
 - **Lo que NO cubre:** capas estándar (ver `arcgis-3d-layers`) ni cómo escribir shaders.
 
 ## Inicio Rápido
@@ -54,8 +55,6 @@ import type SceneView from "@arcgis/core/views/SceneView.js";
 declare const view: SceneView;
 
 const TintNode = RenderNode.createSubclass({
-  consumes: { required: ["composite-color"] }, // un objeto, no un array
-  produces: "composite-color",                  // una salida, un string
   render() {
     const gl = this.gl;                         // WebGL2RenderingContext
     const output = this.bindRenderTarget();     // dibuja encima del composite actual
@@ -67,13 +66,17 @@ const TintNode = RenderNode.createSubclass({
     return output;                              // debe devolver el ManagedFBO que produce
   },
 });
-const node = new TintNode({ view });            // activo desde aquí
+const node = new TintNode({
+  view,
+  consumes: { required: ["composite-color"] },  // en el constructor (5.2), un objeto, no un array
+  produces: "composite-color",                  // una salida, un string
+});                                             // activo desde aquí
 // node.destroy() quita el paso
 ```
 
-Medido con 5.1.27 (Chromium): el cuadrado aparece en `view.takeScreenshot()`, `render` corre en
-cada redibujado (15 llamadas mientras la escena se asienta), más después de `node.requestRender()`
-y ninguna después de `destroy()`.
+Medido con 5.2.12 (Chromium): el cuadrado aparece en `view.takeScreenshot()` (36 px rojos); `render`
+corrió 44 veces mientras la escena cargaba, 0 veces en 2 s con la cámara quieta, una más después de
+`node.requestRender()` y nunca después de `destroy()`.
 
 ## Árbol de Decisión
 
@@ -111,7 +114,7 @@ const RenderNode = await $arcgis.import("@arcgis/core/views/3d/webgl/RenderNode.
 ```typescript
 import "@arcgis/map-components/components/arcgis-scene";
 // const el = document.querySelector("arcgis-scene")!; await el.viewOnReady();
-// new TintNode({ view: el.view });
+// new TintNode({ view: el.view, consumes: { required: ["composite-color"] }, produces: "composite-color" });
 ```
 
 ## Conceptos Clave
@@ -145,21 +148,24 @@ mientras está quieta: llama `requestRender()` cuando cambien tus datos, o una v
 
 ## Pitfalls Comunes (Top 3)
 
-### Pitfall 1: Escribir la API externalRenderers de 4.x
+### Pitfall 1: consumes declarado en createSubclass (5.2)
 
 ```typescript
-// ❌ Anti-patrón (4.x)
-import * as externalRenderers from "@arcgis/core/views/3d/externalRenderers.js";
-externalRenderers.add(view, { setup() {}, render() {} });
+// ❌ Anti-patrón en 5.2 (funcionaba en 5.1, y la referencia de RenderNode todavía lo muestra)
+const TintNode = RenderNode.createSubclass({ consumes: { required: ["composite-color"] }, produces: "composite-color", render() { return this.bindRenderTarget(); } });
+new TintNode({ view });
 ```
 
 ```typescript
-// ✅ Correcto (5.x)
-const Node = RenderNode.createSubclass({ consumes: { required: ["composite-color"] }, produces: "composite-color", render() { return this.bindRenderTarget(); } });
-new Node({ view });
+// ✅ Correcto
+const TintNode = RenderNode.createSubclass({ render() { return this.bindRenderTarget(); } });
+new TintNode({ view, consumes: { required: ["composite-color"] }, produces: "composite-color" });
 ```
 
-**Impacto:** el módulo no está en `@arcgis/core` 5.1: el import falla al compilar.
+**Impacto:** medido con 5.2.12: `node.consumes` quedó en `{"required":[]}`, `render` no recibió entradas y
+`bindRenderTarget()` lanzó "Cannot destructure property 'fbo' of 'undefined'" en cada cuadro (se registra como error
+de `[Accessor]`). La escena se dibuja normal, sin tu paso: 0 px rojos. Asignar `this.consumes` en `initialize()`
+tampoco sirvió; solo el constructor.
 
 ### Pitfall 2: consumes como array
 
@@ -170,30 +176,29 @@ new TintNode({ view, consumes: [{ name: "composite-color" }] });
 
 ```typescript
 // ✅ Correcto
-const TintNode = RenderNode.createSubclass({ produces: "composite-color", render() { return this.bindRenderTarget(); } });
-new TintNode({ view, consumes: { required: ["composite-color"] } });
-```
-
-**Impacto:** medido: el constructor lo acepta y luego **cada cuadro** lanza "Cannot read
-properties of undefined (reading 'includes')", `render` nunca se llama y toda la escena sale negra
-(`rgb(0,0,0)`), no solo el paso custom.
-
-### Pitfall 3: Una clase ES normal
-
-```typescript
-// ❌ Anti-patrón
-class TintNode extends RenderNode { render() { return this.bindRenderTarget(); } }
 new TintNode({ view, consumes: { required: ["composite-color"] }, produces: "composite-color" });
 ```
 
+**Impacto:** medido con 5.2.12: el constructor lo acepta y luego **cada cuadro** lanza "Cannot read properties of
+undefined (reading 'includes')", `render` nunca se llama y toda la escena sale negra (`rgb(0,0,0)`), no solo el paso
+custom.
+
+### Pitfall 3: Escribir la API externalRenderers de 4.x
+
 ```typescript
-// ✅ Correcto
-const TintNode = RenderNode.createSubclass({ /* consumes, produces, render */ });
+// ❌ Anti-patrón (4.x)
+import * as externalRenderers from "@arcgis/core/views/3d/externalRenderers.js";
+externalRenderers.add(view, { setup() {}, render() {} });
 ```
 
-**Impacto:** medido: el constructor lanza "Cannot read properties of null (reading 'stage')".
-`RenderNode` es un Accessor: hereda con `createSubclass` (o `@subclass` de
-`core/accessorSupport/decorators`, no probado aquí).
+```typescript
+// ✅ Correcto (5.x)
+const Node = RenderNode.createSubclass({ render() { return this.bindRenderTarget(); } });
+new Node({ view, consumes: { required: ["composite-color"] }, produces: "composite-color" });
+```
+
+**Impacto:** el módulo no está en `@arcgis/core` 5.2: el import falla al compilar. Una `class extends RenderNode`
+normal también falla (el constructor lanza, ver `references/pitfalls.md`).
 
 ## Cuándo leer references/
 
@@ -216,6 +221,13 @@ const TintNode = RenderNode.createSubclass({ /* consumes, produces, render */ })
 
 ## Changelog
 
+- **0.3.0** (2026-12-06): SDK 5.2. El patrón que enseñaba 0.2.0 dejó de funcionar: con 5.2.12 un `consumes`
+  declarado en `createSubclass({ … })` se ignora (`node.consumes` queda en `{"required":[]}`), `bindRenderTarget()`
+  lanza en cada cuadro y el paso nunca dibuja. Todos los ejemplos pasan ahora `consumes`/`produces` al constructor
+  (medido: 36 px rojos, 0 con el patrón viejo). Medido de nuevo: `render` corre 44 veces mientras carga la escena, 0
+  veces quieta, +1 por `requestRender()`, ninguna después de `destroy()`; el `consumes` como array sigue dejando la
+  escena negra. El pitfall de la "clase ES normal" pasó a las referencias. Los tipos de 5.2 no cambian la API salvo
+  `ScreenPolygon` en `BaseLayerViewGL2D.hitTest`.
 - **0.2.0** (2026-10-27): SDK 5.1. Los ejemplos no corrían: `consumes: [{ name }]` deja negra toda la escena y
   lanza en cada cuadro (medido), y una `class extends RenderNode` normal lanza en el constructor; ahora
   `createSubclass` con `consumes: { required }`. `externalRenderers` ya no existe en 5.x (decía "superada"). Sí hay

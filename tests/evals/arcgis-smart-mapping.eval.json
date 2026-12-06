@@ -7,7 +7,12 @@
     "How do I compute class breaks from statistics?",
     "Generate a size renderer based on population",
     "¿Cómo genero un renderer automático con Smart Mapping?",
-    "Necesito una rampa de color basada en estadísticas"
+    "Necesito una rampa de color basada en estadísticas",
+    "Summary statistics across all years of a time series with summaryStatisticsForTimeSeries",
+    "Color a layer by change from the first year with dataSeriesCalculationName",
+    "Replace ColorSliderViewModel with the slider component",
+    "Estadísticas de una serie de tiempo con un campo por año",
+    "¿Cómo conecto un slider de color al renderer de smart mapping en 5.2?"
   ],
   "should_not_trigger": [
     "Manually define a unique value renderer",

@@ -3,9 +3,10 @@ name: arcgis-custom-rendering
 description: >
   Add custom WebGL2 rendering to a SceneView with the ArcGIS Maps SDK for
   JavaScript 5.2 RenderNode API (externalRenderers no longer exists in 5.x):
-  RenderNode.createSubclass with consumes/produces, bindRenderTarget, the render
-  camera, toRenderCoordinates, and BaseLayerViewGL2D for custom WebGL in a 2D
-  MapView. Use this skill whenever the user needs bespoke WebGL visuals, custom
+  RenderNode.createSubclass with consumes/produces passed to the constructor (in
+  5.2 a consumes declared in createSubclass is ignored), bindRenderTarget, the
+  render camera, toRenderCoordinates, and BaseLayerViewGL2D for custom WebGL in a
+  2D MapView. Use this skill whenever the user needs bespoke WebGL visuals, custom
   shaders, or to integrate a rendering library into a map or scene.
 lang: en
 version: 0.3.0
@@ -41,8 +42,8 @@ only way: `views/3d/externalRenderers.js` (4.x) is not in the package anymore. T
 
 - **Problem it solves:** drawing custom WebGL that the standard layers can't express.
 - **Who it serves:** developers who already know WebGL.
-- **Pattern it teaches:** `RenderNode.createSubclass({ consumes, produces, render })`, then
-  `new Node({ view })`; for 2D, `BaseLayerViewGL2D`.
+- **Pattern it teaches:** `RenderNode.createSubclass({ render })`, then
+  `new Node({ view, consumes, produces })`; for 2D, `BaseLayerViewGL2D`.
 - **What it does NOT cover:** standard layers (see `arcgis-3d-layers`), shader writing itself.
 
 ## Quick Start
@@ -54,8 +55,6 @@ import type SceneView from "@arcgis/core/views/SceneView.js";
 declare const view: SceneView;
 
 const TintNode = RenderNode.createSubclass({
-  consumes: { required: ["composite-color"] }, // an object, not an array
-  produces: "composite-color",                  // one output, a string
   render() {
     const gl = this.gl;                         // WebGL2RenderingContext
     const output = this.bindRenderTarget();     // draw on top of the current composite
@@ -67,13 +66,17 @@ const TintNode = RenderNode.createSubclass({
     return output;                              // must return the ManagedFBO it produces
   },
 });
-const node = new TintNode({ view });            // active from here
+const node = new TintNode({
+  view,
+  consumes: { required: ["composite-color"] },  // in the constructor (5.2), an object, not an array
+  produces: "composite-color",                  // one output, a string
+});                                             // active from here
 // node.destroy() removes the pass
 ```
 
-Measured with 5.1.27 (Chromium): the square appears in `view.takeScreenshot()`, `render` runs on
-every redraw (15 calls while the scene settles), more after `node.requestRender()`, and none after
-`destroy()`.
+Measured with 5.2.12 (Chromium): the square appears in `view.takeScreenshot()` (36 red px); `render`
+ran 44 times while the scene loaded, 0 times in 2 s with the camera still, once more after
+`node.requestRender()`, and never after `destroy()`.
 
 ## Decision Tree
 
@@ -111,7 +114,7 @@ const RenderNode = await $arcgis.import("@arcgis/core/views/3d/webgl/RenderNode.
 ```typescript
 import "@arcgis/map-components/components/arcgis-scene";
 // const el = document.querySelector("arcgis-scene")!; await el.viewOnReady();
-// new TintNode({ view: el.view });
+// new TintNode({ view: el.view, consumes: { required: ["composite-color"] }, produces: "composite-color" });
 ```
 
 ## Key Concepts
@@ -145,21 +148,24 @@ own while it is still: call `requestRender()` when your data changes, or once pe
 
 ## Common Pitfalls (Top 3)
 
-### Pitfall 1: Writing the 4.x externalRenderers API
+### Pitfall 1: consumes declared in createSubclass (5.2)
 
 ```typescript
-// ❌ Anti-pattern (4.x)
-import * as externalRenderers from "@arcgis/core/views/3d/externalRenderers.js";
-externalRenderers.add(view, { setup() {}, render() {} });
+// ❌ Anti-pattern in 5.2 (worked in 5.1, and the RenderNode reference still shows it)
+const TintNode = RenderNode.createSubclass({ consumes: { required: ["composite-color"] }, produces: "composite-color", render() { return this.bindRenderTarget(); } });
+new TintNode({ view });
 ```
 
 ```typescript
-// ✅ Correct (5.x)
-const Node = RenderNode.createSubclass({ consumes: { required: ["composite-color"] }, produces: "composite-color", render() { return this.bindRenderTarget(); } });
-new Node({ view });
+// ✅ Correct
+const TintNode = RenderNode.createSubclass({ render() { return this.bindRenderTarget(); } });
+new TintNode({ view, consumes: { required: ["composite-color"] }, produces: "composite-color" });
 ```
 
-**Impact:** the module is not in `@arcgis/core` 5.1: the import fails at build time.
+**Impact:** measured with 5.2.12: `node.consumes` read back `{"required":[]}`, `render` got no inputs, and
+`bindRenderTarget()` threw "Cannot destructure property 'fbo' of 'undefined'" on every frame (logged as an
+`[Accessor]` error). The scene draws normally, without your pass: 0 red px. Setting `this.consumes` in `initialize()`
+did not help either; only the constructor did.
 
 ### Pitfall 2: consumes as an array
 
@@ -170,30 +176,29 @@ new TintNode({ view, consumes: [{ name: "composite-color" }] });
 
 ```typescript
 // ✅ Correct
-const TintNode = RenderNode.createSubclass({ produces: "composite-color", render() { return this.bindRenderTarget(); } });
-new TintNode({ view, consumes: { required: ["composite-color"] } });
-```
-
-**Impact:** measured: the constructor accepts it, then **every frame** throws "Cannot read
-properties of undefined (reading 'includes')", `render` is never called and the whole scene
-renders black (`rgb(0,0,0)`), not just the custom pass.
-
-### Pitfall 3: A plain ES class
-
-```typescript
-// ❌ Anti-pattern
-class TintNode extends RenderNode { render() { return this.bindRenderTarget(); } }
 new TintNode({ view, consumes: { required: ["composite-color"] }, produces: "composite-color" });
 ```
 
+**Impact:** measured with 5.2.12: the constructor accepts it, then **every frame** throws "Cannot read properties of
+undefined (reading 'includes')", `render` is never called and the whole scene renders black (`rgb(0,0,0)`), not just
+the custom pass.
+
+### Pitfall 3: Writing the 4.x externalRenderers API
+
 ```typescript
-// ✅ Correct
-const TintNode = RenderNode.createSubclass({ /* consumes, produces, render */ });
+// ❌ Anti-pattern (4.x)
+import * as externalRenderers from "@arcgis/core/views/3d/externalRenderers.js";
+externalRenderers.add(view, { setup() {}, render() {} });
 ```
 
-**Impact:** measured: the constructor throws "Cannot read properties of null (reading 'stage')".
-`RenderNode` is an Accessor: subclass it with `createSubclass` (or `@subclass` from
-`core/accessorSupport/decorators`, not tested here).
+```typescript
+// ✅ Correct (5.x)
+const Node = RenderNode.createSubclass({ render() { return this.bindRenderTarget(); } });
+new Node({ view, consumes: { required: ["composite-color"] }, produces: "composite-color" });
+```
+
+**Impact:** the module is not in `@arcgis/core` 5.2: the import fails at build time. A plain `class extends
+RenderNode` fails too (the constructor throws, see `references/pitfalls.md`).
 
 ## When to Read references/
 
@@ -216,6 +221,13 @@ const TintNode = RenderNode.createSubclass({ /* consumes, produces, render */ })
 
 ## Changelog
 
+- **0.3.0** (2026-12-06): SDK 5.2. The pattern 0.2.0 taught no longer worked: with 5.2.12 a `consumes` declared in
+  `createSubclass({ … })` is ignored (`node.consumes` is `{"required":[]}`), `bindRenderTarget()` throws every frame
+  and the pass never draws. Every example now passes `consumes`/`produces` to the constructor (measured: 36 red px,
+  0 with the old pattern). Re-measured: `render` runs 44 times while the scene loads, 0 times while still, +1 per
+  `requestRender()`, none after `destroy()`; the array `consumes` still blacks out the scene. The "plain ES class"
+  pitfall moved to the references. No API change in the 5.2 typings besides `ScreenPolygon` in
+  `BaseLayerViewGL2D.hitTest`.
 - **0.2.0** (2026-10-27): SDK 5.1. The examples did not run: `consumes: [{ name }]` blacks out the whole scene
   and throws every frame (measured), and a plain `class extends RenderNode` throws in the constructor; now
   `createSubclass` with `consumes: { required }`. `externalRenderers` is gone from 5.x (it was "superseded"). 2D

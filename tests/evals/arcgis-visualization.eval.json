@@ -7,7 +7,12 @@
     "Use visual variables to size features by a field",
     "How do I style a FeatureLayer with a renderer?",
     "¿Cómo coloreo una capa por categoría con un renderer?",
-    "Necesito un mapa temático con rangos numéricos"
+    "Necesito un mapa temático con rangos numéricos",
+    "Show part of a label in red and bold with formatting tags",
+    "Make a 3D line keep its width in meters with worldSized",
+    "Custom dash pattern for a 3D line with LineTemplatePattern3D",
+    "¿Cómo pongo parte de una etiqueta en negrita y en otro color?",
+    "Quiero una línea 3D con ancho en metros y guiones a medida"
   ],
   "should_not_trigger": [
     "How do I add a FeatureLayer to the map?",

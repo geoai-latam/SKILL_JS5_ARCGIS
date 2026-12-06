@@ -8,7 +8,6 @@
 
 ```typescript
 const Node = RenderNode.createSubclass({
-  consumes: { required: ["composite-color"] }, produces: "composite-color",
   render() { const buf = this.gl.createBuffer(); /* ... */ return this.bindRenderTarget(); },
 });
 ```
@@ -18,10 +17,10 @@ const Node = RenderNode.createSubclass({
 ```typescript
 let buf: WebGLBuffer | null = null;
 const Node = RenderNode.createSubclass({
-  consumes: { required: ["composite-color"] }, produces: "composite-color",
   render() { buf ??= this.gl.createBuffer(); /* ... */ return this.bindRenderTarget(); },
   destroy() { if (buf) this.gl.deleteBuffer(buf); },
 });
+new Node({ view, consumes: { required: ["composite-color"] }, produces: "composite-color" });
 ```
 
 ### Impact
@@ -51,7 +50,7 @@ gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); // and never restored
 ### Impact
 
 The SDK documentation warns that improper GL use can break the SceneView's own rendering.
-Measured with 5.1.27: leaving `SCISSOR_TEST` enabled with a 1×1 box did **not** break it (the
+Measured with 5.2.12: leaving `SCISSOR_TEST` enabled with a 1×1 box did **not** break it (the
 scene kept rendering normally while the camera turned), so the engine restores at least some
 state. Do not rely on it for blend, depth, or bound programs.
 
@@ -129,8 +128,36 @@ const consumes = { required: ["composite-color"], optional: ["highlights"] };
 ### Impact
 
 With nothing highlighted, `highlights` is missing and the node is skipped for the frame (per the
-5.1 typings): the effect disappears.
+5.2 typings, not measured): the effect disappears.
 
 ### Diagnosis
 
 The effect shows only when something is selected.
+
+---
+
+## Pitfall 6: A plain ES class
+
+### Anti-pattern
+
+```typescript
+class TintNode extends RenderNode { render() { return this.bindRenderTarget(); } }
+new TintNode({ view, consumes: { required: ["composite-color"] }, produces: "composite-color" });
+```
+
+### Correct
+
+```typescript
+const TintNode = RenderNode.createSubclass({ render() { return this.bindRenderTarget(); } });
+new TintNode({ view, consumes: { required: ["composite-color"] }, produces: "composite-color" });
+```
+
+### Impact
+
+Measured with 5.2.12: the constructor throws "Cannot read properties of null (reading 'stage')". `RenderNode` is an
+Accessor: subclass it with `createSubclass` (or `@subclass` from `core/accessorSupport/decorators`, not tested here).
+
+### Diagnosis
+
+The error comes from `new`, before any frame.
+

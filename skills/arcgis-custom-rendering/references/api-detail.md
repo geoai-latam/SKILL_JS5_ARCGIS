@@ -1,6 +1,6 @@
 # API Reference: Custom Rendering
 
-Checked against the `@arcgis/core` 5.1.27 typings.
+Checked against the `@arcgis/core` 5.2.12 typings.
 
 ## Table of Contents
 
@@ -15,7 +15,9 @@ Checked against the `@arcgis/core` 5.1.27 typings.
 ## RenderNode
 
 `@arcgis/core/views/3d/webgl/RenderNode.js`: abstract Accessor, **experimental**. Subclass with
-`RenderNode.createSubclass({...})`.
+`RenderNode.createSubclass({ render })`, and pass `consumes`/`produces` to the constructor: in 5.2.12 a
+`consumes` declared in `createSubclass` is ignored (measured). In the typings `consumes` is a getter plus a
+constructor property.
 
 | Member | Description |
 |---|---|
