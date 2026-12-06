@@ -7,7 +7,14 @@
     "Build conversational data exploration on a map",
     "How do I enable the data-exploration agent?",
     "¿Cómo agrego el asistente de IA de ArcGIS al mapa?",
-    "Necesito exploración de datos por lenguaje natural"
+    "Necesito exploración de datos por lenguaje natural",
+    "Build a SkillAgent for arcgis-assistant from a Markdown skill file",
+    "How do I replace createFunctionAgent with new FunctionAgent in ArcGIS 5.2?",
+    "Make the ArcGIS assistant send every message to my own agent with alwaysUseAgentId",
+    "Use createSchema to define the input schema of an AI components agent",
+    "¿Cómo creo un SkillAgent con herramientas del SDK para el asistente de ArcGIS?",
+    "Limitar el asistente de ArcGIS a los agentes navigation y help con allowedAgentIds",
+    "¿Puedo usar FunctionAgent desde el CDN de ArcGIS 5.2 con $arcgis.import?"
   ],
   "should_not_trigger": [
     "Add a FeatureLayer and query it",

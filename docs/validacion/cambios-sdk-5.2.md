@@ -41,8 +41,8 @@ La CDN `https://js.arcgis.com/5.2/` sirve la 5.2.12.
     - `ChatHistory`, `AgentRegistration`… → `orchestrator/types.js`
     - `SharedState` → `orchestrator/state/types.js`
   - Se quitaron `BaseAgent.middlewares`, `initialize()` y `getSchemas()`, y los hooks
-    `beforeAgent`/`afterAgent`/`wrapAgent` de la middleware de agente. También se quitó el componente
-    `arcgis-assistant-message-read-aloud`.
+    `beforeAgent`/`afterAgent`/`wrapAgent` de la middleware de agente. Las notas dicen que se quitó
+    `arcgis-assistant-message-read-aloud`, pero en 5.2.12 sigue definido (como `@internal`).
   - Los modelos pasan a la familia GPT-6 (`ChatModelTier`). Navigation, Data Exploration y Help ahora son skill agents.
 - **Comportamiento**:
   - Leyenda rediseñada (más compacta).
@@ -166,8 +166,8 @@ La CDN `https://js.arcgis.com/5.2/` sirve la 5.2.12.
   - `UtilityNetwork.createTraceLocation()`.
 - **AI components (beta)**:
   - `SkillAgent`: skills en markdown, herramientas bajo demanda, herramientas integradas por nombre.
-  - `MCPToolProvider` y `WebMCPToolProvider` (`agent-utils/tools/`).
-  - Componentes `arcgis-assistant-observation-*` (inspector, latencia, uso y costo de tokens).
+  - `MCPToolProvider` y `WebMCPToolProvider` (`agent-utils/tools/`): **`@internal` en 5.2.12**, no son API pública.
+  - Componentes `arcgis-assistant-observation-*` (inspector, latencia, uso y costo de tokens): también `@internal`.
   - `allowedAgentIds`, `alwaysUseAgentId`, `slottableRequests`, `userAvatarEnabled`.
   - Recursos compartidos (`SharedResource`).
   - Middleware de ciclo de vida y de traza.
@@ -288,3 +288,19 @@ La CDN `https://js.arcgis.com/5.2/` sirve la 5.2.12.
   "Apache Parquet" y "PDF" ("Unknown item type").
 - Las propiedades deprecadas del home del Portal devuelven `null`/`false` sin ningún aviso.
 - `maxUrlLength`: por defecto pasa a POST por encima de 2000 caracteres; con `0` fuerza GET.
+- Los nombres viejos de los operadores escriben en consola, una vez por función, «🛑 DEPRECATED … Refactor using
+  @arcgis/codemod». `geometryEngine` ahora avisa al cargarse; en 5.1 no decía nada.
+- Transformaciones no usables: NAD27→WGS84 tiene 37 usables y 216 con `returnUnusable`. Con `returnUnusable`, la de
+  por defecto es una de grilla que no se puede usar, y proyectar con ella devuelve el punto sin correr (38,1 m de error)
+  y sin error.
+- Charts 5.2.12 con Calcite 5.2.2 sí dibujan, así que la fijación `~5.1.2` de Calcite ya no hace falta.
+  `arcgisUpdateComplete` ya no se dispara.
+- `chartIndex` fuera de rango da `arcgisChartNotFoundWarning` y ningún chart; la documentación dice que cae al primero.
+  Un `mapLayerId` errado falla sin ningún evento.
+- AI components sin sesión: 5.2 muestra un aviso de inicio de sesión al montarse, sin abrir diálogo ni disparar
+  eventos. `submitMessage()` resuelve en silencio solo con el mensaje del usuario; 5.1 abría el diálogo de inicio de
+  sesión.
+- Con `$arcgis.import` se cargan las clases de `agent-utils` y el grafo de un `FunctionAgent` corre, pero LangGraph no
+  está en la CDN.
+- Las plantillas de Esri para AI components usan `^5.2.1` en este paquete beta e importan tipos del `utils/index.js`
+  deprecado.

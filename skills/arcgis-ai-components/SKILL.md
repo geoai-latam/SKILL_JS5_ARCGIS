@@ -108,8 +108,8 @@ Measured with 5.2.12: the CDN serves the agent-utils classes through `$arcgis.im
 ### Concept 1: The assistant + agents (orchestrator pattern)
 
 `arcgis-assistant` hosts a chat UI backed by an **LLM orchestrator**. On each prompt the orchestrator
-detects intent and routes to one or more registered **agents**. Each agent = **system prompt + context
-+ tools + output**.
+detects intent and routes to one or more registered **agents**. Each agent = **system prompt +
+context + tools + output**.
 
 | Component | Agent id | Capability |
 |---|---|---|

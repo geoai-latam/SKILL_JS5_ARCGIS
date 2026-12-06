@@ -132,7 +132,7 @@ export async function run(container: HTMLElement) {
       n.destroy(); view.destroy();
       return info || "render no se llamó";
     }),
-    await intento("externalRenderers en 5.1: ¿existe el módulo?", async () => {
+    await intento("externalRenderers en 5.2: ¿existe el módulo?", async () => {
       const r = await fetch("/node_modules/@arcgis/core/views/3d/externalRenderers.js");
       const t = r.ok ? await r.text() : "";
       return `GET externalRenderers.js → ${r.status}${t.includes("export") ? " (módulo)" : " (no es un módulo del SDK)"}`;

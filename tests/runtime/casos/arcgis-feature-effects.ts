@@ -58,6 +58,19 @@ async function fila(view: MapView) {
 }
 async function con(view: MapView, lv: { updating: boolean }) { await tick(200); while (lv.updating || view.updating) await tick(); await tick(400); }
 
+// 5.2: pixels that are neither white nor pure red (the highlight fill and halo), left half (A) vs right half (B).
+async function resaltados(view: MapView) {
+  const s = await view.takeScreenshot({ format: "png" });
+  const { data: d, width, height } = s.data;
+  let izq = 0, der = 0;
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const i = (y * width + x) * 4, r = d[i], g = d[i + 1], b = d[i + 2];
+    const blanco = r > 240 && g > 240 && b > 240, rojo = r > 200 && g < 60 && b < 60;
+    if (!blanco && !rojo) { if (x < width / 2) izq++; else der++; }
+  }
+  return `A=${izq} B=${der}`;
+}
+
 export async function run(container: HTMLElement) {
   return [
     await intento("Línea base y layer.effect = 'grayscale(100%)'", async () => {
@@ -145,6 +158,33 @@ export async function run(container: HTMLElement) {
       l.effect = "grayscale(100%)"; await con(view, lv);
       const out = `con cluster: antes A=${antes} · tras grayscale A=${await color(view, A)}`;
       view.destroy(); return out;
+    }),
+    await intento("5.2: layerView.highlight(new FeatureFilter({ where })) en 2D", async () => {
+      const l = capa();
+      const { view, lv } = await vista(container, l);
+      const base = await resaltados(view);
+      const h = lv.highlight(new FeatureFilter({ where: "POP > 1000000" }));
+      await con(view, lv);
+      const conFiltro = await resaltados(view);
+      h.remove(); await con(view, lv);
+      const quitado = await resaltados(view);
+      const h2 = lv.highlight(new FeatureFilter({ where: "NO_EXISTE > 1" }));
+      await con(view, lv);
+      const malo = await resaltados(view);
+      h2.remove();
+      view.destroy();
+      return `sin highlight: ${base} · filtro POP > 1000000: ${conFiltro} · tras remove(): ${quitado} · where con campo inexistente (no lanza): ${malo}`;
+    }),
+    await intento("5.2: highlight(FeatureFilter) en un SceneView (la doc dice solo 2D)", async () => {
+      container.innerHTML = "";
+      const div = document.createElement("div"); div.style.cssText = "width:300px;height:200px"; container.appendChild(div);
+      const l = capa();
+      const view = new SceneView({ container: div, map: new Map({ layers: [l] }), center: [-74.04, 4.6], zoom: 12 });
+      const lv = await view.whenLayerView(l);
+      let r = "";
+      try { const h = (lv as unknown as { highlight: (t: unknown) => { remove(): void } }).highlight(new FeatureFilter({ where: "POP > 1000000" })); r = `no lanza · handle=${typeof h?.remove}`; } catch (e) { r = `lanza: ${(e as Error).message}`; }
+      view.destroy();
+      return r;
     }),
   ];
 }

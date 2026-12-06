@@ -267,7 +267,7 @@ See the repo `CUSTOM_AGENTS_GUIDE.md` for the full pattern (workspace reducers, 
 | `createSchema` from the barrel | `agent-utils/createSchema.js`, JSON Schema-style input |
 | Helpers from `utils/index.js` | Owning modules (table above); `utils/index.js` re-exports are `@deprecated` |
 | Built-in agents as hand-built graphs | `SkillAgent`s (navigation, data-exploration, help) |
-| Model tiers on GPT-5.x | `gpt-6-sol` / `gpt-6-astra` / `gpt-6-luna` |
+| Models `gpt-5.6-sol` / `-terra` / `-luna` (5.1.27 bundle) | `default` = `gpt-6-sol`, `advanced` = `gpt-6-astra`, `fast` = `gpt-6-luna` |
 | Sign-in dialog on the first message | Sign-in notice with a link on mount |
 | ArcGIS Online only | Online or Enterprise 12.2 |
 

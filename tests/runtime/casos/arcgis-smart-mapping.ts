@@ -162,7 +162,7 @@ export async function run(container: HTMLElement) {
       v.destroy();
       const ai = r.renderer.authoringInfo;
       const vv = r.renderer.visualVariables?.[0] as unknown as { field?: string; valueExpression?: string };
-      return `sin view: ${sinView} · con view: stats ${est2(r.statistics as never)} · authoringInfo.dataSeriesName=${ai?.dataSeriesName} · dataSeriesCalculationName=${ai?.dataSeriesCalculationName} · visualVariable usa ${vv?.valueExpression ? "valueExpression (" + vv.valueExpression.length + " car.)" : "field=" + vv?.field}`;
+      return `sin view: ${sinView} · con view: stats ${est2(r.statistics as never)} · authoringInfo.dataSeriesName=${ai?.dataSeriesName} · dataSeriesCalculationName=${ai?.dataSeriesCalculationName} · authoringInfo.visualVariables[0]: dataSeriesName=${ai?.visualVariables?.[0]?.dataSeriesName} dataSeriesCalculationName=${ai?.visualVariables?.[0]?.dataSeriesCalculationName} · visualVariable usa ${vv?.valueExpression ? "valueExpression (" + vv.valueExpression.length + " car.)" : "field=" + vv?.field}`;
     }),
     await intento("5.2: arcgis-slider-color-legacy.updateFromRendererResult (reemplazo de ColorSlider)", async () => {
       await import("@arcgis/map-components/components/arcgis-slider-color-legacy");
