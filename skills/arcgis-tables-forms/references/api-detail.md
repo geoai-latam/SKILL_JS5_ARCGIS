@@ -24,7 +24,9 @@
 | `filterByViewExtent` | `boolean` | Only rows in the current view (needs `reference-element`) |
 | `objectIds` / `highlightIds` | `Collection<number>` | Restrict to / highlight these rows |
 | `pageSize` | `number` | Rows fetched per page (default 50) |
-| `size` | `number` | Total rows after filters (read-only) |
+| `size` | `number` | Total rows after filters (read-only; 0 for a moment while re-querying, measured in 5.2) |
+| `viewTimeEnabled` / `view-time-enabled` | `boolean` | 5.2: also filter by the view's time extent (default `false`) |
+| `layerId` / `tableId` | `number` | 5.2: which layer or table of a `layer-item-id` service |
 
 | Event | Detail | Description |
 |---|---|---|
@@ -43,6 +45,7 @@
 | `layer` | `FeatureLayer` | Source layer |
 | `feature` | `Graphic` | The feature being edited (bring its attributes with `outFields`) |
 | `formTemplate` | `FormTemplate` | Field layout, groups, expressions; without it, the layer's fields |
+| `referenceElement` / `view` | element / view | 5.2: the map the form belongs to (measured `view.type === "2d"`) |
 | `state` | `string` | `"ready"` once the form is built |
 
 | Method | Returns | Description |
@@ -69,3 +72,19 @@
 
 `layer.queryRelatedFeatures(query)` resolves to `{ [objectId]: FeatureSet }` with only the parents that have related
 rows. A wrong `relationshipId` rejects with "Unable to complete operation.".
+
+---
+
+## Form inputs (5.2)
+
+Import each class from its module; `form/elements.js` and `form/elements/inputs.js` are deprecated aggregators.
+
+| Input (`form/elements/inputs/…`) | `type` |
+|---|---|
+| `TextBoxInput`, `TextAreaInput` | `text-box`, `text-area` |
+| `ComboBoxInput`, `RadioButtonsInput`, `SwitchInput` | coded-value domains |
+| `DynamicChoiceInput` (5.2) | `dynamic-choice`: `choiceExpression` names an `ExpressionInfo` that returns `{ choices: [{ name, code }] }`; also `showNoValueOption`, `noValueOptionLabel` |
+| `MultipleChoiceInput`, `BarcodeScannerInput`, date/time pickers | see the `.d.ts` |
+
+`InputUnion` (`form/elements/inputs/types.js`) replaces the deprecated `Input` type.
+

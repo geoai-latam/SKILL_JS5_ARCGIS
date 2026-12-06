@@ -7,6 +7,10 @@ import GraphicsLayer from "@arcgis/core/layers/GraphicsLayer.js";
 import Query from "@arcgis/core/rest/support/Query.js";
 import OutDistance from "@arcgis/core/rest/support/OutDistance.js";
 import Point from "@arcgis/core/geometry/Point.js";
+import SketchLayer from "@arcgis/core/layers/SketchLayer.js";
+import Layer from "@arcgis/core/layers/Layer.js";
+import Graphic from "@arcgis/core/Graphic.js";
+import esriConfig from "@arcgis/core/config.js";
 import { getTimeExtentFromLayers } from "@arcgis/core/support/timeUtils.js";
 import { intento } from "./_util.ts";
 const tick = (ms = 50) => new Promise((ok) => setTimeout(ok, ms));
@@ -15,6 +19,7 @@ const tick = (ms = 50) => new Promise((ok) => setTimeout(ok, ms));
 const CIUDADES = "https://sampleserver6.arcgisonline.com/arcgis/rest/services/USA/MapServer/0";
 // ArcGIS Online hosted layer (server 12, SR 4326): advertises supportsOutDistance (checked 2026-12-06).
 const CIUDADES_AGOL = "https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/USA_Major_Cities_/FeatureServer/0";
+const ARBOLES = "https://services.arcgis.com/V6ZHFr6zdgNZuVG0/arcgis/rest/services/Landscape_Trees/FeatureServer/0";
 const WASHINGTON = new Point({ longitude: -77.0369, latitude: 38.9072 });
 const blob = (txt: string, type: string) => URL.createObjectURL(new Blob([txt], { type }));
 
@@ -91,15 +96,34 @@ export async function run(container: HTMLElement) {
       await Promise.all([agol.load(), viejo.load()]);
       return `AGOL (12)=${agol.capabilities?.query.supportsOutDistance} · sampleserver6 (10.91)=${viejo.capabilities?.query.supportsOutDistance}`;
     }),
-    await intento("5.2 outDistance: ciudades a 60 km de Washington, de la más cercana a la más lejana, en km", async () => {
+    await intento("5.2 outDistance con outDistanceUnit sobre un servicio en grados (4326): ¿qué pasa?", async () => {
       const l = new FeatureLayer({ url: CIUDADES_AGOL });
       const q = l.createQuery();
       q.geometry = WASHINGTON; q.distance = 60; q.units = "kilometers"; q.outFields = ["NAME"]; q.returnGeometry = false;
       q.outDistance = new OutDistance({ returnDistance: true, order: "ascending", outDistanceUnit: "kilometers" });
+      try { const fs = await l.queryFeatures(q); return `resuelve: ${fs.features.length}`; }
+      catch (e) { return `rechaza: ${(e as Error).message}`; }
+    }),
+    await intento("5.2 outDistance en un servicio en Web Mercator (árboles, 102100) con outDistanceUnit meters: ¿planar o geodésica?", async () => {
+      const l = new FeatureLayer({ url: ARBOLES });
+      const ref = (await l.queryFeatures(Object.assign(l.createQuery(), { where: "1=1", num: 1, orderByFields: ["FID"], outSpatialReference: { wkid: 4326 } }))).features[0].geometry as Point;
+      const q = l.createQuery();
+      q.geometry = ref; q.distance = 200; q.units = "meters"; q.outFields = ["FID"]; q.outSpatialReference = { wkid: 4326 } as never; q.num = 50;
+      q.outDistance = new OutDistance({ returnDistance: true, order: "descending", outDistanceUnit: "meters" });
       const fs = await l.queryFeatures(q);
-      const lista = fs.features.map((f) => `${f.attributes.NAME}:${f.distance?.toFixed(1)}`);
-      const balt = fs.features.find((f) => f.attributes.NAME === "Baltimore");
-      return `${fs.features.length} ciudades · primeras: ${lista.slice(0, 3).join(", ")} · Baltimore=${balt?.distance?.toFixed(2)} km · ordenadas=${fs.features.every((f, i, a) => i === 0 || (a[i - 1].distance ?? 0) <= (f.distance ?? 0))}`;
+      const hav = (p: Point) => { const R = 6371008.8, r = Math.PI / 180; const dl = (p.latitude! - ref.latitude!) * r, dn = (p.longitude! - ref.longitude!) * r; const h = Math.sin(dl / 2) ** 2 + Math.cos(ref.latitude! * r) * Math.cos(p.latitude! * r) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+      const f = fs.features[0];
+      const g = hav(f.geometry as Point);
+      return `${fs.features.length} árboles · lat ${ref.latitude?.toFixed(2)} · más lejano: distance=${f.distance?.toFixed(1)} m · geodésica calculada=${g.toFixed(1)} m · razón=${((f.distance ?? 0) / g).toFixed(3)} · orden descendente=${fs.features.every((x, i, arr) => i === 0 || (arr[i - 1].distance ?? 0) >= (x.distance ?? 0))}`;
+    }),
+    await intento("5.2 outDistance + outSpatialReference 4326→3857 sin unidad: ¿metros de Mercator?", async () => {
+      const l = new FeatureLayer({ url: CIUDADES_AGOL });
+      const q = l.createQuery();
+      q.where = "NAME = 'Baltimore'"; q.outFields = ["NAME"]; q.returnGeometry = false;
+      q.outSpatialReference = { wkid: 3857 } as never;
+      q.outDistance = { returnDistance: true, referenceGeometry: { type: "point", longitude: -77.0369, latitude: 38.9072 } };
+      const f = (await l.queryFeatures(q)).features[0];
+      return `Baltimore.distance=${f?.distance?.toFixed(0)}`;
     }),
     await intento("5.2 outDistance sin outDistanceUnit: ¿en qué unidad llega?", async () => {
       const l = new FeatureLayer({ url: CIUDADES_AGOL });
@@ -128,10 +152,10 @@ export async function run(container: HTMLElement) {
       } catch (e) { return `rechaza: ${(e as Error).message}`; }
     }),
     await intento("5.2 outDistance sin geometry ni referenceGeometry", async () => {
-      const l = new FeatureLayer({ url: CIUDADES_AGOL });
+      const l = new FeatureLayer({ url: ARBOLES });
       const q = l.createQuery();
-      q.where = "STATE_ABBR = 'DC'"; q.outFields = ["NAME"]; q.returnGeometry = false;
-      q.outDistance = { returnDistance: true, outDistanceUnit: "kilometers" };
+      q.num = 3; q.outFields = ["FID"]; q.returnGeometry = false;
+      q.outDistance = { returnDistance: true, outDistanceUnit: "meters" };
       try {
         const fs = await l.queryFeatures(q);
         return `resuelve: ${fs.features.length} · distance=${String(fs.features[0]?.distance)}`;
@@ -150,12 +174,33 @@ export async function run(container: HTMLElement) {
       l.timeInfo = { startField: "alta" } as never;
       const sinExtent = l.timeInfo?.fullTimeExtent;
       const extent = await getTimeExtentFromLayers([l]);
+      const extJson = JSON.stringify(extent?.toJSON?.() ?? extent);
       l.timeInfo!.fullTimeExtent = extent;
       const q = l.createQuery(); q.timeExtent = { start: new Date(Date.UTC(2021, 0, 1)), end: new Date(Date.UTC(2023, 0, 1)) } as never;
       const n = await l.queryFeatureCount(q);
+      const campo1 = l.timeInfo?.startField;
+      const st = l.createQuery();
+      st.outStatistics = [{ statisticType: "min", onStatisticField: "alta", outStatisticFieldName: "ini" }, { statisticType: "max", onStatisticField: "alta", outStatisticFieldName: "fin" }] as never;
+      const est = (await l.queryFeatures(st)).features[0]?.attributes;
+      const porEstadistica = `${new Date(est?.ini).toISOString().slice(0, 10)}..${new Date(est?.fin).toISOString().slice(0, 10)}`;
       l.timeInfo = { startField: "cierre" } as never;
       const n2 = await l.queryFeatureCount(q);
-      return `${antes} · después de asignarlo: startField=${l.timeInfo?.startField} · fullTimeExtent sin calcular=${sinExtent ? `${sinExtent.start?.toISOString?.()}..${sinExtent.end?.toISOString?.()}` : String(sinExtent)} · getTimeExtentFromLayers=${extent.start?.toISOString()}..${extent.end?.toISOString()} · query 2021-2022 por alta=${n} · cambiado a cierre=${n2}`;
+      return `${antes} · después de asignarlo: startField=${campo1} · fullTimeExtent sin calcular=${sinExtent ? `${sinExtent.start?.toISOString?.()}..${sinExtent.end?.toISOString?.()}` : String(sinExtent)} · getTimeExtentFromLayers=${extJson} · min/max con outStatistics=${porEstadistica} · query 2021-2022 por alta=${n} · cambiado a cierre=${n2}`;
+    }),
+    await intento("5.2 SketchLayer (beta): una sola colección de gráficos de varios tipos", async () => {
+      const l = new SketchLayer({ graphics: [
+        new Graphic({ geometry: WASHINGTON }),
+        new Graphic({ geometry: { type: "polyline", paths: [[[-77, 38], [-76, 39]]] } as never }),
+      ] });
+      await l.load();
+      return `type=${l.type} · title=${l.title} · graphics=${l.graphics.length} · supportsMapNotesEditing=${l.capabilities?.operations?.supportsMapNotesEditing}`;
+    }),
+    await intento("5.2 ítem de Map Notes del ejemplo de Esri sin el flag sketch-layer-enabled", async () => {
+      const l = await Layer.fromPortalItem({ portalItem: { id: "2e2f6840647d4cb9a384532652e5100f" } });
+      // esriConfig.has after the SDK loaded: has() copied the flags at startup.
+      (esriConfig as unknown as { has?: Record<string, boolean> }).has = { "sketch-layer-enabled": true };
+      const l2 = await Layer.fromPortalItem({ portalItem: { id: "2e2f6840647d4cb9a384532652e5100f" } });
+      return `sin flag: type=${l.type} · con esriConfig.has puesto después de cargar el SDK: type=${l2.type}`;
     }),
     await intento("Pitfall 4: map.layers[0] = nueva", async () => {
       const a = new GraphicsLayer({ title: "a" }), b = new GraphicsLayer({ title: "b" });

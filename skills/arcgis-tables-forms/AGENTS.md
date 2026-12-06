@@ -1,6 +1,6 @@
 # Agent Guide: arcgis-tables-forms
 
-Quick-reference for tabular/attribute UIs on SDK 5.1. Read before building tables or forms.
+Quick-reference for tabular/attribute UIs on SDK 5.2. Read before building tables or forms.
 
 ## Quick Decision Tree
 

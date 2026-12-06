@@ -1,6 +1,6 @@
 # Extended Pitfalls: Advanced Widgets
 
-> Extends the Top 3 in SKILL.md. Format: Anti-pattern / Correct / Impact / Diagnosis. Measured on SDK 5.1.27 with
+> Extends the Top 3 in SKILL.md. Format: Anti-pattern / Correct / Impact / Diagnosis. Measured on SDK 5.2.12 with
 > `tests/runtime/casos/arcgis-widgets-advanced.ts`.
 
 ## Pitfall 1: Expecting bookmarks on a plain map
@@ -21,8 +21,8 @@
 
 ### Impact
 
-Measured: on a basemap-only map the list had 0 bookmarks and the add button was off, so the panel stays empty and the
-user cannot fill it.
+Measured (5.2.12): on a basemap-only map the list had 0 bookmarks and the add button was off, so the panel stays empty
+and the user cannot fill it.
 
 ### Diagnosis
 
@@ -46,8 +46,8 @@ An empty panel with no button; load a web map with bookmarks or turn on `show-ad
 
 ### Impact
 
-Measured: in `arcgis-map` the component bound to the 2D view, rendered a 127 px panel, and logged nothing, but there
-is no sun lighting in 2D. In `arcgis-scene` it rendered its full 335 px panel with the date.
+Measured (5.2.12): in `arcgis-map` the component bound to the 2D view, rendered a 127 px panel, and logged nothing, but
+there is no sun lighting in 2D. In `arcgis-scene` it rendered its full 335 px panel with the date.
 
 ### Diagnosis
 
@@ -77,3 +77,42 @@ under `@arcgis/map-components/dist/components/...` are internal; the package exp
 ### Diagnosis
 
 Deprecation warnings or unresolved imports; import the component by its public path.
+
+---
+
+## Pitfall 4: Importing the value picker from map-components (5.1 path)
+
+### Anti-pattern
+
+```html
+<!-- ❌ Anti-pattern: arcgis-value-picker was in map-components in 5.1, not in 5.2 -->
+<script type="module">
+  import "@arcgis/map-components/components/arcgis-value-picker";
+</script>
+```
+
+### Correct
+
+```bash
+npm install @arcgis/common-components@^5.2
+```
+
+```html
+<script type="module">
+  import "@arcgis/common-components/components/arcgis-value-picker";
+  import "@arcgis/common-components/components/arcgis-value-picker-collection";
+</script>
+```
+
+### Impact
+
+In 5.2 `@arcgis/map-components` no longer ships `arcgis-value-picker` or its subcomponents (checked in the 5.2.12
+package: no such folder; in 5.1.27 they were there, `@since 5.1`), so the import fails at build time.
+`arcgis-slider-histogram-range` was never in map-components. `@arcgis/common-components` is a dependency of
+map-components, but with pnpm it does not resolve from the app unless the app lists it (checked: `require.resolve` from
+the repo root gives `MODULE_NOT_FOUND`).
+
+### Diagnosis
+
+"Failed to resolve import" for a `value-picker` or `slider-histogram-range` path; add `@arcgis/common-components` and
+import from it.

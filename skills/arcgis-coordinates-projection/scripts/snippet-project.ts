@@ -1,4 +1,4 @@
-// snippet-project.ts — reproject geometry with projectOperator (SDK 5.1). Smoke-tested.
+// snippet-project.ts — reproject geometry with projectOperator (SDK 5.2 names). Smoke-tested.
 import { projectExecute, projectIsLoaded, projectLoad } from "@arcgis/core/geometry/operators/projectOperator.js";
 import SpatialReference from "@arcgis/core/geometry/SpatialReference.js";
 import type Point from "@arcgis/core/geometry/Point.js";

@@ -1,4 +1,4 @@
-// snippet-popup-custom.ts — custom HTML content via a content function. Smoke-tested (SDK 5.1).
+// snippet-popup-custom.ts — custom HTML content via a content function. Smoke-tested (SDK 5.2).
 import PopupTemplate from "@arcgis/core/PopupTemplate.js";
 
 const template = new PopupTemplate({

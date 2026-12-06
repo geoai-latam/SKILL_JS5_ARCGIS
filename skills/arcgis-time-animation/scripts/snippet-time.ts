@@ -1,6 +1,6 @@
-// snippet-time.ts — drive a time-enabled layer with the time slider component.
-// Runtime-checked on SDK 5.1 (tests/runtime/casos/arcgis-time-animation.ts).
-import "@arcgis/map-components/components/arcgis-time-slider";
+// snippet-time.ts — drive a time-enabled layer with the time bar component (5.2).
+// Runtime-checked on SDK 5.2.12 (tests/runtime/casos/arcgis-time-animation.ts).
+import "@arcgis/map-components/components/arcgis-time-bar";
 import FeatureLayer from "@arcgis/core/layers/FeatureLayer.js";
 import TimeInterval from "@arcgis/core/time/TimeInterval.js";
 import TimeExtent from "@arcgis/core/time/TimeExtent.js";
@@ -16,10 +16,14 @@ const august = new TimeExtent({
   end: new Date(Date.UTC(2000, 8, 1)),
 });
 
-export async function bindSlider(slider: HTMLArcgisTimeSliderElement) {
+export async function bindTimeBar(timeBar: HTMLArcgisTimeBarElement) {
   await hurricanes.load();
-  slider.fullTimeExtent = hurricanes.timeInfo!.fullTimeExtent; // the slider does not read it from the layer
-  slider.stops = { interval: new TimeInterval({ value: 1, unit: "days" }) };
+  timeBar.fullTimeExtent = hurricanes.timeInfo?.fullTimeExtent ?? undefined; // the bar does not read it from the layer
+  timeBar.stops = { interval: new TimeInterval({ value: 1, unit: "days" }) };
+  // every show-* control is off by default
+  timeBar.showPlay = true;
+  timeBar.showNext = true;
+  timeBar.showPrevious = true;
 }
 
 export { hurricanes, august };

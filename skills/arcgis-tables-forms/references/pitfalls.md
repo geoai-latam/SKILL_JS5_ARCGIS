@@ -1,6 +1,6 @@
 # Extended Pitfalls: Tables & Forms
 
-> Extends the Top 3 in SKILL.md. Format: Anti-pattern / Correct / Impact / Diagnosis. Measured on SDK 5.1.27 with
+> Extends the Top 3 in SKILL.md. Format: Anti-pattern / Correct / Impact / Diagnosis. Measured on SDK 5.2.12 with
 > `tests/runtime/casos/arcgis-tables-forms.ts`.
 
 ## Pitfall 1: Using the deprecated widgets in a new app
@@ -75,7 +75,9 @@ tableEl.definitionExpression = "st = 'CA'"; // the table only
 
 ### Impact
 
-Measured on USA cities: the table went from 3557 to 446 rows and `layer.definitionExpression` stayed `null`. Changing
+Measured on USA cities: the table went from 3557 to 446 rows and `layer.definitionExpression` stayed `null`. In 5.2.12
+`size` read 0 for a moment while the table re-queried: wait for `isQueryingOrSyncing` to be false and the value to
+settle before reading it. Changing
 the layer instead filters the map as well, which is rarely what a table filter means.
 
 ### Diagnosis

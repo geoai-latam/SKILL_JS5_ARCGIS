@@ -66,3 +66,67 @@ layer.add(new Graphic({
 
 - `GraphicsLayer` is client-side; no service required.
 - Use it for sketches, highlights, and temporary markers.
+
+---
+
+## Example 4: Nearest features first (5.2)
+
+**Use case:** the five closest trees to a clicked point, with their distance.
+
+```typescript
+import FeatureLayer from "@arcgis/core/layers/FeatureLayer.js";
+import OutDistance from "@arcgis/core/rest/support/OutDistance.js";
+import type Point from "@arcgis/core/geometry/Point.js";
+
+const trees = new FeatureLayer({
+  url: "https://services.arcgis.com/V6ZHFr6zdgNZuVG0/arcgis/rest/services/Landscape_Trees/FeatureServer/0",
+});
+
+export async function nearest(point: Point) {
+  await trees.load();
+  if (!trees.capabilities?.query.supportsOutDistance) return null; // older servers ignore outDistance silently
+  const q = trees.createQuery();
+  q.geometry = point;
+  q.distance = 200;
+  q.units = "meters";
+  q.num = 5;
+  q.outFields = ["Tree_ID"];
+  q.outDistance = new OutDistance({ returnDistance: true, order: "ascending", outDistanceUnit: "meters" });
+  const { features } = await trees.queryFeatures(q);
+  return features.map((f) => ({ id: f.attributes.Tree_ID as number, planarMeters: f.distance }));
+}
+```
+
+**Notes:**
+
+- Measured with 5.2.12 on this Web Mercator service: the distances were 1.231 × the geodesic ones at 35.6° N.
+  Good for ranking; for a real length use a geodesic computation.
+- On a WGS84 service drop `outDistanceUnit` (it is rejected) and expect degrees.
+
+---
+
+## Example 5: Override timeInfo at runtime and compute its extent (5.2)
+
+**Use case:** animate a layer by a date field the service did not mark as time.
+
+```typescript
+import type GeoJSONLayer from "@arcgis/core/layers/GeoJSONLayer.js";
+import TimeExtent from "@arcgis/core/time/TimeExtent.js";
+
+export async function useDateField(layer: GeoJSONLayer, field: string) {
+  await layer.load();
+  layer.timeInfo = { startField: field } as typeof layer.timeInfo; // allowed after load since 5.2
+  const q = layer.createQuery();
+  q.outStatistics = [
+    { statisticType: "min", onStatisticField: field, outStatisticFieldName: "t0" },
+    { statisticType: "max", onStatisticField: field, outStatisticFieldName: "t1" },
+  ] as typeof q.outStatistics;
+  const a = (await layer.queryFeatures(q)).features[0].attributes;
+  layer.timeInfo!.fullTimeExtent = new TimeExtent({ start: new Date(a.t0), end: new Date(a.t1) });
+}
+```
+
+**Notes:**
+
+- Measured: without the last step `fullTimeExtent` stays `null`, and `getTimeExtentFromLayers([layer])` returned
+  `start: null, end: null` for this GeoJSONLayer.

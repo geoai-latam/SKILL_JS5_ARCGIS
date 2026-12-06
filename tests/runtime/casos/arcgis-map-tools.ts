@@ -11,6 +11,7 @@ import "@arcgis/map-components/components/arcgis-area-measurement-2d";
 import "@arcgis/map-components/components/arcgis-distance-measurement-2d";
 import "@arcgis/map-components/components/arcgis-direct-line-measurement-3d";
 import "@arcgis/map-components/components/arcgis-snapping-controls";
+import "@arcgis/map-components/components/arcgis-exploratory-analysis";
 import { intento } from "./_util.ts";
 
 const tick = (ms = 50) => new Promise((ok) => setTimeout(ok, ms));
@@ -45,13 +46,51 @@ export async function run(container: HTMLElement) {
       const o = sk.snappingOptions;
       return `enabled=${o.enabled} · selfEnabled=${o.selfEnabled} · featureEnabled=${o.featureEnabled} · distance=${o.distance}px · featureSources=${o.featureSources.length} · gridEnabled=${o.gridEnabled}`;
     }),
-    await intento("arcgis-measurement en 2D: activeTool, unidades y estado inicial", async () => {
-      const { els: [me] } = await mapa(container, ["arcgis-measurement"]);
-      const antes = `activeTool=${me.activeTool} · linearUnit=${me.linearUnit} · areaUnit=${me.areaUnit} · state=${me.state} · lang=${document.documentElement.lang || "(vacío)"}`;
-      me.activeTool = "distance"; await tick(300);
-      const d = me.state;
-      me.activeTool = "direct-line"; await tick(300);
-      return `${antes} · distance→state=${d} · "direct-line" en 2D→activeTool=${me.activeTool}, activeWidget=${me.activeWidget?.declaredClass ?? me.activeWidget?.tagName ?? "null"}`;
+    await intento("5.2: arcgis-measurement ya no existe", async () => {
+      const el = document.createElement("arcgis-measurement") as El;
+      return `customElements.get=${customElements.get("arcgis-measurement") ? "definido" : "undefined"} · tiene activeTool=${"activeTool" in el} · el import "@arcgis/map-components/components/arcgis-measurement" no resuelve (Vite lo rechaza en el escaneo)`;
+    }),
+    await intento("5.2: arcgis-exploratory-analysis (beta) con distancia y área 2D", async () => {
+      container.innerHTML = "";
+      const m = document.createElement("arcgis-map") as El;
+      m.style.cssText = "display:block;width:500px;height:400px";
+      m.basemap = "osm"; m.center = [-74.08, 4.6]; m.zoom = 12;
+      const ex = document.createElement("arcgis-exploratory-analysis") as El;
+      const d = document.createElement("arcgis-distance-measurement-2d") as El;
+      const a = document.createElement("arcgis-area-measurement-2d") as El;
+      ex.append(d, a); m.appendChild(ex); container.appendChild(m);
+      await m.viewOnReady(); await ex.componentOnReady(); await d.componentOnReady(); await a.componentOnReady(); await tick(1000);
+      const ini = `activeAnalysis=${ex.activeAnalysis?.tagName?.toLowerCase() ?? ex.activeAnalysis} · d.state=${d.state} · a.state=${a.state}`;
+      ex.activeAnalysis = "arcgis-area-measurement-2d"; await tick(800);
+      const tras = `tras active-analysis=area: activeAnalysis=${ex.activeAnalysis?.tagName?.toLowerCase()} · d.state=${d.state} · a.state=${a.state} · analyses en la vista=${m.view.analyses.length}`;
+      return `${ini} · ${tras}`;
+    }),
+    await intento("5.2: interactionDisabled y hideResetUnitsButton (por defecto) y unidad desde view.options", async () => {
+      const { m, els: [d2] } = await mapa(container, ["arcgis-distance-measurement-2d"]);
+      const ini = `interactionDisabled=${d2.interactionDisabled} · hideResetUnitsButton=${d2.hideResetUnitsButton} · unit=${d2.unit}`;
+      m.view.options.displayUnits.length = "feet"; await tick(400);
+      const u1 = d2.unit;
+      d2.unit = "kilometers"; await tick(200);
+      const u2 = `${d2.unit}, view.options.displayUnits.length=${m.view.options.displayUnits.length}`;
+      await Promise.race([d2.start(), tick(2000)]); const st0 = `start() normal → state=${d2.state}`;
+      await d2.clear(); await tick(300);
+      d2.interactionDisabled = true;
+      let st = ""; try { await Promise.race([d2.start(), tick(2000)]); st = `start() con interactionDisabled → state=${d2.state}`; } catch (e) { st = `start lanza: ${(e as Error).message}`; }
+      return `${ini} · view.options.displayUnits.length="feet" → unit=${u1} · unit="kilometers" → ${u2} · ${st0} · ${st}`;
+    }),
+    await intento("5.2: view.options (beta) por defecto y useViewOptions en sketch + snapping-controls", async () => {
+      const { m, els: [sk, sn] } = await mapa(container, ["arcgis-sketch", "arcgis-snapping-controls"]);
+      const o = m.view.options;
+      const def = `view.options: snapping.enabled=${o.snapping.enabled} · featureSources=${o.snapping.featureSources.length} · tooltips.enabled=${o.tooltips.enabled} · displayUnits.length=${o.displayUnits.length} · sketch.useViewOptions=${sk.useViewOptions}`;
+      sn.snappingOptions = o.snapping; // the controls edit the view's options
+      sk.useViewOptions = true;        // the sketch reads them from the next operation on
+      o.snapping.enabled = true;
+      const r = `controles→view: mismo=${sn.snappingOptions === o.snapping} · sketch.snappingOptions sigue siendo propio=${sk.snappingOptions !== o.snapping} (enabled=${sk.snappingOptions.enabled})`;
+      // Does the view model of the sketch see the view's snapping on the next operation?
+      await sk.create("polyline"); await tick(500);
+      const vm = (sk as unknown as { viewModel?: { snappingOptions?: { enabled: boolean } }; _viewModel?: unknown }).viewModel;
+      await sk.cancel();
+      return `${def} · ${r} · viewModel expuesto=${vm ? "sí" : "no"}`;
     }),
     await intento("Pitfall 1: arcgis-direct-line-measurement-3d dentro de arcgis-map", async () => {
       const errores: string[] = [];
@@ -86,12 +125,15 @@ export async function run(container: HTMLElement) {
       const capa = sk.layer as GraphicsLayer;
       return `layer=${capa?.type} · en map.layers=${m.map.layers.includes(capa)} · listMode=${capa?.listMode} · title=${capa?.title ?? "null"}`;
     }),
-    await intento("clear() de arcgis-measurement deja el estado", async () => {
-      const { els: [me] } = await mapa(container, ["arcgis-measurement"]);
-      me.activeTool = "area"; await tick(300);
-      const a = me.state;
-      await me.clear(); await tick(200);
-      return `con area: state=${a} · tras clear(): activeTool=${me.activeTool} · state=${me.state}`;
+    await intento("Pitfall ext. 1: arcgis-map sin basemap ni capas", async () => {
+      container.innerHTML = "";
+      const m = document.createElement("arcgis-map") as El;
+      m.style.cssText = "display:block;width:400px;height:300px";
+      m.center = [-74.08, 4.6]; m.zoom = 12;
+      const d = document.createElement("arcgis-distance-measurement-2d") as El;
+      m.appendChild(d); container.appendChild(m);
+      const r = await Promise.race([m.viewOnReady().then(() => "resolvió"), tick(15000).then(() => "pendiente a los 15 s")]);
+      return `viewOnReady=${r} · medición.state=${d.state}`;
     }),
   ];
 }

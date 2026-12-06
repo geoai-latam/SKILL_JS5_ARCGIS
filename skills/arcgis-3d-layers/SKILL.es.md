@@ -1,17 +1,18 @@
 ---
 name: arcgis-3d-layers
 description: >
-  Agrega capas 3D en un SceneView con el ArcGIS Maps SDK for JavaScript 5.1:
+  Agrega capas 3D en un SceneView con el ArcGIS Maps SDK for JavaScript 5.2:
   SceneLayer (objetos/edificios 3D), IntegratedMeshLayer (mallas i3s),
   IntegratedMesh3DTilesLayer (OGC 3D Tiles), PointCloudLayer y GaussianSplatLayer
-  (3D Tiles publicados, no archivos .ply). Usa esta skill cuando el usuario trabaje en
-  3D, cargue scene services i3s, 3D Tiles, mallas, nubes de puntos o gaussian splats.
+  (3D Tiles publicados, no archivos .ply), además de IntegratedMeshLayer.queryElevation
+  de 5.2 y el fin de HeightModelInfo. Usa esta skill cuando el usuario trabaje en 3D,
+  cargue scene services i3s, 3D Tiles, mallas, nubes de puntos o gaussian splats.
 lang: es
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: layers
 tags:
   - scenelayer
@@ -22,7 +23,7 @@ tags:
 requires:
   - arcgis-core-maps
 packages:
-  - "@arcgis/core@^5.1"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -100,7 +101,7 @@ nada. Define `map.ground = "world-elevation"` para que las capas se asienten sob
 `SceneLayer`, `IntegratedMeshLayer` y `PointCloudLayer` consumen servicios i3s `SceneServer`.
 Transmiten nodos por nivel de detalle, así que la carga inicial es progresiva.
 
-### Concepto 3: GaussianSplatLayer (5.0) y lo que cambió en 5.1
+### Concepto 3: GaussianSplatLayer (5.0) y lo que cambió en 5.1 y 5.2
 
 `GaussianSplatLayer` renderiza capturas fotorrealistas de gaussian splat publicadas como 3D Tiles:
 
@@ -116,13 +117,31 @@ Una URL equivocada falla **en silencio**: con una fuente inalcanzable o no sopor
 (-180…180). Revisa la consola (CORS/404) y el extent, no solo que `load()` haya resuelto.
 
 Desde 5.1 los splats funcionan con áreas de recorte, slice, línea de visión, perfiles de elevación y
-sombras de la escena; shadow cast, viewshed y medición de volumen siguen en desarrollo.
+sombras de la escena. 5.2 agrega viewshed y shadow cast sobre splats; Esri advierte que el ruido de
+la reconstrucción se nota más en esos resultados que en una malla integrada. La medición de volumen
+no aparece en las notas de 5.2.
 
 ### Concepto 4: `opacity` no hace nada en estas capas dentro de un SceneView
 
 El SDK lo documenta como limitación conocida: cambiar `opacity` no está soportado en un SceneView
 para `IntegratedMeshLayer`, `IntegratedMesh3DTilesLayer`, `PointCloudLayer` y `GaussianSplatLayer`
 (ni `VoxelLayer`). Para desvanecerlas, alterna `visible` o recórtalas.
+
+### Concepto 5: lo que cambia 5.2 en mallas y datums verticales
+
+- **`IntegratedMeshLayer.queryElevation(view, point, options?)`** muestrea la malla (no el terreno).
+  Pide el `SceneView`. Medido con 5.2.12 sobre una malla pública de Cambridge: 7,6 m sobre la malla
+  donde `map.ground` decía 5,9 m, igual con la cámara lejos. **Fuera de la malla no rechaza**: `z`
+  llega como `noDataValue` (`1.7976931348623157e+308`, `Number.MAX_VALUE`).
+
+```typescript
+const { geometry, noDataValue } = await mesh.queryElevation(view, point);
+const onMesh = geometry.z !== noDataValue; // otherwise fall back to map.ground.queryElevation(point)
+```
+
+- **Las capas 3D ya no necesitan `HeightModelInfo`**: el SDK lee el sistema vertical de la referencia
+  espacial de la capa (`vcsWkid`). `WebScene.heightModelInfo` está deprecado; usa
+  `webScene.initialViewProperties.spatialReference`.
 
 ## Pitfalls Comunes (Top 3)
 
@@ -197,6 +216,13 @@ const map = new Map({ basemap: "arcgis/imagery", ground: "world-elevation" });
 - [GaussianSplatLayer](https://developers.arcgis.com/javascript/latest/sample-code/layers-gaussiansplatlayer/)
 
 ## Changelog
+
+- **0.3.0** (2026-12-06): SDK 5.2. Nuevo Concepto 5: `IntegratedMeshLayer.queryElevation()` (medido: 7,6 m sobre la
+  malla contra 5,9 m del terreno; fuera de la malla resuelve con `z = noDataValue`, `Number.MAX_VALUE`, en vez de
+  rechazar) y `HeightModelInfo` ya no hace falta (`WebScene.heightModelInfo` deprecado). Los splats ganaron viewshed
+  y shadow cast. Se reescribió el pitfall extendido 4 ("no se consultan mallas"). Las URLs `tiles/example` se
+  cambiaron por servicios públicos. Las 6 comprobaciones de 5.1 se repitieron en 5.2.12 con los mismos resultados
+  (el `.ply` sigue fallando en silencio).
 
 - **0.2.0** (2026-10-27): SDK 5.1. `GaussianSplatLayer` recibe un `3DTilesServer/tileset.json` publicado o un
   `portalItem`, no un `.ply` (comprobado ejecutándolo); chequeo del fallo silencioso;

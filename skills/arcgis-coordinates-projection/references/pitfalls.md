@@ -48,13 +48,13 @@ const wm = projectExecute(pointInMagnaSirgas4686, SpatialReference.WebMercator);
 
 ### Impact
 
-Measured with 5.1.27: `canProject(4686, 3857)` is `false`, but `geographicToWebMercator` converts
+Measured with 5.2.12: `canProject(4686, 3857)` is `false`, but `geographicToWebMercator` converts
 the 4686 point anyway and stamps it 102100. Latitude is not clamped: 89.9 → y = 44 927 335 and 90 →
 103 676 511, outside the ±20 037 508 of the projection. No error in either case.
 
 ### Diagnosis
 
-Check `canProject` and the latitude range before the shortcut, or use `projectOperator`.
+Check `canProject` and the latitude range before the shortcut, or use `projectExecute`.
 
 ---
 
@@ -130,3 +130,47 @@ Z is kept as it was, not converted; with different vertical coordinate systems `
 ### Diagnosis
 
 Heights identical before and after: that is expected; an exception names the vertical system.
+
+---
+
+## Pitfall 6: Projecting with a grid-based (unusable) transformation
+
+### Anti-pattern
+
+```typescript
+// returnUnusable (5.2) also lists grid-based transformations the SDK cannot apply
+const t = geographicTransformationUtils.getTransformation(nad27, SpatialReference.WGS84, aoi, true);
+projectExecute(geom, SpatialReference.WGS84, { geographicTransformation: t });
+```
+
+### Correct
+
+```typescript
+import * as geographicTransformationUtils from "@arcgis/core/geometry/operators/support/geographicTransformationUtils.js";
+import { projectExecute, projectLoad } from "@arcgis/core/geometry/operators/projectOperator.js";
+import SpatialReference from "@arcgis/core/geometry/SpatialReference.js";
+import type Extent from "@arcgis/core/geometry/Extent.js";
+import type Point from "@arcgis/core/geometry/Point.js";
+
+declare const geom: Point;
+declare const aoi: Extent;
+await Promise.all([projectLoad(), geographicTransformationUtils.load()]);
+const nad27 = new SpatialReference({ wkid: 4267 });
+const all = geographicTransformationUtils.getTransformations(nad27, SpatialReference.WGS84, aoi, true);
+const usable = all.filter((t) => geographicTransformationUtils.isTransformationUsable(t));
+const grid = all.filter((t) => !geographicTransformationUtils.isTransformationUsable(t));
+// Project with usable[0]; report `grid` if your data provider requires one of them (e.g. NADCON).
+const wgs84 = projectExecute(geom, SpatialReference.WGS84, { geographicTransformation: usable[0] });
+```
+
+### Impact
+
+Measured with 5.2.12, NAD27 (4267) → WGS84 at (-100, 40): with `returnUnusable` the default is the
+grid-based 1693 (`isTransformationUsable` = `false`). `projectExecute` with it does not throw: it
+returns (-100, 40) unshifted, 38.1 m from the result with the usable default (1172). Without
+`returnUnusable` only the 37 usable ones come back, so the safe default is to omit it.
+
+### Diagnosis
+
+Output coordinates identical to the input ones after a datum change; check
+`isTransformationUsable(t)` or `t.isUsable`.

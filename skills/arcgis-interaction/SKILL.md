@@ -1,18 +1,20 @@
 ---
 name: arcgis-interaction
 description: >
-  Handle user-to-map interaction in the ArcGIS Maps SDK for JavaScript 5.1:
+  Handle user-to-map interaction in the ArcGIS Maps SDK for JavaScript 5.2:
   view.hitTest to identify clicked features (typed results, include/exclude,
-  outFields for service layers, the SceneView ground), click and pointer-move
-  events with promiseUtils.debounce, and drawing with SketchViewModel or the
-  arcgis-sketch component. Use this skill whenever the user clicks/taps the map to
-  select features, draws geometries, or builds custom map interactions.
+  excludeLabels, ScreenRect/ScreenPolygon targets, outFields for service layers,
+  the SceneView ground), click and pointer-move events with promiseUtils.debounce,
+  highlight by FeatureFilter, drawing with SketchViewModel or arcgis-sketch, and
+  box/lasso selection with arcgis-selection-toolbar and arcgis-selection-list.
+  Use this skill whenever the user clicks/taps the map to select features, draws
+  geometries, or builds custom map interactions.
 lang: en
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: interaction
 tags:
   - hittest
@@ -23,8 +25,8 @@ tags:
 requires:
   - arcgis-core-maps
 packages:
-  - "@arcgis/core@^5.1"
-  - "@arcgis/map-components@^5.1"
+  - "@arcgis/core@^5.2"
+  - "@arcgis/map-components@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -53,7 +55,7 @@ view.on("click", async (event) => {
 });
 ```
 
-On a **service** `FeatureLayer`, `hit.graphic.attributes` only carries what the client loaded: measured with 5.1.27,
+On a **service** `FeatureLayer`, `hit.graphic.attributes` only carries what the client loaded: measured with 5.2.12,
 just `objectid`. Set `outFields` on the layer to the fields you read (or `["*"]`).
 
 ## Decision Tree
@@ -68,6 +70,10 @@ just `objectid`. Set `outFields` on the layer to the fields you read (or `["*"]`
 
 3. **Hover or continuous tracking?**
    - Yes → `view.on("pointer-move", ...)` wrapped in `promiseUtils.debounce`.
+
+4. **Select many features at once (box, lasso, list)?**
+   - UI → `arcgis-selection-toolbar` + `arcgis-selection-list` (5.2); both use `view.selectionManager`.
+   - Code → `view.hitTest(screenRect | screenPolygon)` or `view.selectionManager.replace(layer, ids)`.
 
 **Default:** `hitTest` + `include` + type narrowing for identify; `SketchViewModel` for programmatic drawing.
 
@@ -90,17 +96,24 @@ const SketchViewModel = await $arcgis.import("@arcgis/core/widgets/Sketch/Sketch
 
 ```typescript
 import "@arcgis/map-components/components/arcgis-sketch";
+import "@arcgis/map-components/components/arcgis-selection-toolbar"; // 5.2
+import "@arcgis/map-components/components/arcgis-selection-list"; // 5.2
 ```
 
 ## Key Concepts
 
 ### Concept 1: hitTest results are typed
 
-`view.hitTest(screenPoint | event, { include?, exclude? })` resolves to `{ results }`. In 5.x each item is a
+`view.hitTest(target, { include?, exclude?, excludeLabels? })` resolves to `{ results }`. The target is a screen
+point, a click event, a `ScreenRect` `{ x, y, width, height }` (5.1) or, new in 5.2, a `ScreenPolygon` (an array of
+screen points). Measured with 5.2.12: a rect or polygon over two features returned 2 results, a triangle over one
+returned 1. In 5.x each item is a
 union (`graphic`, `media`, `route`, `raster`, `layer`) with a `type` field, so TypeScript rejects
 `results[0].graphic` until you check `type === "graphic"`. Measured with two layers on the same spot: results come
 top layer first (`graphic:dibujos, graphic:cuadros`); `include` and `exclude` both filter as documented. Clicking a
-**label** returns the labeled feature's graphic, not a separate label object.
+**label** returns the labeled feature's graphic, not a separate label object; with `excludeLabels: true` (5.2) the
+same click on the label returned nothing, while a click on the symbol still hit. `event.pointerType` (5.2) tells
+`"mouse"`, `"touch"` or `"pen"` apart (measured: `"mouse"`).
 
 ### Concept 2: SceneView adds the ground
 
@@ -114,6 +127,22 @@ Measured event states: a point gives `start, complete`; a polygon `start, active
 move), then `complete`. Calling `create()` again mid-drawing **cancels** the first (`polygon:cancel`) and starts the
 new tool; nothing stacks. `arcgis-sketch` defaults to `creationMode: "continuous"`, so after one shape the tool
 stays armed for the next.
+
+In 5.2 `arcgis-sketch` gained `addGraphic(s)`, `removeGraphic(s)`, `hasGraphic`, `canUndo()`/`canRedo()`,
+`place(mesh)` (3D) and the `activeFillSymbol`/`activeLineSymbol`/`activeVertexSymbol` overrides. Measured:
+`addGraphic` put 1 graphic in the sketch layer and `removeGraphic` took it out; `canUndo()` stayed `false`, so
+programmatic adds are not undo steps. `useLegacyCreateTools` is deprecated; `useViewOptions` (beta) is in
+`arcgis-map-tools`.
+
+### Concept 4: Selection (5.2 components)
+
+`arcgis-selection-toolbar` (rectangle, lasso, polygon, point tools; add/remove/replace) and `arcgis-selection-list`
+(the selected features, grouped by layer) both work on the view's `selectionManager` unless you pass another one.
+Measured: both reported the same manager as `view.selectionManager`, the toolbar picked up the map's layer as its
+only source, `view.selectionManager.replace(layer, [1])` showed up in the list (`count: 1`), and a rectangle dragged
+after `activateTool("rectangle")` selected the feature and fired `arcgisComplete`. To highlight features by a
+condition instead of by id, 2D layer views accept a `FeatureFilter` in `highlight()` (5.2; measured: the filter
+that matched 2 features changed twice the pixels of the one that matched 1, and `remove()` restored the image).
 
 ## Common Pitfalls (Top 3)
 
@@ -190,6 +219,12 @@ plain code ran 30 hitTests; the debounced one resolved 2 and aborted 28 with `Ab
 - [SketchViewModel](https://developers.arcgis.com/javascript/latest/sample-code/sketch-geometries/)
 
 ## Changelog
+
+- **0.3.0** (2026-12-06): SDK 5.2. Re-measured with 5.2.12 (18 checks in `tests/runtime/casos/arcgis-interaction.ts`):
+  every 5.1 claim still holds. Added hitTest with `ScreenRect`/`ScreenPolygon` (2 hits over two features) and
+  `excludeLabels` (a label click returns nothing), `ClickEvent.pointerType`, `highlight(FeatureFilter)` in 2D, the
+  `arcgis-sketch` 5.2 methods (`addGraphic` does not create an undo step) and the new `arcgis-selection-toolbar` /
+  `arcgis-selection-list`, measured sharing `view.selectionManager`.
 
 - **0.2.0** (2026-10-27): SDK 5.1. Measured in `tests/runtime/casos/arcgis-interaction.ts`. hitTest results are a
   typed union: narrow `type === "graphic"` (the old `results[0].graphic` fails to compile). New top pitfall: service

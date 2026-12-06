@@ -1,18 +1,20 @@
 ---
 name: arcgis-layers
 description: >
-  Add and query data layers with the ArcGIS Maps SDK for JavaScript 5.1:
+  Add and query data layers with the ArcGIS Maps SDK for JavaScript 5.2:
   FeatureLayer, GeoJSONLayer, CSVLayer, GraphicsLayer, and TileLayer. Covers
   queryFeatures with createQuery (which carries definitionExpression; a plain
   where drops it), the silent maxRecordCount cap and exceededTransferLimit,
-  pagination (start/num), outFields, and load errors. Use this skill whenever the
-  user adds data to a map, queries features, or filters/loads a layer.
+  pagination (start/num), outFields, load errors, and the 5.2 additions:
+  distance-aware queries (Query.outDistance, Graphic.distance), timeInfo
+  overrides at runtime, and SketchLayer (beta, replaces MapNotesLayer). Use this
+  skill whenever the user adds data to a map, queries features, or filters/loads a layer.
 lang: en
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: layers
 tags:
   - featurelayer
@@ -23,7 +25,7 @@ tags:
 requires:
   - arcgis-core-maps
 packages:
-  - "@arcgis/core@^5.1"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -56,7 +58,7 @@ query.outFields = ["NAME", "POP"];
 const { features, exceededTransferLimit } = await layer.queryFeatures(query);
 ```
 
-Measured with 5.1.27 on a public 3557-row service: `queryFeatures()` with no paging returns **1000 rows** (the
+Measured with 5.2.12 on a public 3557-row service: `queryFeatures()` with no paging returns **1000 rows** (the
 service's `maxRecordCount`) and `exceededTransferLimit: true`, with no error.
 
 ## Decision Tree
@@ -67,11 +69,14 @@ service's `maxRecordCount`) and `exceededTransferLimit: true`, with no error.
    - `.csv` with coordinates → `CSVLayer` (`lat`/`lon` style names are detected; others need
      `latitudeField`/`longitudeField`).
    - Client-side graphics you draw → `GraphicsLayer`.
+   - Sketches that must be saved in a WebMap → `SketchLayer` (5.2, beta). `MapNotesLayer` is deprecated.
    - Pre-rendered tiles → `TileLayer`.
 
 2. **Reading features?**
    - Always start from `layer.createQuery()`; add to its `where`.
    - More rows than `maxRecordCount` → page with `start`/`num` + `orderByFields`, or `queryFeatureCount` first.
+   - Nearest first / distance per feature → `query.outDistance` (5.2), only if
+     `layer.capabilities.query.supportsOutDistance` is `true`.
 
 **Default:** `FeatureLayer` + `createQuery()` for service data; `GraphicsLayer` for ad-hoc client graphics.
 
@@ -118,6 +123,43 @@ even when the layer has its own `outFields` (measured: all 6 fields came back). 
 A query returns at most the service's `maxRecordCount` rows and sets `exceededTransferLimit: true`; nothing throws.
 Page with `start`/`num` and a stable `orderByFields` (measured: page 1 New York, Los Angeles, Chicago; page 2
 Houston, Philadelphia, Phoenix), or count first with `queryFeatureCount`.
+
+### Concept 4: Distance-aware queries (5.2)
+
+`Query.outDistance` (an `OutDistance`) sorts by distance and fills `Graphic.distance`. Distances are measured from
+`outDistance.referenceGeometry`, or else from `query.geometry`; with neither, the server rejects the query.
+
+```typescript
+import OutDistance from "@arcgis/core/rest/support/OutDistance.js";
+
+await layer.load();
+if (!layer.capabilities?.query.supportsOutDistance) throw new Error("server cannot rank by distance");
+const q = layer.createQuery();
+q.geometry = clickPoint;
+q.distance = 500;
+q.units = "meters";
+q.outDistance = new OutDistance({ returnDistance: true, order: "ascending", outDistanceUnit: "meters" });
+const { features } = await layer.queryFeatures(q);
+features.forEach((f) => console.log(f.attributes.NAME, f.distance));
+```
+
+Measured with 5.2.12 (details in `references/pitfalls.md`):
+
+- A server without the capability (ArcGIS Server 10.91) **ignores** `outDistance`: the query resolves, the order is
+  not by distance and `distance` is `null`. ArcGIS Online hosted layers (server 12) report `true`.
+- On a service stored in WGS84, `outDistanceUnit` is rejected ("not supported when the source spatial reference uses
+  decimal degrees"), and without it the distance comes in **degrees** (Baltimore–Washington: 0.577).
+- The distance is **planar in the service's spatial reference**: on a Web Mercator layer at latitude 35.6°, the
+  reported meters were 1.231 × the geodesic distance (= 1/cos 35.6°). Use it to rank, not as a real length.
+
+### Concept 5: timeInfo can be overridden at runtime (5.2)
+
+Since 5.2, `timeInfo` can be set in the constructor or **after `load()`** on `FeatureLayer`, `GeoJSONLayer`,
+`CSVLayer`, `OGCFeatureLayer`, `SceneLayer`, `StreamLayer` and others (before, it was fixed at load). Measured on a
+GeoJSONLayer: assigning `{ startField: "alta" }` after load made a `timeExtent` query count 1; switching to
+`"cierre"` counted 0. But `fullTimeExtent` stays `null`, and the documented `getTimeExtentFromLayers([layer])`
+returned `{ start: null, end: null }`. Compute it with `outStatistics` min/max on the field (see
+`references/examples.md`).
 
 ## Common Pitfalls (Top 3)
 
@@ -178,8 +220,8 @@ q.num = 10;
 
 | If you need... | Read |
 |---|---|
-| Layer + Query signatures | `references/api-detail.md` |
-| GeoJSON, CSV, query examples | `references/examples.md` |
+| Layer + Query + OutDistance + SketchLayer signatures | `references/api-detail.md` |
+| GeoJSON, CSV, query, nearest-first, timeInfo examples | `references/examples.md` |
 | More pitfalls (5+ extended) | `references/pitfalls.md` |
 
 ## Related Skills
@@ -192,8 +234,18 @@ q.num = 10;
 
 - [intro-feature-layer](https://developers.arcgis.com/javascript/latest/sample-code/layers-featurelayer/)
 - [GeoJSONLayer](https://developers.arcgis.com/javascript/latest/sample-code/layers-geojson/)
+- [SketchLayer](https://developers.arcgis.com/javascript/latest/sample-code/layers-sketchlayer/)
 
 ## Changelog
+
+- **0.3.0** (2026-12-06): SDK 5.2. New Concept 4 on `Query.outDistance`/`Graphic.distance`, with three measured
+  traps: a server without `supportsOutDistance` ignores it silently (unordered, `distance: null`), a WGS84 service
+  rejects `outDistanceUnit` and returns degrees, and the distance is planar (×1.231 of geodesic on Web Mercator at
+  35.6°). New Concept 5: `timeInfo` overridable after `load()` (measured), but `fullTimeExtent` stays `null` and
+  `getTimeExtentFromLayers` gave `null..null`; min/max via `outStatistics`. `SketchLayer` (beta) replaces the
+  deprecated `MapNotesLayer`; existing Map Notes items still load as `map-notes` unless the `sketch-layer-enabled`
+  flag is set before the SDK loads (setting it later did nothing, measured). All 5.1 measurements re-run on 5.2.12:
+  same values (1000 rows, 29 vs 6, 11 vs 51).
 
 - **0.2.0** (2026-10-27): SDK 5.1. Measured in `tests/runtime/casos/arcgis-layers.ts` on a public 3557-row service.
   New top pitfall: overwriting `createQuery().where` drops the layer's `definitionExpression` (29 results instead of

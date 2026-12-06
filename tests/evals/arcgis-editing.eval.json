@@ -7,7 +7,12 @@
     "How do I upload an attachment to a feature?",
     "Programmatically delete features by objectId",
     "¿Cómo agrego y actualizo features con applyEdits?",
-    "Necesito una UI de edición con el componente editor"
+    "Necesito una UI de edición con el componente editor",
+    "Open the arcgis-editor create form with a prefilled feature",
+    "Start a rectangle selection tool from the editor in code",
+    "Notify layers about edits I made with a direct REST call",
+    "¿Cómo abro el formulario de creación del editor con valores precargados?",
+    "featureFormViewModel está deprecado, ¿qué uso?"
   ],
   "should_not_trigger": [
     "How do I style a layer with a renderer?",

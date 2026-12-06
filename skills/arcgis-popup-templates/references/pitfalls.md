@@ -1,7 +1,7 @@
 # Extended Pitfalls: Popup Templates
 
 > Extends the Top 3 in SKILL.md. Format: Anti-pattern / Correct / Impact / Diagnosis.
-> Measured with 5.1.27 in `tests/runtime/casos/arcgis-popup-templates.ts`.
+> Measured with 5.2.12 in `tests/runtime/casos/arcgis-popup-templates.ts`.
 
 ## Pitfall 1: Setting popupTemplate but popups are disabled
 
@@ -21,12 +21,14 @@ layer.popupTemplate = template;
 
 ### Impact
 
-Measured: with `popupEnabled = false`, even `view.openPopup({ location, fetchFeatures: true })` did not show the
-feature.
+Measured with 5.2.12: with `layer.popupEnabled = false`, even `viewElement.openPopup({ location, fetchFeatures: true })`
+did not show the feature. The map-level switch behaves differently: `popupDisabled` on `arcgis-map` stops the popup on
+click, but `openPopup({ features })` still opened it (measured).
 
 ### Diagnosis
 
-Clicking does nothing; check `layer.popupEnabled` and `view.popupEnabled`.
+Clicking does nothing; check `layer.popupEnabled` and the map's `popupDisabled` (`view.popupEnabled` is deprecated
+in 5.2).
 
 ---
 

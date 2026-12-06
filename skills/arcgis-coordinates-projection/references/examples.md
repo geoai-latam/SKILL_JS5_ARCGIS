@@ -32,7 +32,7 @@ const projected = projectExecute(geom, new SpatialReference({ wkid: 9377 }));
 
 **Notes:**
 
-- Measured with 5.1.27: Plaza de Bolívar (-74.0761, 4.5981) → 4880680.62, 2066175.14 in 9377 (and
+- Measured with 5.2.12: Plaza de Bolívar (-74.0761, 4.5981) → 4880680.62, 2066175.14 in 9377 (and
   1000156.23, 1000210.06 in the old 3116 "Bogota zone", whose origin is right there).
 - Since 2020 official cartography in Colombia goes in 9377; 3116 and the other zones are legacy.
 
@@ -76,6 +76,6 @@ const wgs84 = projectExecute(geom, SpatialReference.WGS84, { geographicTransform
 
 **Notes:**
 
-- Measured: 27 candidates, up to 22.3 m apart in Bogotá. The default (`getTransformation`) is
+- Measured with 5.2.12: 27 candidates, all usable, up to 22.3 m apart in Bogotá. The default (`getTransformation`) is
   wkid 1125 with or without this AOI.
 - Only equation-based transformations are supported; grid-based ones are not.

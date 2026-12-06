@@ -27,9 +27,12 @@
 
 | Function | Description |
 |---|---|
-| `isLoaded()` / `load()` | Check / load the projection engine (await once) |
-| `execute(geometry, outSpatialReference, options?)` | Reproject one geometry |
-| `executeMany(geometries, outSpatialReference, options?)` | Batch reproject; all inputs must share one SR (others come back `null`) |
+| `projectIsLoaded()` / `projectLoad()` | Check / load the projection engine (await once) |
+| `projectExecute(geometry, outSpatialReference, options?)` | Reproject one geometry |
+| `projectExecuteMany(geometries, outSpatialReference, options?)` | Batch reproject; all inputs must share one SR (others come back `null`) |
+
+5.2 names. `isLoaded`/`load`/`execute`/`executeMany` are deprecated in 5.2 (removed in 6.0);
+`npx @arcgis/codemod run geometry-operator-renames` renames them in TypeScript files.
 
 `options`: `{ geographicTransformation?, areaOfInterestExtent? }`. Without them a default
 equation-based transformation is applied when the datums differ.
@@ -59,5 +62,10 @@ It neither checks the datum nor clamps latitude: lat 90 gives y = 103 676 511 (t
 | Function | Description |
 |---|---|
 | `isLoaded()` / `load()` | Must be loaded before use |
-| `getTransformation(in, out, aoi?)` | The default transformation |
-| `getTransformations(in, out, aoi?)` | All suitable transformations for the pair (and area) |
+| `getTransformation(in, out, aoi?, returnUnusable?)` | The default transformation |
+| `getTransformations(in, out, aoi?, returnUnusable?)` | All suitable transformations for the pair (and area), most suitable first |
+| `isTransformationUsable(t)` (5.2) | `true` if equation-based; `false` if any step is grid-based |
+
+`GeographicTransformation.isUsable` and `GeographicTransformationStep.isUsable` (5.2) carry the same
+answer (`null` when unknown: call `isTransformationUsable()`). `returnUnusable` (5.2) defaults to
+`false`. Measured with 5.2.12, NAD27 → WGS84: 37 usable, 216 with `returnUnusable: true`.

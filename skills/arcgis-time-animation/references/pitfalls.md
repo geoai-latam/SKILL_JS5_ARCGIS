@@ -1,7 +1,7 @@
 # Extended Pitfalls: Time & Animation
 
-> Extends the Top 3 in SKILL.md. Format: Anti-pattern / Correct / Impact / Diagnosis. Measured on SDK 5.1.27 with
-> `tests/runtime/casos/arcgis-time-animation.ts`.
+> Extends the Top 3 in SKILL.md. Format: Anti-pattern / Correct / Impact / Diagnosis. Measured on SDK 5.2.12
+> (America/Bogota) with `tests/runtime/casos/arcgis-time-animation.ts`.
 
 ## Pitfall 1: Re-querying the service on every step
 
@@ -75,30 +75,90 @@ Measured: a June–December `layer.timeExtent` with a January view window showed
 
 ### Diagnosis
 
-One layer stays empty at every slider position; check `layer.timeExtent`.
+One layer stays empty at every time bar position; check `layer.timeExtent`.
 
 ---
 
-## Pitfall 4: Expecting the slider to start filtering by itself
+## Pitfall 4: A timeInfo field that does not exist
 
 ### Anti-pattern
 
-```html
-<arcgis-map basemap="osm"><arcgis-time-slider slot="bottom-left"></arcgis-time-slider></arcgis-map>
+```typescript
+layer.timeInfo = { startField: "FECHA" }; // the field is "fecha"
 ```
 
 ### Correct
 
 ```typescript
 await layer.load();
-slider.fullTimeExtent = layer.timeInfo!.fullTimeExtent;
+const field = layer.getField("fecha"); // null if it does not exist
+if (field?.type === "date") layer.timeInfo = { startField: field.name };
 ```
 
 ### Impact
 
-Measured: with a time-enabled layer in the map and nothing else, `view.timeExtent` stayed `null` and every record
-was drawn. After setting `fullTimeExtent`, `view.timeExtent` became the first one-day window.
+Measured: no error, no `fullTimeExtent`, and all 12 records stayed visible in a one-month window (1 of 12 with the
+right field).
 
 ### Diagnosis
 
-A blank or disabled slider and an unfiltered map.
+The window moves but the layer never changes; check that `layer.timeInfo.fullTimeExtent` is set after load.
+
+---
+
+## Pitfall 5: A time bar outside the map with no reference-element
+
+### Anti-pattern
+
+```html
+<arcgis-map id="m1" basemap="osm"></arcgis-map>
+<arcgis-time-bar show-play></arcgis-time-bar>
+```
+
+### Correct
+
+```html
+<arcgis-map id="m1" basemap="osm"></arcgis-map>
+<arcgis-time-bar show-play reference-element="#m1"></arcgis-time-bar>
+```
+
+### Impact
+
+Measured with 5.2.12: given the same `fullTimeExtent`, the loose bar had `view: undefined` and moved only its own
+`timeExtent`, while `view.timeExtent` stayed `null`; with `reference-element="#m1"` it bound to the 2D view and set
+`view.timeExtent`. No error either way.
+
+### Diagnosis
+
+The bar plays but the map does not change; check `timeBar.view`.
+
+---
+
+## Pitfall 6: Settings that a web map overwrites
+
+### Anti-pattern
+
+```html
+<arcgis-map item-id="YOUR_WEBMAP_ID">
+  <arcgis-time-bar slot="bottom-left" mode="instant" play-rate="500"></arcgis-time-bar>
+</arcgis-map>
+```
+
+### Correct
+
+```html
+<arcgis-map item-id="YOUR_WEBMAP_ID">
+  <arcgis-time-bar slot="bottom-left" mode="instant" play-rate="500" load-persisted-settings-disabled></arcgis-time-bar>
+</arcgis-map>
+```
+
+### Impact
+
+Per the 5.2 reference (not measured: no web map with saved time settings in the test), the bar loads the time slider
+settings stored in a web map or web scene and overwrites `fullTimeExtent`, `stops`, `mode`, `playRate`, `loop` and
+`timeExtent` with them.
+
+### Diagnosis
+
+The bar ignores the attributes you set; turn the saved settings off, or tweak them with
+`timeUtils.getTimeSliderSettingsFromWebDocument()` and `applyTimeSettings()` (see `api-detail.md`).

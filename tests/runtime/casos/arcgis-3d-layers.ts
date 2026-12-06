@@ -5,6 +5,10 @@ import SceneLayer from "@arcgis/core/layers/SceneLayer.js";
 import GaussianSplatLayer from "@arcgis/core/layers/GaussianSplatLayer.js";
 import IntegratedMeshLayer from "@arcgis/core/layers/IntegratedMeshLayer.js";
 
+import * as reactiveUtils from "@arcgis/core/core/reactiveUtils.js";
+import Point from "@arcgis/core/geometry/Point.js";
+// Public i3s integrated mesh (Cambridge, WGS84 + vcs 5773), found by searching ArcGIS Online, checked 2026-12-06.
+const MESH = "https://tiles.arcgis.com/tiles/u2Q4oAfciDZpDAD8/arcgis/rest/services/Cambridge_Mesh_2023_WGS1984/SceneServer";
 const BUILDINGS = "https://tiles.arcgis.com/tiles/P3ePLMYs2RVChkJx/arcgis/rest/services/Buildings_NewYork_17/SceneServer";
 const SPLAT = "https://tiles.arcgis.com/tiles/V6ZHFr6zdgNZuVG0/arcgis/rest/services/Portcoast_industrial/3DTilesServer/tileset.json";
 
@@ -46,6 +50,31 @@ export async function run(container: HTMLElement) {
     const view = new SceneView({ map, container });
     await view.when();
     const q = view.qualityProfile; view.destroy(); return `qualityProfile=${q}`;
+  }));
+  out.push(await intento("5.2 IntegratedMeshLayer.queryElevation(view, point): malla contra terreno", async () => {
+    const mesh = new IntegratedMeshLayer({ url: MESH });
+    const map = new Map({ basemap: "satellite", ground: "world-elevation" });
+    map.add(mesh);
+    const view = new SceneView({ map, container });
+    await view.when(); await mesh.load();
+    const c = mesh.fullExtent!.center;
+    const p = new Point({ x: c.x, y: c.y, spatialReference: c.spatialReference });
+    const lejos = await mesh.queryElevation(view, p).then((r) => `z=${r.geometry.z?.toFixed(1)}`).catch((e: Error) => `rechaza: ${e.message}`);
+    await view.goTo(mesh.fullExtent!);
+    const lv = await view.whenLayerView(mesh);
+    await reactiveUtils.whenOnce(() => !lv.updating);
+    const r = await mesh.queryElevation(view, p, { returnSampleInfo: true });
+    const suelo = await map.ground.queryElevation(p);
+    view.destroy();
+    return `SR malla=${mesh.spatialReference.wkid}/vcs ${mesh.spatialReference.vcsWkid} · con la cámara lejos: ${lejos} · cerca: z=${r.geometry.z?.toFixed(1)} · noDataValue=${r.noDataValue} · sampleInfo=${JSON.stringify(r.sampleInfo)} · terreno=${suelo.geometry.z?.toFixed(1)}`;
+  }));
+  out.push(await intento("5.2 IntegratedMeshLayer.queryElevation fuera de la malla", async () => {
+    const mesh = new IntegratedMeshLayer({ url: MESH });
+    const view = new SceneView({ map: new Map({ basemap: "satellite", layers: [mesh] }), container });
+    await view.when(); await mesh.load();
+    const r = await mesh.queryElevation(view, new Point({ longitude: -74.08, latitude: 4.6 })).then((x) => `z=${x.geometry.z} · noDataValue=${x.noDataValue}`).catch((e: Error) => `rechaza: ${e.message}`);
+    view.destroy();
+    return r;
   }));
   return out;
 }

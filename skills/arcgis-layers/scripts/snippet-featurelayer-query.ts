@@ -1,4 +1,4 @@
-// snippet-featurelayer-query.ts — FeatureLayer with a query. Smoke-tested (SDK 5.1).
+// snippet-featurelayer-query.ts — FeatureLayer with a query. Smoke-tested (SDK 5.2).
 import FeatureLayer from "@arcgis/core/layers/FeatureLayer.js";
 
 const layer = new FeatureLayer({

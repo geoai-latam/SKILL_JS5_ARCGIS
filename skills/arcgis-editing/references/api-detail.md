@@ -4,6 +4,7 @@
 
 - [FeatureLayer.applyEdits](#featurelayerapplyedits)
 - [arcgis-editor](#arcgis-editor)
+- [FeatureService (service-level edits)](#featureservice-service-level-edits)
 - [Attachments](#attachments)
 
 ---
@@ -38,7 +39,26 @@ Check `layer.editingEnabled` and `layer.capabilities.operations.supportsAdd/Upda
 | `reference-element` | `string` | The map element it edits |
 | `layerInfos` | `array` | Per-layer editing config; unset = every editable layer |
 | `snapping-options` | `SnappingOptions` | Snapping (5.1 adds grid controls) |
+| `use-view-options` | `boolean` | 5.2, beta: snapping/tooltips/units from `view.options` (default `false`) |
 | `startUpdateFeaturesWorkflow(features)` | method | Open the update workflow programmatically |
+| `startCreateFeaturesWorkflowAtFeatureEdit({ initialFeature })` | method | 5.2: open the create form with a prefilled feature |
+| `activateSelectionTool(name)` / `cancelSelectionTool()` | method | 5.2: start a selection tool; returns a `SelectionOperation` |
+| `useLegacyCreateTools` | `boolean` | Deprecated in 5.2 |
+
+On the view model (`viewModel` of the component), `formViewModel` replaces the deprecated `featureFormViewModel`;
+it can be a `BatchAttributeFormViewModel` (measured in a create workflow) or a `FeatureFormViewModel`.
+
+---
+
+## FeatureService (service-level edits)
+
+`@arcgis/core/rest/featureService/FeatureService.js`
+
+| Member | Description |
+|---|---|
+| `applyEdits(serviceEdits[], options?)` | Edits across several layers of one service in one call |
+| `addEditOperation(serviceEditResults[], versionIdentifier?)` | 5.2: register results of edits done elsewhere and emit `apply-edits` (measured: emitted, no request) |
+| `on("apply-edits")` / `on("update-moment")` | 5.2 event payloads `FeatureServiceApplyEditsEvent` / `FeatureServiceUpdateMomentEvent` |
 
 ---
 

@@ -1,7 +1,7 @@
 # Extended Pitfalls: Interaction
 
 > Extends the Top 3 in SKILL.md. Format: Anti-pattern / Correct / Impact / Diagnosis.
-> Measured with 5.1.27 in `tests/runtime/casos/arcgis-interaction.ts`.
+> Measured with 5.2.12 in `tests/runtime/casos/arcgis-interaction.ts`.
 
 ## Pitfall 1: Reading `.graphic` without narrowing the result type
 
@@ -74,12 +74,15 @@ if (results[0]?.type === "graphic" && isLabel(results[0].graphic)) ... // there 
 ```typescript
 const hit = results.find((r) => r.type === "graphic");
 if (hit?.type === "graphic") use(hit.graphic.attributes); // a label hit returns the labeled feature
+// 5.2: to ignore label text entirely
+const { results: onlySymbols } = await view.hitTest({ x: 120, y: 80 }, { excludeLabels: true });
 ```
 
 ### Impact
 
 Measured: a click on the label text 40 px from the symbol returned the feature's own graphic (`NOMBRE = "Bogotá"`).
-Labels are part of the feature for hit testing.
+Labels are part of the feature for hit testing. With `excludeLabels: true` (5.2) the same click returned no result
+and a click on the symbol still hit (measured with 5.2.12).
 
 ### Diagnosis
 

@@ -7,7 +7,12 @@
     "Enable snapping while drawing",
     "Add interactive drawing tools to the map",
     "¿Cómo agrego una herramienta de medición al mapa?",
-    "Necesito un sketch con snapping en mi app"
+    "Necesito un sketch con snapping en mi app",
+    "Replace arcgis-measurement, which no longer exists in 5.2",
+    "Put distance and area measurement in one panel with arcgis-exploratory-analysis",
+    "Share snapping and units across sketch and editor with view.options",
+    "¿Qué uso en lugar de arcgis-measurement en la 5.2?",
+    "Quiero que las mediciones salgan en pies para todas las herramientas"
   ],
   "should_not_trigger": [
     "Programmatically draw with SketchViewModel and a hitTest",

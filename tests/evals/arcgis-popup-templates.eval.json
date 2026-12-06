@@ -7,7 +7,12 @@
     "How do I use a PopupTemplate with fieldInfos?",
     "Show a chart inside a feature popup",
     "¿Cómo personalizo el popup de una capa con PopupTemplate?",
-    "Necesito formatear campos del popup con separadores de miles"
+    "Necesito formatear campos del popup con separadores de miles",
+    "Open the popup from code with arcgis-map in 5.2 instead of view.openPopup",
+    "Use fetchPopupFeatures and tell the user when results were truncated",
+    "Show feature attachments as a carousel in the popup",
+    "¿Cómo abro el popup por código en 5.2 sin view.popup?",
+    "Agregar botones al inicio de la barra de acciones del arcgis-popup"
   ],
   "should_not_trigger": [
     "How do I detect which feature was clicked?",

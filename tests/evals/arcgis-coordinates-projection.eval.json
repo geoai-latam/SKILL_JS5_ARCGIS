@@ -7,7 +7,11 @@
     "How do I use projectOperator in 5.0?",
     "Align geometries from different coordinate systems",
     "¿Cómo reproyecto una geometría a otro WKID?",
-    "Necesito convertir de geográficas a web mercator"
+    "Necesito convertir de geográficas a web mercator",
+    "projectOperator.load is deprecated in 5.2, what replaces it?",
+    "How do I know if a geographic transformation is grid-based with isTransformationUsable?",
+    "¿Qué hace returnUnusable en getTransformations del SDK 5.2?",
+    "Mi proyección NAD27 a WGS84 no corre el punto, ¿la transformación es por grilla?"
   ],
   "should_not_trigger": [
     "Buffer a geometry",

@@ -7,7 +7,14 @@
     "Set view.timeExtent to show one month of data",
     "How do I make a temporal playback experience?",
     "¿Cómo agrego un time slider para animar datos?",
-    "Necesito filtrar una capa por tiempo con TimeExtent"
+    "Necesito filtrar una capa por tiempo con TimeExtent",
+    "Replace the deprecated arcgis-time-slider with arcgis-time-bar",
+    "My arcgis-time-bar shows no play button and doesn't filter the layer",
+    "How do I put an arcgis-time-bar-slider inside the time bar?",
+    "Stop the time bar from loading the time settings saved in my web map",
+    "¿Cómo migro de arcgis-time-slider a arcgis-time-bar en la 5.2?",
+    "El arcgis-time-bar fuera del mapa no cambia el timeExtent de la vista",
+    "¿Qué pasa con el time bar si el mapa tiene time-zone unknown?"
   ],
   "should_not_trigger": [
     "Add a basemap to a 2D map",

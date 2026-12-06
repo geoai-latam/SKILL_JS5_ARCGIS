@@ -1,0 +1,22 @@
+{
+  "skill_name": "arcgis-migration-5x",
+  "should_trigger": [
+    "Upgrade my ArcGIS JS 4.29 app to 5.2",
+    "How do I run @arcgis/codemod on my project?",
+    "view.popup is struck through in VS Code after updating to 5.2, what replaces it?",
+    "What will ArcGIS Maps SDK 6.0 remove and how do I prepare?",
+    "Replace require() with $arcgis.import in my CDN app",
+    "Migrate my Legend and LayerList widgets to components before 6.0",
+    "¿Cómo migro mi app de ArcGIS JS 5.1 a 5.2?",
+    "¿Qué reemplaza a MapNotesLayer y arcgis-time-slider en 5.2?",
+    "Quiero encontrar todas las APIs deprecadas de ArcGIS en mi código",
+    "arcgis-measurement ya no existe en 5.2, ¿qué uso?"
+  ],
+  "should_not_trigger": [
+    "Add a FeatureLayer with a unique value renderer to my map",
+    "Create a new Vite project with ArcGIS map components",
+    "Buffer a point by 500 meters",
+    "Configura un popup con campos formateados",
+    "Migrate my database from PostgreSQL 14 to 16"
+  ]
+}

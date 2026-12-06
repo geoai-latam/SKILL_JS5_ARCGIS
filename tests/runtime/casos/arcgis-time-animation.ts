@@ -1,5 +1,8 @@
 import "@arcgis/map-components/components/arcgis-map";
 import "@arcgis/map-components/components/arcgis-time-slider";
+import "@arcgis/map-components/components/arcgis-time-bar";
+import "@arcgis/map-components/components/arcgis-time-bar-slider";
+import TimeInterval from "@arcgis/core/time/TimeInterval.js";
 import FeatureLayer from "@arcgis/core/layers/FeatureLayer.js";
 import Graphic from "@arcgis/core/Graphic.js";
 import Point from "@arcgis/core/geometry/Point.js";
@@ -25,8 +28,8 @@ function meses(timeInfo?: object) {
   });
 }
 
-async function mapa(container: HTMLElement, slider = false) {
-  container.innerHTML = `<arcgis-map basemap="osm" center="-74,4.6" zoom="9" style="display:block;height:400px">${slider ? `<arcgis-time-slider slot="bottom-left"></arcgis-time-slider>` : ""}</arcgis-map>`;
+async function mapa(container: HTMLElement, dentro = "") {
+  container.innerHTML = `<arcgis-map basemap="osm" center="-74,4.6" zoom="9" style="display:block;width:700px;height:400px">${dentro}</arcgis-map>`;
   const m = container.querySelector("arcgis-map") as Mapa;
   await m.viewOnReady();
   return m;
@@ -100,21 +103,108 @@ export async function run(container: HTMLElement) {
       }
       return `modo=${(l as unknown as { mode?: string }).mode ?? "?"} · fullTimeExtent=${fte.start?.toISOString().slice(0, 10)}..${fte.end?.toISOString().slice(0, 10)} · consultas a /query en 10 pasos=${consultas() - antes} · puntos por semana=${conteos.join(",")}`;
     }),
-    await intento("arcgis-time-slider: ¿toma solo el rango y mueve view.timeExtent?", async () => {
-      const m = await mapa(container, true);
+    await intento("arcgis-time-bar sin configurar: ¿toma el rango de la capa? ¿qué dibuja?", async () => {
+      const m = await mapa(container, `<arcgis-time-bar slot="bottom-left"></arcgis-time-bar>`);
+      const l = new FeatureLayer({ url: HURACANES });
+      m.map?.add(l);
+      await l.load();
+      const b = container.querySelector("arcgis-time-bar") as HTMLArcgisTimeBarElement;
+      await b.componentOnReady(); await tick(3000);
+      const acciones = b.shadowRoot?.querySelectorAll("calcite-action").length ?? 0;
+      const r = b.getBoundingClientRect();
+      return `fullTimeExtent=${b.fullTimeExtent ? "sí" : String(b.fullTimeExtent)} · timeExtent=${b.timeExtent ? "sí" : String(b.timeExtent)} · view.timeExtent=${m.view.timeExtent ? "sí" : String(m.view.timeExtent)} · state=${b.state} · mode=${b.mode} · stops=${JSON.stringify(b.stops)} · effectiveStops=${b.effectiveStops?.length ?? "undefined"} · showPlay=${b.showPlay} · botones (calcite-action)=${acciones} · caja ${Math.round(r.width)}×${Math.round(r.height)} px`;
+    }),
+    await intento("arcgis-time-bar con fullTimeExtent de la capa: stops por defecto, ventana inicial, next()", async () => {
+      const m = await mapa(container, `<arcgis-time-bar slot="bottom-left" show-play show-next show-previous show-time-extent></arcgis-time-bar>`);
+      const l = new FeatureLayer({ url: HURACANES });
+      m.map?.add(l);
+      await l.load();
+      const b = container.querySelector("arcgis-time-bar") as HTMLArcgisTimeBarElement;
+      await b.componentOnReady();
+      b.fullTimeExtent = l.timeInfo!.fullTimeExtent!;
+      await tick(800);
+      const iso = (t?: TimeExtent | null) => `${t?.start?.toISOString().slice(0, 16)}..${t?.end?.toISOString().slice(0, 16)}`;
+      const a = iso(m.view.timeExtent), es = b.effectiveStops?.length;
+      await b.next(); await tick(500);
+      const c = iso(m.view.timeExtent);
+      const acciones = b.shadowRoot?.querySelectorAll("calcite-action").length ?? 0;
+      const r = b.getBoundingClientRect();
+      return `fullTimeExtent=${iso(b.fullTimeExtent)} · effectiveStops (stops por defecto { count: 10 })=${es} · view.timeExtent inicial=${a} · tras next()=${c} · state=${b.state} · botones=${acciones} · caja ${Math.round(r.width)}×${Math.round(r.height)} px`;
+    }),
+    await intento("arcgis-time-bar: stops diarios con TimeInterval, play() y stop()", async () => {
+      const m = await mapa(container, `<arcgis-time-bar slot="bottom-left" show-play></arcgis-time-bar>`);
+      const l = new FeatureLayer({ url: HURACANES });
+      m.map?.add(l);
+      await l.load();
+      const b = container.querySelector("arcgis-time-bar") as HTMLArcgisTimeBarElement;
+      await b.componentOnReady();
+      b.fullTimeExtent = l.timeInfo!.fullTimeExtent!;
+      b.stops = { interval: new TimeInterval({ value: 1, unit: "days" }) };
+      b.playRate = 200;
+      await tick(500);
+      const n = b.effectiveStops?.length;
+      let cambios = 0;
+      b.addEventListener("arcgisPropertyChange", (e) => { if ((e as CustomEvent<{ name: string }>).detail.name === "timeExtent") cambios++; });
+      const p = b.play();
+      await tick(100);
+      const durante = b.state;
+      await tick(1500);
+      await b.stop();
+      const promesa = await Promise.race([p.then(() => "resolvió"), tick(500).then(() => "pendiente")]);
+      return `effectiveStops diarios=${n} · state al reproducir=${durante} · cambios de timeExtent en 1,6 s a playRate=200=${cambios} · tras stop(): state=${b.state} · promesa de play()=${promesa}`;
+    }),
+    await intento("arcgis-time-bar fuera del mapa: sin reference-element y con reference-element", async () => {
+      container.innerHTML = `<arcgis-map id="m1" basemap="osm" center="-60,25" zoom="3" style="display:block;width:700px;height:300px"></arcgis-map><arcgis-time-bar id="suelta"></arcgis-time-bar><arcgis-time-bar id="ref" reference-element="#m1"></arcgis-time-bar>`;
+      const m = container.querySelector("arcgis-map") as Mapa;
+      await m.viewOnReady();
+      const l = new FeatureLayer({ url: HURACANES });
+      m.map?.add(l); await l.load();
+      const out: string[] = [];
+      for (const id of ["suelta", "ref"]) {
+        const b = container.querySelector(`#${id}`) as HTMLArcgisTimeBarElement;
+        await b.componentOnReady();
+        m.view.timeExtent = null;
+        b.fullTimeExtent = l.timeInfo!.fullTimeExtent!;
+        await tick(800);
+        out.push(`${id}: view=${b.view?.type ?? "undefined"}, timeExtent propio=${b.timeExtent ? "sí" : "no"}, view.timeExtent=${m.view.timeExtent ? "sí" : "null"}`);
+      }
+      return out.join(" · ");
+    }),
+    await intento("arcgis-time-bar-slider en el slot time-extent", async () => {
+      const m = await mapa(container, `<arcgis-time-bar slot="bottom-left" show-play show-time-extent><arcgis-time-bar-slider slot="time-extent" show-min show-max></arcgis-time-bar-slider></arcgis-time-bar>`);
+      const l = new FeatureLayer({ url: HURACANES });
+      m.map?.add(l); await l.load();
+      const b = container.querySelector("arcgis-time-bar") as HTMLArcgisTimeBarElement;
+      const s = container.querySelector("arcgis-time-bar-slider") as HTMLArcgisTimeBarSliderElement;
+      await b.componentOnReady(); await s.componentOnReady();
+      b.fullTimeExtent = l.timeInfo!.fullTimeExtent!;
+      await tick(1200);
+      const r = b.getBoundingClientRect(), rs = s.getBoundingClientRect();
+      return `time-bar ${Math.round(r.width)}×${Math.round(r.height)} px · slider ${Math.round(rs.width)}×${Math.round(rs.height)} px · slot asignado=${s.assignedSlot?.name ?? "ninguno"} · popoverDisplay=${s.popoverDisplay} · view.timeExtent=${m.view.timeExtent ? "sí" : "null"}`;
+    }),
+    await intento("arcgis-time-bar: zona horaria por defecto y con time-zone en el mapa", async () => {
+      const m = await mapa(container, `<arcgis-time-bar slot="bottom-left" show-time-extent></arcgis-time-bar>`);
+      const b = container.querySelector("arcgis-time-bar") as HTMLArcgisTimeBarElement;
+      await b.componentOnReady(); await tick(300);
+      const antes = `time-bar.timeZone=${b.timeZone} · map.timeZone=${m.timeZone} · view.timeZone=${m.view.timeZone}`;
+      m.timeZone = "unknown"; await tick(800);
+      return `${antes} · con map.timeZone="unknown": time-bar.timeZone=${b.timeZone}, state=${b.state}, disabled=${b.disabled}`;
+    }),
+    await intento("arcgis-time-slider (deprecado en 5.2): ¿sigue funcionando? ¿avisa?", async () => {
+      const avisos: string[] = [];
+      const warn = console.warn;
+      console.warn = (...a: unknown[]) => { avisos.push(String(a[0]).slice(0, 140)); warn(...a); };
+      const m = await mapa(container, `<arcgis-time-slider slot="bottom-left"></arcgis-time-slider>`);
       const l = new FeatureLayer({ url: HURACANES });
       m.map?.add(l);
       await l.load();
       const s = container.querySelector("arcgis-time-slider") as HTMLArcgisTimeSliderElement;
-      await s.componentOnReady(); await tick(3000);
-      const solo = `sin configurar: fullTimeExtent=${s.fullTimeExtent ? "sí" : "null"}, timeExtent=${s.timeExtent ? "sí" : "null"}, view.timeExtent=${m.view.timeExtent ? "sí" : "null"}, mode=${s.mode}`;
+      await s.componentOnReady(); await tick(2000);
+      const solo = `sin configurar: fullTimeExtent=${s.fullTimeExtent ? "sí" : "null"}, view.timeExtent=${m.view.timeExtent ? "sí" : "null"}`;
       s.fullTimeExtent = l.timeInfo!.fullTimeExtent;
-      s.stops = { interval: { value: 1, unit: "days" } } as never;
       await tick(800);
-      const a = m.view.timeExtent;
-      s.next(); await tick(800);
-      const b = m.view.timeExtent;
-      return `${solo} · con fullTimeExtent del layer: view.timeExtent=${a?.start?.toISOString()}..${a?.end?.toISOString()} · tras next(): ${b?.start?.toISOString()}..${b?.end?.toISOString()} · playRate=${s.playRate} · loop=${s.loop}`;
+      console.warn = warn;
+      return `${solo} · con fullTimeExtent: view.timeExtent=${m.view.timeExtent ? "sí" : "null"} · avisos de deprecación en consola=${JSON.stringify(avisos.filter((a) => /deprecat|time-slider|time bar/i.test(a)))}`;
     }),
   ];
 }

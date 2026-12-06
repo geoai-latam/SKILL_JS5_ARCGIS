@@ -5,20 +5,25 @@ import "@arcgis/map-components/components/arcgis-bookmarks";
 import "@arcgis/map-components/components/arcgis-compass";
 import "@arcgis/map-components/components/arcgis-daylight";
 import "@arcgis/map-components/components/arcgis-elevation-profile";
+import "@arcgis/map-components/components/arcgis-building-explorer";
 import Polyline from "@arcgis/core/geometry/Polyline.js";
+import ElevationLayer from "@arcgis/core/layers/ElevationLayer.js";
 import { intento } from "./_util.ts";
 
 const tick = (ms = 50) => new Promise((ok) => setTimeout(ok, ms));
 type El = HTMLElement & { componentOnReady(): Promise<unknown> };
 const caja = (el: Element, ref: Element) => { const a = el.getBoundingClientRect(), b = ref.getBoundingClientRect(); return `x=${Math.round(a.left - b.left)} y=${Math.round(a.top - b.top)} ${Math.round(a.width)}×${Math.round(a.height)}`; };
 
-async function perfil(container: HTMLElement, ground: string) {
+const TERRENO = "https://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer";
+
+async function perfil(container: HTMLElement, ground: string, consulta = false) {
   const linea = new Polyline({ paths: [[[-74.4, 4.65], [-73.8, 4.65]]], spatialReference: { wkid: 4326 } });
   container.innerHTML = `<arcgis-map basemap="osm" ${ground} center="-74.1,4.65" zoom="9" style="display:block;width:600px;height:400px"><arcgis-elevation-profile slot="bottom-right"></arcgis-elevation-profile></arcgis-map>`;
   const m = container.querySelector("arcgis-map") as HTMLArcgisMapElement;
   await m.viewOnReady();
   const e = container.querySelector("arcgis-elevation-profile") as HTMLArcgisElevationProfileElement;
   await e.componentOnReady();
+  if (consulta) e.profiles = [{ type: "query", source: new ElevationLayer({ url: TERRENO }) }] as never;
   e.geometry = linea;
   const t0 = performance.now();
   while ((e.progress ?? 0) < 1 && performance.now() - t0 < 15000) await tick(300);
@@ -86,5 +91,22 @@ export async function run(container: HTMLElement) {
     }),
     await intento("arcgis-elevation-profile: mapa 2D sin ground", async () => perfil(container, "")),
     await intento("arcgis-elevation-profile: mapa 2D con ground=\"world-elevation\"", async () => perfil(container, 'ground="world-elevation"')),
+    await intento("arcgis-elevation-profile: mapa 2D SIN ground y un perfil query con una ElevationLayer (5.2)", async () => perfil(container, "", true)),
+    await intento("arcgis-elevation-profile: hide-chart-axis-labels y hide-chart-grid-lines (5.2)", async () => {
+      container.innerHTML = `<arcgis-map basemap="osm" ground="world-elevation" center="-74.1,4.65" zoom="9" style="display:block;width:600px;height:400px"><arcgis-elevation-profile slot="bottom-right" hide-chart-axis-labels hide-chart-grid-lines></arcgis-elevation-profile></arcgis-map>`;
+      const m = container.querySelector("arcgis-map") as HTMLArcgisMapElement;
+      await m.viewOnReady();
+      const e = container.querySelector("arcgis-elevation-profile") as HTMLArcgisElevationProfileElement;
+      await e.componentOnReady();
+      return `hideChartAxisLabels=${e.hideChartAxisLabels} · hideChartGridLines=${e.hideChartGridLines} · hideChart=${e.hideChart}`;
+    }),
+    await intento("arcgis-building-explorer: hide-level-heading (5.2) sin capa de edificios", async () => {
+      container.innerHTML = `<arcgis-scene basemap="osm" style="display:block;width:600px;height:400px"><arcgis-building-explorer slot="top-right" hide-level-heading></arcgis-building-explorer></arcgis-scene>`;
+      const s = container.querySelector("arcgis-scene") as HTMLArcgisSceneElement;
+      await s.viewOnReady();
+      const b = container.querySelector("arcgis-building-explorer") as HTMLArcgisBuildingExplorerElement;
+      await b.componentOnReady(); await tick(1000);
+      return `hideLevelHeading=${b.hideLevelHeading} · layers=${b.layers?.length} · alto=${Math.round(b.getBoundingClientRect().height)} px`;
+    }),
   ];
 }

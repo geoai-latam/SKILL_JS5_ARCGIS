@@ -7,7 +7,14 @@
     "Add an elevation profile widget",
     "How do I add a compass to reset map rotation?",
     "¿Cómo agrego impresión y bookmarks al mapa?",
-    "Necesito un control de daylight en mi escena 3D"
+    "Necesito un control de daylight en mi escena 3D",
+    "Show an elevation profile using my own ElevationLayer that isn't the map's ground",
+    "Hide the axis labels and grid lines of the elevation profile chart",
+    "The arcgis-value-picker import from map-components fails after upgrading to 5.2",
+    "Replace the deprecated HistogramRangeSlider widget with a component",
+    "¿Cómo oculto el encabezado de niveles en arcgis-building-explorer?",
+    "Quiero un perfil de elevación sobre una ElevationLayer que no está en el ground (5.2)",
+    "¿De qué paquete importo arcgis-value-picker en la 5.2?"
   ],
   "should_not_trigger": [
     "How do I add a legend or layer list?",

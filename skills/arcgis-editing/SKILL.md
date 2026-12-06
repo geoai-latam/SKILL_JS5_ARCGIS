@@ -1,17 +1,18 @@
 ---
 name: arcgis-editing
 description: >
-  Edit feature data with the ArcGIS Maps SDK for JavaScript 5.1: the arcgis-editor
-  component for a full editing UI, FeatureLayer.applyEdits for programmatic
-  add/update/delete, and attachment handling. Use this skill whenever the user
+  Edit feature data with the ArcGIS Maps SDK for JavaScript 5.2: the arcgis-editor
+  component for a full editing UI (5.2 selection tools, prefilled create workflow,
+  view options), FeatureLayer.applyEdits for programmatic add/update/delete, which
+  reports failures per edit instead of rejecting, and attachment handling. Use this skill whenever the user
   creates, updates, or deletes features, builds an editing experience, or manages
   feature attachments.
 lang: en
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: interaction
 tags:
   - editing
@@ -22,8 +23,8 @@ tags:
 requires:
   - arcgis-layers
 packages:
-  - "@arcgis/core@^5.1"
-  - "@arcgis/map-components@^5.1"
+  - "@arcgis/core@^5.2"
+  - "@arcgis/map-components@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -87,7 +88,7 @@ import "@arcgis/map-components/components/arcgis-editor";
 ### Concept 1: applyEdits
 
 `layer.applyEdits({ addFeatures, updateFeatures, deleteFeatures })` resolves to result arrays; each
-item has `objectId` and `error`. Measured with 5.1.27 on a client-side layer:
+item has `objectId` and `error`. Measured with 5.2.12 on a client-side layer (same results as 5.1.27):
 
 - A bad edit **does not reject the promise**: it comes back as `error` in its result ("Identifier
   fields: OBJECTID missing", "Feature with object id 9999 missing").
@@ -102,13 +103,26 @@ item has `objectId` and `error`. Measured with 5.1.27 on a client-side layer:
 - Geometry in another spatial reference is projected for you (a 3857 point was stored in 4326 at
   `-74.0806, 4.6000`), and the layer view updates without `refresh()` (2 → 3 features; one `edits`
   event).
+- Edits made outside the SDK (your own REST call, a backend): `FeatureService.addEditOperation(results)` (5.2)
+  announces them as if `applyEdits` had run. Measured on a public service: it emitted `apply-edits` (`layerId: 0`)
+  without sending any request.
 
 ### Concept 2: The editor component
 
 `arcgis-editor` replaces the `Editor` widget (deprecated since 5.0). Bind it with
 `reference-element`; with `layerInfos` unset it edits every editable layer of the map (measured:
-`state === "ready"`). It also has `startUpdateFeaturesWorkflow`, merge and split workflows, and in 5.1
-the snapping grid controls (`hide-snapping-controls-elements-grid-*`).
+`state === "ready"`). It also has `startUpdateFeaturesWorkflow`, merge and split workflows, and
+the snapping grid controls (`hide-snapping-controls-elements-grid-*`, 5.1). New in 5.2, measured with 5.2.12:
+
+- `activateSelectionTool("rectangle" | "lasso" | …)` returns a `SelectionOperation` (measured), like
+  `arcgis-selection-toolbar`.
+- `startCreateFeaturesWorkflowAtFeatureEdit({ initialFeature })` opens the form for a feature you prefilled
+  (measured: `activeWorkflow.type === "create-features"`).
+- `useViewOptions` (beta, default `false`) takes snapping, tooltips and units from `view.options`
+  (see `arcgis-map-tools`). `useLegacyCreateTools` is deprecated (default `false`).
+- `EditorViewModel.featureFormViewModel` is deprecated for `formViewModel`, typed
+  `BatchAttributeFormViewModel | FeatureFormViewModel`. Measured: in that create workflow it was a
+  `BatchAttributeFormViewModel`, so check the type before using `FeatureFormViewModel` members.
 
 ### Concept 3: Attachments
 
@@ -188,6 +202,12 @@ row changes. Use `layer.objectIdField`: it is not always `OBJECTID` (`FID`, `obj
 - [Editor component](https://developers.arcgis.com/javascript/latest/sample-code/editor-basic/)
 
 ## Changelog
+
+- **0.3.0** (2026-12-06): SDK 5.2. Re-measured with 5.2.12 (14 checks in `tests/runtime/casos/arcgis-editing.ts`): all
+  applyEdits results are identical to 5.1.27. Added the 5.2 editor API, measured: `activateSelectionTool`,
+  `startCreateFeaturesWorkflowAtFeatureEdit`, `useViewOptions` (beta), `useLegacyCreateTools` deprecated, and
+  `formViewModel` (a `BatchAttributeFormViewModel` in a create workflow) replacing `featureFormViewModel`. Added
+  `FeatureService.addEditOperation` (emitted `apply-edits` without a request).
 
 - **0.2.0** (2026-10-27): SDK 5.1. The code ran; two extended pitfalls were false: geometry in another spatial
   reference is projected for you (not misplaced or rejected) and the layer view updates without `refresh()`.

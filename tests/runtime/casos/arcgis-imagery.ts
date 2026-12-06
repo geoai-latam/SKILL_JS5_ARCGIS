@@ -3,6 +3,10 @@ import ImageryTileLayer from "@arcgis/core/layers/ImageryTileLayer.js";
 import RasterFunction from "@arcgis/core/layers/support/RasterFunction.js";
 import * as rasterFunctionUtils from "@arcgis/core/layers/support/rasterFunctionUtils.js";
 import Point from "@arcgis/core/geometry/Point.js";
+import Extent from "@arcgis/core/geometry/Extent.js";
+import "@arcgis/map-components/components/arcgis-map";
+import "@arcgis/map-components/components/arcgis-oriented-imagery-viewer";
+import "@arcgis/map-components/components/arcgis-video-player";
 import { intento } from "./_util.ts";
 
 // Public Esri Landsat 8 service (metadata answers fast; identify/query hung >60 s on 2026-10-27).
@@ -22,7 +26,7 @@ async function valor(rf: RasterFunction | undefined, p: Point) {
 const ndvi = (vis: number, nir: number) => new RasterFunction({ functionName: "NDVI", functionArguments: { VisibleBandID: vis, InfraredBandID: nir } });
 const f = (v: unknown) => (typeof v === "number" ? v.toFixed(3) : String(v));
 
-export async function run() {
+export async function run(container: HTMLElement) {
   return [
     await intento("Servicio: bandas y tipo de píxel", async () => {
       const l = new ImageryLayer({ url: LANDSAT }); await l.load();
@@ -66,6 +70,25 @@ export async function run() {
       const l = new ImageryLayer({ url: TORONTO }); await l.load();
       const fs = await l.queryRasters({ geometry: SELVA, outFields: ["*"], num: 3, returnGeometry: false } as never);
       return `${fs.features.length} escenas · primera: ${fs.features[0]?.attributes?.Name} · campos=${Object.keys(fs.features[0]?.attributes ?? {}).slice(0, 6).join(",")}`;
+    }),
+    await intento("5.2: RasterBandStatistics.covariances en computeStatisticsHistograms y en serviceRasterInfo", async () => {
+      const l = new ImageryLayer({ url: TORONTO }); await l.load();
+      const ext = new Extent({ xmin: -79.40, ymin: 43.655, xmax: -79.385, ymax: 43.668, spatialReference: { wkid: 4326 } });
+      const r = await l.computeStatisticsHistograms({ geometry: ext, pixelSize: { x: 10, y: 10, spatialReference: l.spatialReference } } as never);
+      const st = (r as { statistics?: Array<{ min: number; max: number; covariances?: number[] }> }).statistics ?? [];
+      const info = l.serviceRasterInfo?.statistics ?? [];
+      return `computeStatisticsHistograms: ${st.length} bandas · banda 0: min=${st[0]?.min} max=${st[0]?.max} covariances=${JSON.stringify(st[0]?.covariances ?? null)} · stddev=${(st[0] as { stddev?: number })?.stddev} · claves=${Object.keys(st[0] ?? {}).join(",")} · serviceRasterInfo.statistics[0].covariances=${JSON.stringify(info[0]?.covariances ?? null)}`;
+    }),
+    await intento("arcgis-oriented-imagery-viewer (5.2) sin capa y arcgis-video-player.followingMode", async () => {
+      container.innerHTML = `<arcgis-map basemap="osm" center="-79.38,43.65" zoom="12" style="display:block;width:600px;height:400px"><arcgis-oriented-imagery-viewer slot="top-right"></arcgis-oriented-imagery-viewer></arcgis-map><arcgis-video-player></arcgis-video-player>`;
+      const m = container.querySelector("arcgis-map") as HTMLArcgisMapElement;
+      await m.viewOnReady();
+      const o = container.querySelector("arcgis-oriented-imagery-viewer") as HTMLArcgisOrientedImageryViewerElement;
+      const v = container.querySelector("arcgis-video-player") as HTMLArcgisVideoPlayerElement;
+      await o.componentOnReady(); await v.componentOnReady(); await new Promise((ok) => setTimeout(ok, 1500));
+      const quitado = !!customElements.get("arcgis-oriented-imagery-viewer-image-viewer");
+      const prueba = await o.showImageByObjectId(1).then(() => "resolvió", (e: Error) => `rechaza: ${e.message?.slice(0, 90)}`);
+      return `visor: state=${o.state}, layer=${String(o.layer)}, selectedFeatureObjectId=${String(o.selectedFeatureObjectId)}, showImageByObjectId(1) sin capa: ${prueba} · arcgis-oriented-imagery-viewer-image-viewer registrado=${quitado} · video-player: followingMode=${v.followingMode}`;
     }),
   ];
 }

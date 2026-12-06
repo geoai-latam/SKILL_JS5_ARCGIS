@@ -69,3 +69,33 @@ layer.popupTemplate = new PopupTemplate({
 
 - Build nodes with the DOM API; avoid raw HTML strings.
 - The function receives the clicked feature's graphic.
+
+---
+
+## Example 4: Fill the popup yourself and warn when results were cut (5.2)
+
+**Use case:** open the popup on click, but tell the user when a layer returned only part of the matches.
+
+```typescript
+import type { FetchPopupFeaturesDiagnostics } from "@arcgis/core/views/PopupView.js";
+
+const viewElement = document.querySelector("arcgis-map")!;
+viewElement.popupDisabled = true; // we open it ourselves
+viewElement.addEventListener("arcgisViewClick", async (event) => {
+  const diagnostics: FetchPopupFeaturesDiagnostics = {};
+  const stream = await viewElement.fetchPopupFeatures(
+    { x: event.detail.x, y: event.detail.y },
+    { diagnostics, pointerType: event.detail.pointerType },
+  );
+  const features = [];
+  for await (const feature of stream) features.push(feature);
+  if (diagnostics.layerLimitExceeded?.size) console.warn("Some features were omitted; zoom in.");
+  await viewElement.openPopup({ features, location: event.detail.mapPoint });
+});
+```
+
+**Notes:**
+
+- The component's `fetchPopupFeatures` returns a Promise of the generator: `await` it first (the view's does not).
+- `diagnostics` fills in as the generator is consumed (measured: 1 origin with 1000 cities in a big ScreenRect).
+- `popupDisabled` blocks only the click; `openPopup()` still works (measured).

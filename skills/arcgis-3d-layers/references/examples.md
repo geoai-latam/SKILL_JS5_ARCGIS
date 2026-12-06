@@ -8,7 +8,7 @@
 import SceneLayer from "@arcgis/core/layers/SceneLayer.js";
 
 const buildings = new SceneLayer({
-  url: "https://tiles.arcgis.com/tiles/example/arcgis/rest/services/Buildings/SceneServer",
+  url: "https://tiles.arcgis.com/tiles/P3ePLMYs2RVChkJx/arcgis/rest/services/Buildings_NewYork_17/SceneServer",
   popupEnabled: true,
 });
 scene.add(buildings); // scene is a Map bound to a SceneView
@@ -31,7 +31,7 @@ import IntegratedMeshLayer from "@arcgis/core/layers/IntegratedMeshLayer.js";
 
 const map = new Map({ basemap: "arcgis/imagery", ground: "world-elevation" });
 map.add(new IntegratedMeshLayer({
-  url: "https://tiles.arcgis.com/tiles/example/arcgis/rest/services/CityMesh/SceneServer",
+  url: "https://tiles.arcgis.com/tiles/u2Q4oAfciDZpDAD8/arcgis/rest/services/Cambridge_Mesh_2023_WGS1984/SceneServer",
 }));
 ```
 
@@ -61,4 +61,4 @@ console.log(splat.fullExtent?.width); // the whole world here means the source n
 **Notes:**
 
 - Load on demand rather than at app startup; leave `view.qualityProfile` to the SDK.
-- Checked against SDK 5.1.27: this URL loads (`Portcoast industrial`, extent in WGS84).
+- Checked against SDK 5.2.12: this URL loads (`Portcoast industrial`, extent in WGS84).

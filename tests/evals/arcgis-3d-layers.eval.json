@@ -7,7 +7,11 @@
     "What is GaussianSplatLayer and how do I use it?",
     "How do I show photorealistic 3D capture on the map?",
     "¿Cómo agrego edificios 3D con SceneLayer?",
-    "Necesito cargar una malla integrada sobre el terreno"
+    "Necesito cargar una malla integrada sobre el terreno",
+    "Get the height of the integrated mesh at a clicked point, not the terrain",
+    "Do I still need heightModelInfo on my scene layers in 5.2?",
+    "¿Cómo consulto la elevación de una malla integrada en un punto?",
+    "¿Se puede hacer un viewshed sobre una capa de gaussian splats?"
   ],
   "should_not_trigger": [
     "Add a 2D FeatureLayer and query it",

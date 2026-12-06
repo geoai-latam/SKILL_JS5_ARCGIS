@@ -2,18 +2,19 @@
 name: arcgis-tables-forms
 description: >
   Muestra y edita datos tabulares de atributos con el ArcGIS Maps SDK for
-  JavaScript 5.1: el componente arcgis-feature-table (enlazado al mapa solo con
+  JavaScript 5.2: el componente arcgis-feature-table (enlazado al mapa solo con
   reference-element, filtrado con su propio definitionExpression), el componente
   arcgis-feature-form (submit() valida pero nunca guarda) y los registros
   relacionados con queryRelatedFeatures (los padres sin relacionados no aparecen
-  en el resultado). Usa esta skill cuando el usuario muestre una tabla de
+  en el resultado), más los inputs de formulario de 5.2 cuyas opciones vienen de
+  Arcade (DynamicChoiceInput) y los imports por clase de los elementos. Usa esta skill cuando el usuario muestre una tabla de
   features, construya un formulario de atributos o use registros relacionados.
 lang: es
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: layers
 tags:
   - featuretable
@@ -24,8 +25,8 @@ tags:
 requires:
   - arcgis-layers
 packages:
-  - "@arcgis/core@^5.1"
-  - "@arcgis/map-components@^5.1"
+  - "@arcgis/core@^5.2"
+  - "@arcgis/map-components@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -64,8 +65,8 @@ mapEl.map?.add(layer);
 document.querySelector("arcgis-feature-table")!.layer = layer; // la tabla carga la capa por su cuenta
 ```
 
-No hace falta `await layer.load()` antes: medido en 5.1.27, una tabla que recibe una capa sin cargar la carga y
-muestra las 12 columnas y las 420 filas. También sirve una tabla con solo la URL:
+No hace falta `await layer.load()` antes: medido en 5.2.12, una tabla que recibe una capa sin cargar la carga y
+muestra las 12 columnas y las 862 filas (un servicio público vivo: en octubre eran 420). También sirve una tabla con solo la URL:
 `<arcgis-feature-table layer-url="...">`.
 
 ## Árbol de Decisión
@@ -101,17 +102,32 @@ const FeatureLayer = await $arcgis.import("@arcgis/core/layers/FeatureLayer.js")
 import "@arcgis/map-components/components/arcgis-feature-form";
 ```
 
+Elementos e inputs de formulario: un módulo por clase (`form/elements/FieldElement.js`,
+`form/elements/inputs/DynamicChoiceInput.js`…). Los agregadores `form/elements.js` y `form/elements/inputs.js` están
+deprecados en 5.2, y el tipo `Input` ahora es `InputUnion` (`form/elements/inputs/types.js`).
+
 ## Conceptos Clave
 
 ### Concepto 1: La tabla y el mapa solo se enlazan con reference-element
 
 Sin `reference-element`, el `view` de la tabla es `null` (medido): seleccionar una fila no resalta nada en el mapa y
 `filterByViewExtent` no tiene extensión que usar. Apúntala al mapa con un selector, como `reference-element="#map"`.
+Nuevo en 5.2: `view-time-enabled` (por defecto `false`, medido) filtra además las filas por la extensión temporal de
+la vista; `layer-id` / `table-id` eligen una capa o tabla cuando `layer-item-id` apunta a un servicio con varias (no
+medido: hace falta un ítem así). Las capas de anotación y de dimensiones se aceptan como `layer` (en el tipo desde
+5.2; no medido).
 
 ### Concepto 2: El formulario valida; tú guardas
 
 `submit()` dispara `arcgisSubmit` con `{ valid, invalid, values }` (medido): las listas de campos que pasan y que
-fallan, y los valores actuales. Nada llega al servicio hasta que llamas `layer.applyEdits`.
+fallan, y los valores actuales. Nada llega al servicio hasta que llamas `layer.applyEdits`. En 5.2 el formulario
+también acepta `reference-element` y expone `view` (medido: `2d`), que necesitan las expresiones Arcade que leen el
+mapa.
+
+Un `DynamicChoiceInput` de 5.2 saca sus opciones de una expresión Arcade en `formTemplate.expressionInfos` que
+devuelve `{ choices: [{ name, code }] }` (`returnType: "dictionary"`). Medido: el formulario armó el input como
+`inputType: "dynamic-choice"`; las opciones pintadas viven en una parte cerrada del shadow DOM, así que la prueba no
+pudo contarlas.
 
 ### Concepto 3: Los relacionados vuelven por padre
 
@@ -193,6 +209,13 @@ marcó 6 de 6 columnas como editables, sin aviso. El usuario escribe y el guarda
 - [Feature Form component](https://developers.arcgis.com/javascript/latest/references/map-components/arcgis-feature-form/)
 
 ## Changelog
+
+- **0.3.0** (2026-12-06): SDK 5.2. Medido de nuevo con 5.2.12 (11 comprobaciones en
+  `tests/runtime/casos/arcgis-tables-forms.ts`): todos los hallazgos de 5.1 se sostienen (el servicio vivo ahora tiene
+  862 filas). Se añadieron, medidos: `view` de `arcgis-feature-form` con `reference-element`, `DynamicChoiceInput`
+  (armado como `dynamic-choice`), `viewTimeEnabled` en `false` por defecto; se documentaron `layerId`/`tableId` y las
+  capas de anotación y dimensiones (sin medir). Las clases de formulario se importan una por una (`form/elements.js`
+  está deprecado). Medido que el `size` de la tabla marca 0 un momento mientras vuelve a consultar.
 
 - **0.2.0** (2026-10-27): SDK 5.1. Pruebas en tiempo de ejecución en `tests/runtime/casos/arcgis-tables-forms.ts`.
   Se quitó el pitfall de «cargar la capa antes de enlazarla»: medido, la tabla la carga sola (12 columnas, 420

@@ -2,18 +2,19 @@
 name: arcgis-tables-forms
 description: >
   Show and edit tabular attribute data with the ArcGIS Maps SDK for JavaScript
-  5.1: the arcgis-feature-table component (linked to the map only through
+  5.2: the arcgis-feature-table component (linked to the map only through
   reference-element, filtered with its own definitionExpression), the
   arcgis-feature-form component (submit() validates but never saves), and
   related records with queryRelatedFeatures (parents without related rows are
-  absent from the result). Use this skill whenever the user displays a feature
+  absent from the result), plus 5.2 form inputs whose choices come from Arcade
+  (DynamicChoiceInput) and per-class form element imports. Use this skill whenever the user displays a feature
   table, builds an attribute form, or works with related records.
 lang: en
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: layers
 tags:
   - featuretable
@@ -24,8 +25,8 @@ tags:
 requires:
   - arcgis-layers
 packages:
-  - "@arcgis/core@^5.1"
-  - "@arcgis/map-components@^5.1"
+  - "@arcgis/core@^5.2"
+  - "@arcgis/map-components@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -64,8 +65,8 @@ mapEl.map?.add(layer);
 document.querySelector("arcgis-feature-table")!.layer = layer; // the table loads the layer itself
 ```
 
-No `await layer.load()` is needed first: measured on 5.1.27, a table given an unloaded layer loads it and shows all
-12 columns and 420 rows. A table with only a URL also works: `<arcgis-feature-table layer-url="...">`.
+No `await layer.load()` is needed first: measured on 5.2.12, a table given an unloaded layer loads it and shows all
+12 columns and 862 rows (a live public service: 420 in October). A table with only a URL also works: `<arcgis-feature-table layer-url="...">`.
 
 ## Decision Tree
 
@@ -100,17 +101,31 @@ const FeatureLayer = await $arcgis.import("@arcgis/core/layers/FeatureLayer.js")
 import "@arcgis/map-components/components/arcgis-feature-form";
 ```
 
+Form elements and inputs: one module per class (`form/elements/FieldElement.js`,
+`form/elements/inputs/DynamicChoiceInput.js`…). The `form/elements.js` and `form/elements/inputs.js` aggregators are
+deprecated in 5.2, and the `Input` type is now `InputUnion` (`form/elements/inputs/types.js`).
+
 ## Key Concepts
 
 ### Concept 1: The table and the map are linked only by reference-element
 
 Without `reference-element`, the table's `view` is `null` (measured): row selection does not highlight on the map
 and `filterByViewExtent` has no extent to use. Point it at the map with a selector, such as `reference-element="#map"`.
+New in 5.2: `view-time-enabled` (default `false`, measured) also filters rows by the view's time extent;
+`layer-id` / `table-id` pick a layer or table when `layer-item-id` points to a multi-layer service (not measured:
+needs such an item). Annotation and dimension feature layers are accepted as `layer` (in the type since 5.2;
+not measured).
 
 ### Concept 2: The form validates; you save
 
 `submit()` fires `arcgisSubmit` with `{ valid, invalid, values }` (measured): the lists of field names that pass and
-fail, and the current values. Nothing reaches the service until you call `layer.applyEdits`.
+fail, and the current values. Nothing reaches the service until you call `layer.applyEdits`. In 5.2 the form also
+takes `reference-element` and exposes `view` (measured: `2d`), which Arcade expressions that read the map need.
+
+A 5.2 `DynamicChoiceInput` gets its choices from an Arcade expression in `formTemplate.expressionInfos` that returns
+`{ choices: [{ name, code }] }` (`returnType: "dictionary"`). Measured: the form built the input as
+`inputType: "dynamic-choice"`; the rendered options live in a closed part of the shadow DOM, so the test could not
+count them.
 
 ### Concept 3: Related records come back keyed by parent
 
@@ -192,6 +207,12 @@ marked 6 of 6 columns editable, with no warning. The user types and the save fai
 - [Feature Form component](https://developers.arcgis.com/javascript/latest/references/map-components/arcgis-feature-form/)
 
 ## Changelog
+
+- **0.3.0** (2026-12-06): SDK 5.2. Re-measured with 5.2.12 (11 checks in `tests/runtime/casos/arcgis-tables-forms.ts`):
+  every 5.1 finding holds (the live service now has 862 rows). Added, measured: `arcgis-feature-form` `view` with
+  `reference-element`, `DynamicChoiceInput` (built as `dynamic-choice`), `viewTimeEnabled` default `false`; documented
+  `layerId`/`tableId` and annotation/dimension layers (not measured). Form classes are imported one by one
+  (`form/elements.js` is deprecated). Measured that the table's `size` reads 0 for a moment while it re-queries.
 
 - **0.2.0** (2026-10-27): SDK 5.1. Runtime checks in `tests/runtime/casos/arcgis-tables-forms.ts`. Removed the
   "load the layer before binding" pitfall: measured, the table loads it itself (12 columns, 420 rows). New top

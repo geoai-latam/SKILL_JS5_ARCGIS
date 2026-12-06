@@ -1,18 +1,21 @@
 # Examples: Time & Animation
 
-## Example 1: Time slider over a time-enabled layer
+## Example 1: Time bar over a time-enabled layer
 
 **Use case:** daily playback of the 2000 Atlantic hurricane season.
 
 ```html
 <arcgis-map basemap="osm" center="-60,25" zoom="3">
-  <arcgis-time-slider slot="bottom-left" loop></arcgis-time-slider>
+  <arcgis-time-bar slot="bottom-left" show-play show-next show-previous show-time-extent loop>
+    <arcgis-time-bar-slider slot="time-extent" show-min show-max></arcgis-time-bar-slider>
+  </arcgis-time-bar>
 </arcgis-map>
 ```
 
 ```typescript
 import "@arcgis/map-components/components/arcgis-map";
-import "@arcgis/map-components/components/arcgis-time-slider";
+import "@arcgis/map-components/components/arcgis-time-bar";
+import "@arcgis/map-components/components/arcgis-time-bar-slider";
 import FeatureLayer from "@arcgis/core/layers/FeatureLayer.js";
 import TimeInterval from "@arcgis/core/time/TimeInterval.js";
 
@@ -22,16 +25,21 @@ const hurricanes = new FeatureLayer({ url: "https://sampleserver6.arcgisonline.c
 mapEl.map?.add(hurricanes);
 await hurricanes.load();
 
-const slider = document.querySelector("arcgis-time-slider")!;
-slider.fullTimeExtent = hurricanes.timeInfo!.fullTimeExtent;
-slider.stops = { interval: new TimeInterval({ value: 1, unit: "days" }) };
-slider.play();
+const timeBar = document.querySelector("arcgis-time-bar")!;
+timeBar.fullTimeExtent = hurricanes.timeInfo?.fullTimeExtent ?? undefined;
+timeBar.stops = { interval: new TimeInterval({ value: 1, unit: "days" }) };
+timeBar.playRate = 500;
+timeBar.addEventListener("arcgisPropertyChange", (event) => {
+  if (event.detail.name === "timeExtent") console.log(timeBar.timeExtent?.start);
+});
+await timeBar.play();
 ```
 
 **Notes:**
 
-- The slider needs `fullTimeExtent`; it does not read it from the layer.
-- In the map's slot it drives that map's `view.timeExtent`.
+- The bar needs `fullTimeExtent`; it does not read it from the layer.
+- Without the `show-*` attributes it shows no play or step buttons.
+- Measured with 5.2.12: a daily interval over the season gave 80 `effectiveStops`.
 
 ---
 
@@ -76,4 +84,4 @@ const id = setInterval(() => {
 **Notes:**
 
 - Each assignment re-filters in the client; there is no request per step.
-- The slider's `play()` with `playRate` does the same with UI.
+- The time bar's `play()` with `playRate` does the same with UI.

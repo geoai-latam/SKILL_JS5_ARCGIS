@@ -1,4 +1,4 @@
-// snippet-hittest.ts — identify what the user clicked via view.hitTest (SDK 5.1). Smoke-tested.
+// snippet-hittest.ts — identify what the user clicked via view.hitTest (SDK 5.2). Smoke-tested.
 import type MapView from "@arcgis/core/views/MapView.js";
 import type FeatureLayer from "@arcgis/core/layers/FeatureLayer.js";
 import type { ClickEvent } from "@arcgis/core/views/input/types.js";

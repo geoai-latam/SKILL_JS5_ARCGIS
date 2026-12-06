@@ -115,6 +115,7 @@ export async function run(container: HTMLElement) {
       const estados: string[] = [];
       sk.on("create", (e) => estados.push(e.state));
       const p = sk.create("point");
+      await p; // 5.2: resolves when the tool is ready, not when the user finishes
       await tick(300);
       clic(view, 200, 150);
       await tick(800);

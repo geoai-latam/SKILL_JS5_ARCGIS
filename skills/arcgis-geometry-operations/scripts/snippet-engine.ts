@@ -1,5 +1,5 @@
 // snippet-engine.ts: geometryEngine is deprecated since 4.32. This is the same analysis it used to do,
-// written with operators (SDK 5.1). Smoke-tested.
+// written with operators (SDK 5.2 named exports). Smoke-tested.
 import { containsExecute } from "@arcgis/core/geometry/operators/containsOperator.js";
 import { geodesicBufferExecute, geodesicBufferLoad } from "@arcgis/core/geometry/operators/geodesicBufferOperator.js";
 import type Polygon from "@arcgis/core/geometry/Polygon.js";

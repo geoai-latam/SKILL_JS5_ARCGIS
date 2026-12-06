@@ -7,7 +7,12 @@
     "Wire up a click handler with SketchViewModel",
     "How do I track pointer movement on the map?",
     "¿Cómo identifico la feature que el usuario clicó?",
-    "Necesito dejar dibujar geometrías con Sketch"
+    "Necesito dejar dibujar geometrías con Sketch",
+    "Let users drag a box or lasso to select features and list the selection",
+    "hitTest with a screen rectangle but ignore the labels",
+    "Highlight every feature where population > 1 million with a FeatureFilter",
+    "¿Cómo selecciono features con un rectángulo o lazo en arcgis-map 5.2?",
+    "Quiero que el hitTest ignore las etiquetas"
   ],
   "should_not_trigger": [
     "Add a basemap to my map",

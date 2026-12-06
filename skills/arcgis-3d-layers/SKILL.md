@@ -1,17 +1,18 @@
 ---
 name: arcgis-3d-layers
 description: >
-  Add 3D layers in a SceneView with the ArcGIS Maps SDK for JavaScript 5.1:
+  Add 3D layers in a SceneView with the ArcGIS Maps SDK for JavaScript 5.2:
   SceneLayer (3D objects/buildings), IntegratedMeshLayer (i3s meshes),
   IntegratedMesh3DTilesLayer (OGC 3D Tiles), PointCloudLayer, and GaussianSplatLayer
-  (published 3D Tiles, not .ply files). Use this skill whenever the user works in 3D,
-  loads i3s scene services, 3D Tiles, meshes, point clouds, or gaussian splats.
+  (published 3D Tiles, not .ply files), plus 5.2's IntegratedMeshLayer.queryElevation
+  and the end of HeightModelInfo. Use this skill whenever the user works in 3D, loads
+  i3s scene services, 3D Tiles, meshes, point clouds, or gaussian splats.
 lang: en
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: layers
 tags:
   - scenelayer
@@ -22,7 +23,7 @@ tags:
 requires:
   - arcgis-core-maps
 packages:
-  - "@arcgis/core@^5.1"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -100,7 +101,7 @@ Set `map.ground = "world-elevation"` so layers sit on terrain.
 `SceneLayer`, `IntegratedMeshLayer`, and `PointCloudLayer` consume i3s `SceneServer` services.
 They stream level-of-detail nodes, so initial load is progressive.
 
-### Concept 3: GaussianSplatLayer (5.0) and what changed in 5.1
+### Concept 3: GaussianSplatLayer (5.0) and what changed in 5.1 and 5.2
 
 `GaussianSplatLayer` renders photorealistic gaussian-splat captures published as 3D Tiles:
 
@@ -116,13 +117,30 @@ still resolves, `loadError` stays `null` and `fullExtent` is the whole world (-1
 console (CORS/404) and the extent, not just that `load()` resolved.
 
 Since 5.1 splats work with clipping areas, slice, line of sight, elevation profiles and scene
-shadows; shadow cast, viewshed and volume measurement are still in progress.
+shadows. 5.2 adds viewshed and shadow cast analysis on splats; Esri warns that reconstruction noise
+shows up more in those results than on an integrated mesh. Volume measurement is not in the 5.2 notes.
 
 ### Concept 4: `opacity` does nothing on these layers in a SceneView
 
 The SDK documents it as a known limitation: changing `opacity` is not supported in a SceneView for
 `IntegratedMeshLayer`, `IntegratedMesh3DTilesLayer`, `PointCloudLayer` and `GaussianSplatLayer`
 (nor `VoxelLayer`). To fade them, toggle `visible` or clip them instead.
+
+### Concept 5: What 5.2 changes for meshes and vertical datums
+
+- **`IntegratedMeshLayer.queryElevation(view, point, options?)`** samples the mesh (not the
+  terrain). It needs the `SceneView`. Measured with 5.2.12 on a public Cambridge mesh: 7.6 m on the
+  mesh where `map.ground` said 5.9 m, the same with the camera far away. **Outside the mesh it does
+  not reject**: `z` comes back as `noDataValue` (`1.7976931348623157e+308`, `Number.MAX_VALUE`).
+
+```typescript
+const { geometry, noDataValue } = await mesh.queryElevation(view, point);
+const onMesh = geometry.z !== noDataValue; // otherwise fall back to map.ground.queryElevation(point)
+```
+
+- **No `HeightModelInfo` needed on 3D layers**: the SDK reads the vertical system from the layer's
+  spatial reference (`vcsWkid`). `WebScene.heightModelInfo` is deprecated; use
+  `webScene.initialViewProperties.spatialReference`.
 
 ## Common Pitfalls (Top 3)
 
@@ -197,6 +215,12 @@ const map = new Map({ basemap: "arcgis/imagery", ground: "world-elevation" });
 - [GaussianSplatLayer](https://developers.arcgis.com/javascript/latest/sample-code/layers-gaussiansplatlayer/)
 
 ## Changelog
+
+- **0.3.0** (2026-12-06): SDK 5.2. New Concept 5: `IntegratedMeshLayer.queryElevation()` (measured: 7.6 m on the
+  mesh vs 5.9 m terrain; outside the mesh it resolves with `z = noDataValue`, `Number.MAX_VALUE`, instead of
+  rejecting) and `HeightModelInfo` no longer needed (`WebScene.heightModelInfo` deprecated). Splats gained viewshed
+  and shadow cast. Extended pitfall 4 ("no query on meshes") rewritten. Placeholder `tiles/example` URLs replaced
+  by public services. The 6 checks from 5.1 re-run on 5.2.12 with the same results (`.ply` still fails silently).
 
 - **0.2.0** (2026-10-27): SDK 5.1. `GaussianSplatLayer` takes a published `3DTilesServer/tileset.json` or
   `portalItem`, not a `.ply` (checked by running it); silent-failure check; `IntegratedMesh3DTilesLayer`,

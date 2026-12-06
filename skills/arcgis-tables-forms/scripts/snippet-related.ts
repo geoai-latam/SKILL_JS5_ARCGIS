@@ -1,5 +1,5 @@
 // snippet-related.ts — query related records from a FeatureLayer.
-// Runtime-checked on SDK 5.1 (tests/runtime/casos/arcgis-tables-forms.ts).
+// Runtime-checked on SDK 5.2 (tests/runtime/casos/arcgis-tables-forms.ts).
 import FeatureLayer from "@arcgis/core/layers/FeatureLayer.js";
 import RelationshipQuery from "@arcgis/core/rest/support/RelationshipQuery.js";
 

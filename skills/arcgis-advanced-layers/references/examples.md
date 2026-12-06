@@ -69,7 +69,7 @@ view.on("click", async (event) => {
 **Notes:**
 
 - Since 4.30. The URL is a FeatureServer: a MapServer is rejected.
-- Checked against SDK 5.1.27: this service loads with `catalog-footprint` and `catalog-dynamic-group`.
+- Checked against SDK 5.2.12: this service loads with `catalog-footprint` and `catalog-dynamic-group`.
 
 ---
 
@@ -93,4 +93,4 @@ console.log((await lakesView.queryFeatures()).features.length); // OGCFeatureLay
 **Notes:**
 
 - `WFSLayer` needs WFS 2.0.0 with GeoJSON output; check `outputFormat` in the GetCapabilities.
-- Both run against SDK 5.1.27 (12.686 cities; the lakes collection loads as polygons).
+- Both run against SDK 5.2.12 (12.686 cities; the lakes collection loads as polygons).

@@ -78,28 +78,32 @@ WebGL context-lost warnings; first remove the fixed profile, then defer heavy la
 
 ---
 
-## Pitfall 4: Expecting 2D-style queries on mesh/point clouds
+## Pitfall 4: Expecting feature queries on a mesh, or `null` off the mesh
 
 ### Anti-pattern
 
 ```typescript
-await integratedMesh.queryFeatures(); // not a feature layer
+const { geometry } = await integratedMesh.queryElevation(view, point);
+label.textContent = `${geometry.z} m`; // 1.7976931348623157e+308 when the point is off the mesh
 ```
 
 ### Correct
 
 ```typescript
-// Use hitTest on the SceneView to interrogate mesh/point-cloud content.
-const result = await view.hitTest(screenPoint);
+// 5.2: sample the mesh; fall back to the terrain where the mesh has no data.
+const { geometry, noDataValue } = await integratedMesh.queryElevation(view, point);
+const z = geometry.z !== noDataValue ? geometry.z : (await view.map!.ground.queryElevation(point)).geometry.z;
 ```
 
 ### Impact
 
-No feature query API on mesh/point-cloud layers.
+Meshes and point clouds have no `queryFeatures()`. In 5.2 `IntegratedMeshLayer.queryElevation()` exists, and
+measured with SDK 5.2.12 a point outside the mesh resolved (no rejection) with `z` equal to `noDataValue`
+(`Number.MAX_VALUE`). Printed as-is, it shows an absurd height.
 
 ### Diagnosis
 
-Method missing/throws; use `view.hitTest` instead.
+Heights around `1.8e308`; compare `geometry.z` with `noDataValue`. For other content use `view.hitTest`.
 
 ---
 
@@ -147,7 +151,7 @@ if (splat.fullExtent && splat.fullExtent.width >= 360) console.warn("splat sourc
 
 ### Impact
 
-Measured with SDK 5.1.27: a `.ply` (or unreachable) URL resolves `load()` with `loadError = null`
+Measured with SDK 5.2.12: a `.ply` (or unreachable) URL resolves `load()` with `loadError = null`
 and a whole-world extent, so nothing errors and nothing draws. A 3D Tiles mesh given to
 `IntegratedMeshLayer` instead of `IntegratedMesh3DTilesLayer` does reject (404 on `?f=json`).
 

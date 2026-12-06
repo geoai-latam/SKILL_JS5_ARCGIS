@@ -1,18 +1,21 @@
 ---
 name: arcgis-popup-templates
 description: >
-  Configure popups with PopupTemplate in the ArcGIS Maps SDK for JavaScript 5.1:
+  Configure popups with PopupTemplate in the ArcGIS Maps SDK for JavaScript 5.2:
   title and content templating with field placeholders, fieldInfos with
-  formatting (digit separators, dates and the view's time zone), media and chart
-  content, and content functions (which need template.outFields). Use this skill
+  formatting (digit separators, dates and the view's time zone), media, chart and
+  attachment content (one import per content class), content functions (which
+  need template.outFields), and the 5.2 way to open popups from arcgis-map
+  (popupElement, openPopup, popupDisabled, fetchPopupFeatures with diagnostics)
+  instead of the deprecated view.popup. Use this skill
   whenever the user customizes what appears when a feature is clicked, formats
   popup fields, or builds custom popup content.
 lang: en
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: interaction
 tags:
   - popup
@@ -23,7 +26,8 @@ tags:
 requires:
   - arcgis-layers
 packages:
-  - "@arcgis/core@^5.1"
+  - "@arcgis/core@^5.2"
+  - "@arcgis/map-components@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -60,7 +64,8 @@ layer.popupTemplate = new PopupTemplate({
 view.timeZone = "UTC"; // if your dates are stored as UTC midnights (see Pitfall 2)
 ```
 
-Measured with 5.1.27: without `digitSeparator`, 7900000 shows as `7900000`; with it, `7.900.000` in an `es` locale.
+Measured with 5.2.12: without `digitSeparator`, 7900000 shows as `7900000`; with it, `7,900,000` in an `en` locale
+(`7.900.000` in `es`, measured with 5.1.27).
 
 ## Decision Tree
 
@@ -73,6 +78,11 @@ Measured with 5.1.27: without `digitSeparator`, 7900000 shows as `7900000`; with
 3. **Need bespoke HTML?**
    - Yes → a `content` function returning an element, **plus** `outFields` on the template for every field it reads.
 
+4. **Open or fill the popup from code?**
+   - Yes → `arcgis-map` methods: `openPopup()`, `closePopup()`, `fetchPopupFeatures()`; with
+     `popup-component-enabled`, style and control it through `popupElement` (`arcgis-popup`, beta). Not
+     `view.popup` / `view.openPopup()` / `view.popupEnabled` (deprecated in 5.2).
+
 **Default:** declarative `fields` content; reach for a function only for custom HTML.
 
 ## Import Patterns
@@ -81,7 +91,11 @@ Measured with 5.1.27: without `digitSeparator`, 7900000 shows as `7900000`; with
 
 ```typescript
 import PopupTemplate from "@arcgis/core/PopupTemplate.js";
+import FieldsContent from "@arcgis/core/popup/content/FieldsContent.js"; // one module per class
 ```
+
+In 5.2 the aggregator `import { FieldsContent } from "@arcgis/core/popup/content.js"` is deprecated: import each
+content class from `popup/content/<Class>.js`, or pass plain objects with `type`.
 
 ### Dynamic Imports (CDN)
 
@@ -91,8 +105,12 @@ const PopupTemplate = await $arcgis.import("@arcgis/core/PopupTemplate.js");
 
 ### Map Components (recommended for new projects)
 
+```html
+<!-- popup-component-enabled: the map uses arcgis-popup (beta) instead of the Popup widget -->
+<arcgis-map basemap="osm" popup-component-enabled></arcgis-map>
+```
+
 ```typescript
-// Set layer.popupTemplate; the arcgis-map component renders it in arcgis-popup.
 import "@arcgis/map-components/components/arcgis-map";
 ```
 
@@ -108,7 +126,8 @@ opened, even though the hit-test graphic only carried `areaname` and `objectid`.
 ### Concept 2: Content blocks
 
 `content` can be an array of blocks: `fields` (table), `media` (charts/images), `text` (HTML with placeholders),
-`attachments`, `expression` (Arcade) and `relationship`. They render top to bottom.
+`attachments` (5.2 adds `displayType: "carousel"`), `expression` (Arcade) and `relationship`. They render top to
+bottom.
 
 ### Concept 3: Content functions
 
@@ -117,6 +136,20 @@ opened, even though the hit-test graphic only carried `areaname` and `objectid`.
 them: list them in the template's `outFields`. Strings returned from functions and text content are sanitized:
 measured, `<img onerror>` and `<script>` were stripped and nothing ran, while harmless tags such as `<b>` were kept,
 even when they came from an attribute value.
+
+### Concept 4: Opening popups from the map component (5.2)
+
+5.2 deprecates the view's popup API: `view.popup` → `viewElement.popupElement` (beta, needs
+`popup-component-enabled`), `view.popupEnabled` → `popupDisabled`, `view.openPopup()`/`closePopup()` → the same
+methods on `arcgis-map`/`arcgis-scene`. On `arcgis-popup`, `promises` and `fetchFeatures()` were **removed**: get
+features with `viewElement.fetchPopupFeatures(screenPoint | screenRect, options)`, which returns a
+`Promise<AsyncGenerator>` (the view's method returns the generator directly). Measured with 5.2.12:
+`popupElement` was an `arcgis-popup` already before the first open; `openPopup({ features, location })` showed
+the title; `diagnostics.layerLimitExceeded` held 1 origin when a ScreenRect over the US cities returned 1000
+features (the layer's cap); a `hitTestResolver` was still pending 50 ms after the call and settled once the
+generator was consumed. `popupDisabled` only stops the popup on click: `openPopup()` still opened it (the docs say
+it also blocks programmatic opens). New on `arcgis-popup`: `actions-start`/`actions-end` slots for Calcite actions,
+`hideEmptyRelationshipContent` (default `false`) and `diagnostics`.
 
 ## Common Pitfalls (Top 3)
 
@@ -152,8 +185,9 @@ new PopupTemplate({
 view.timeZone = "UTC"; // or the zone the data was captured in
 ```
 
-**Impact:** measured in `America/Bogota`: the default `view.timeZone` is `"system"`, so a UTC midnight on 27/10/2026
-showed `26/10/2026, 7:00 p. m.` (and `26/10/2026` with `short-date`). With `view.timeZone = "UTC"`: `27/10/2026`.
+**Impact:** measured with 5.2.12: the default `view.timeZone` is `"system"`; with `view.timeZone = "America/Bogota"`
+a UTC midnight on 27/10/2026 showed `10/26/2026` (`short-date`), and with `"UTC"`, `10/27/2026`. Any browser west
+of UTC on the default `"system"` shows the previous day.
 
 ### Pitfall 3: Expecting thousands separators by default
 
@@ -167,7 +201,7 @@ showed `26/10/2026, 7:00 p. m.` (and `26/10/2026` with `short-date`). With `view
 const popInfo = { fieldName: "POP", label: "Population", format: { digitSeparator: true, places: 0 } };
 ```
 
-**Impact:** measured: `7900000` without a format, `7.900.000` with `digitSeparator: true` (`es` locale).
+**Impact:** measured: `7900000` without a format, `7,900,000` with `digitSeparator: true` (`en` locale).
 
 ## When to Read references/
 
@@ -189,6 +223,13 @@ const popInfo = { fieldName: "POP", label: "Population", format: { digitSeparato
 - [Popup with media](https://developers.arcgis.com/javascript/latest/sample-code/popup-multipleelements/)
 
 ## Changelog
+
+- **0.3.0** (2026-12-06): SDK 5.2. Re-measured with 5.2.12 (17 checks, popups opened with `arcgis-map.openPopup`):
+  the three top pitfalls hold. The caso and skill no longer use `view.openPopup` (deprecated); new Concept 4 on
+  `popupElement`, `popupDisabled`, `fetchPopupFeatures` (returns a Promise on the component; `diagnostics`
+  reported the 1000-feature cap) and the removal of `promises`/`fetchFeatures()` from `arcgis-popup`. Measured that
+  `popupDisabled` does not block `openPopup()`. Content classes are imported one by one (`popup/content.js` is
+  deprecated); added `AttachmentsContent.displayType: "carousel"` and the `actions-start`/`actions-end` slots.
 
 - **0.2.0** (2026-10-27): SDK 5.1. Measured by opening real popups in `tests/runtime/casos/arcgis-popup-templates.ts`.
   All three old top pitfalls were false or overstated: placeholders are case-insensitive; the popup fetches the

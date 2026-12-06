@@ -5,6 +5,8 @@ import FeatureLayer from "@arcgis/core/layers/FeatureLayer.js";
 import RelationshipQuery from "@arcgis/core/rest/support/RelationshipQuery.js";
 import FormTemplate from "@arcgis/core/form/FormTemplate.js";
 import FieldElement from "@arcgis/core/form/elements/FieldElement.js";
+import DynamicChoiceInput from "@arcgis/core/form/elements/inputs/DynamicChoiceInput.js";
+import ExpressionInfo from "@arcgis/core/form/ExpressionInfo.js";
 import { intento } from "./_util.ts";
 
 // Public sample services. Nothing here writes to them: forms are read back, never applied.
@@ -123,8 +125,9 @@ export async function run(container: HTMLElement) {
       const t = await tabla(container, l);
       const total = t.size;
       t.definitionExpression = "st = 'CA'";
-      const t0 = performance.now();
-      while ((t.size === total || t.isQueryingOrSyncing) && performance.now() - t0 < 15000) await tick(200);
+      // Wait until the size is stable for 2 s (5.2 may report 0 while it re-queries).
+      const t0 = performance.now(); let ult = -1, estable = 0;
+      while (performance.now() - t0 < 20000 && estable < 10) { await tick(200); if (t.size === ult && !t.isQueryingOrSyncing && t.size !== total) estable++; else estable = 0; ult = t.size; }
       const conFiltro = t.size;
       container.innerHTML = `<arcgis-feature-table layer-url="${CIUDADES}" style="display:block;height:300px"></arcgis-feature-table>`;
       const u = container.querySelector("arcgis-feature-table") as Tabla;
@@ -132,6 +135,27 @@ export async function run(container: HTMLElement) {
       const t1 = performance.now();
       while (u.size === 0 && performance.now() - t1 < 20000) await tick(200);
       return `filas=${total} · con table.definitionExpression="st = 'CA'": ${conFiltro} · layer.definitionExpression=${JSON.stringify(l.definitionExpression)} · con layer-url: filas=${u.size}, layer=${u.layer?.type}`;
+    }),
+    // ---- 5.2 ----
+    await intento("5.2: arcgis-feature-table viewTimeEnabled / layerId / tableId por defecto", async () => {
+      const t = await tabla(container, new FeatureLayer({ url: SOLICITUDES }), true);
+      return `viewTimeEnabled=${t.viewTimeEnabled} · layerId=${t.layerId} · tableId=${t.tableId} · view=${t.view?.type}`;
+    }),
+    await intento("5.2: arcgis-feature-form.view y DynamicChoiceInput (Arcade)", async () => {
+      const l = new FeatureLayer({ url: SOLICITUDES, outFields: ["*"] });
+      await l.load();
+      const { features } = await l.queryFeatures({ where: "1=1", num: 1, outFields: ["*"] } as never);
+      container.innerHTML = `<arcgis-map id="mf" basemap="osm" center="-117.2,32.8" zoom="10" style="display:block;height:200px"></arcgis-map><arcgis-feature-form reference-element="#mf" style="display:block;height:500px;width:400px"></arcgis-feature-form>`;
+      const m = container.querySelector("arcgis-map") as HTMLArcgisMapElement; await m.viewOnReady();
+      const form = container.querySelector("arcgis-feature-form") as Forma;
+      const exp = new ExpressionInfo({ name: "opciones", returnType: "dictionary", expression: `return { choices: [{ name: "Bache", code: "bache" }, { name: "Grafiti", code: "grafiti" }, { name: "Luz", code: "luz" }] };` });
+      form.formTemplate = new FormTemplate({ expressionInfos: [exp], elements: [new FieldElement({ fieldName: "comments", label: "Tipo", input: new DynamicChoiceInput({ choiceExpression: "opciones" }) })] });
+      form.layer = l; form.feature = features[0];
+      await form.componentOnReady(); await tick(3500);
+      const vm = (form as unknown as { viewModel?: { inputs?: { type: string; name?: string; inputType?: string; domain?: { type: string; codedValues?: { name: string }[] } | null }[] } }).viewModel;
+      const fi = vm?.inputs?.find((x) => x.type === "field" && x.name === "comments");
+      const controles = todos(form, "calcite-radio-button, calcite-combobox-item, calcite-select option, calcite-radio-button-group").length;
+      return `form.view=${form.view ? form.view.type : form.view} · input del template=${(form.formTemplate?.elements?.[0] as FieldElement)?.input?.type} · inputType en el vm=${fi?.inputType} · dominio=${fi?.domain ? `${fi.domain.type} (${fi.domain.codedValues?.map((c) => c.name).join("/")})` : "ninguno"} · controles de opción en el DOM=${controles}`;
     }),
   ];
 }

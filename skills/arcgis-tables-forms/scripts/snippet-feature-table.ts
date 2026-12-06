@@ -1,5 +1,5 @@
 // snippet-feature-table.ts — arcgis-feature-table component bound to a FeatureLayer and a map.
-// Runtime-checked on SDK 5.1 (tests/runtime/casos/arcgis-tables-forms.ts).
+// Runtime-checked on SDK 5.2 (tests/runtime/casos/arcgis-tables-forms.ts).
 import "@arcgis/map-components/components/arcgis-feature-table";
 import FeatureLayer from "@arcgis/core/layers/FeatureLayer.js";
 

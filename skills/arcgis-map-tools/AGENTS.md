@@ -1,12 +1,14 @@
 # Agent Guide: arcgis-map-tools
 
-Quick-reference for interactive tools (SDK 5.1). Read before adding sketch/measure/snap.
+Quick-reference for interactive tools (SDK 5.2). Read before adding sketch/measure/snap.
 
 ## Quick Decision Tree
 
 1. **Draw/edit?** → `arcgis-sketch` (adds its own "Sketch Layer").
-2. **Measure?** → 2D: `*-measurement-2d`; 3D: `direct-line`/`area` `*-3d`; code: measurement analyses.
-3. **Snap?** → `snappingControls.snappingOptions = sketch.snappingOptions` + `featureSources`.
+2. **Measure?** → 2D: `*-measurement-2d`; 3D: `direct-line`/`area` `*-3d`; several: `arcgis-exploratory-analysis`
+   (beta); code: measurement analyses. `arcgis-measurement` no longer exists (removed in 5.2).
+3. **Snap?** → `snappingControls.snappingOptions = sketch.snappingOptions` + `featureSources`; or (5.2, beta)
+   `view.options.snapping` + `useViewOptions = true` on sketch/editor.
 
 ## Setup Checklist
 
@@ -21,6 +23,8 @@ Quick-reference for interactive tools (SDK 5.1). Read before adding sketch/measu
 - ❌ Assuming snapping controls drive the sketch (separate objects, measured).
 - ❌ 3D measurement on a 2D map (`state: "unsupported"`).
 - ❌ Assuming sketch saves to the service.
+- ❌ `arcgis-measurement` (removed in 5.2: the import breaks the build).
+- ❌ Setting `view.options` and forgetting `useViewOptions` (default `false`).
 
 ## Files in This Skill
 

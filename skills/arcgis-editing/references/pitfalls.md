@@ -21,7 +21,7 @@ if (unknown.length) throw new Error(`Unknown fields: ${unknown.join(", ")}`);
 
 ### Impact
 
-Measured with 5.1.27: the result is `ok` and the attribute is simply dropped. Nothing tells you the
+Measured with 5.2.12: the result is `ok` and the attribute is simply dropped. Nothing tells you the
 value was not saved.
 
 ### Diagnosis

@@ -32,6 +32,13 @@
 Both stream level-of-detail nodes from a `SceneServer`; `PointCloudLayer` supports point-cloud
 renderers (e.g. by class or elevation).
 
+`IntegratedMeshLayer.queryElevation(view: SceneView, geometry: Point, options?: ElevationQueryOptions)` (5.2) →
+`Promise<ElevationQueryResult<Point>>` with `geometry.z`, `noDataValue` and, with `returnSampleInfo: true`,
+`sampleInfo` (measured: `[{ demResolution: 1 }]`). Off the mesh, `z === noDataValue`.
+
+No 3D layer needs `HeightModelInfo` since 5.2 (the vertical system comes from the spatial reference's
+`vcsWkid`). `WebScene.heightModelInfo` is deprecated → `initialViewProperties.spatialReference`.
+
 ---
 
 ## GaussianSplatLayer

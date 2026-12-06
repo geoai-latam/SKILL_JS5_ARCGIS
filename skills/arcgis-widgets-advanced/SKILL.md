@@ -1,19 +1,22 @@
 ---
 name: arcgis-widgets-advanced
 description: >
-  Add advanced UI to a map with the ArcGIS Maps SDK for JavaScript 5.1 using Map
-  Components: arcgis-print, arcgis-bookmarks, arcgis-compass, arcgis-daylight, and
-  arcgis-elevation-profile, placed with slot="top-right" (a position attribute
-  is ignored). Covers the elevation profile's results on the analysis view (the
-  4.x line statistics are gone) and its need for a ground, and the matching Core
-  widgets, deprecated between 4.32 and 5.0. Use this skill whenever the user adds
-  printing, bookmarks, a compass, daylight controls, or an elevation profile.
+  Add advanced UI to a map with the ArcGIS Maps SDK for JavaScript 5.2 using Map
+  Components: arcgis-print, arcgis-bookmarks, arcgis-compass, arcgis-daylight,
+  arcgis-elevation-profile and arcgis-building-explorer, placed with
+  slot="top-right" (a position attribute is ignored). Covers the elevation
+  profile's results on the analysis view (the 4.x line statistics are gone), its
+  need for a ground or a query profile on an ElevationLayer (5.2), and the
+  replacements for the widgets and the view models 5.2 deprecates, and the move of
+  arcgis-value-picker to @arcgis/common-components in 5.2. Use this skill whenever
+  the user adds printing, bookmarks, a compass, daylight controls, an elevation
+  profile, or a value picker or range slider.
 lang: en
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: widgets
 tags:
   - print
@@ -24,8 +27,8 @@ tags:
 requires:
   - arcgis-widgets-ui
 packages:
-  - "@arcgis/map-components@^5.1"
-  - "@arcgis/core@^5.1"
+  - "@arcgis/map-components@^5.2"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -33,7 +36,7 @@ license: MIT
 # Advanced Widgets
 
 > **When to use:** Activate this skill whenever the user adds print, bookmarks, compass, daylight,
-> or elevation-profile UI. Prefer Map Components — widgets are deprecated in 5.0.
+> elevation-profile, value-picker or range-slider UI. Use Map Components — 5.2 is the last release with widgets.
 
 ## Overview
 
@@ -43,10 +46,14 @@ Advanced UI rounds out a map app: exporting, saved views, orientation, 3D lighti
 - **Who it serves:** developers building full-featured map apps and 3D scenes.
 - **Pattern it teaches:** nest the matching `<arcgis-*>` component in the map with a `slot`, and read analysis
   results where 5.x puts them.
-- **What it does NOT cover:** core UI (see `arcgis-widgets-ui`) or editing (see `arcgis-editing`).
+- **What it does NOT cover:** core UI (see `arcgis-widgets-ui`), editing (see `arcgis-editing`), or time playback
+  (see `arcgis-time-animation`).
 
-> ⚠️ The Core widgets are deprecated (Compass since 4.32, Print since 4.33, Bookmarks and Daylight since 4.34,
-> ElevationProfile since 5.0). Use the components below.
+> ⚠️ 6.0 (Q1 2027) removes the widgets. Their classes were already deprecated (Compass 4.32, Print 4.33, Bookmarks
+> and Daylight 4.34, ElevationProfile 5.0; ValuePicker, HistogramRangeSlider and ScaleRangeSlider 5.0); 5.2 deprecates
+> their view models too (`BookmarksViewModel`, `HistogramRangeSliderViewModel`, `ScaleRangeSliderViewModel`, the
+> smart-mapping slider view models…). In 5.2 `arcgis-value-picker` moved from `@arcgis/map-components` to
+> `@arcgis/common-components`.
 
 ## Quick Start
 
@@ -63,7 +70,7 @@ import "@arcgis/map-components/components/arcgis-bookmarks";
 import "@arcgis/map-components/components/arcgis-compass";
 ```
 
-A component nested in the map goes to a corner through `slot`. Measured on 5.1.27: with `position="top-right"`
+A component nested in the map goes to a corner through `slot`. Measured with 5.2.12: with `position="top-right"`
 instead, the compass landed in the default slot as a 600×32 strip across the top of the map; with
 `slot="top-right"` it sat in the corner at 32×32.
 
@@ -74,7 +81,11 @@ instead, the compass landed in the default slot as a 600×32 strip across the to
    - Saved viewpoints → `arcgis-bookmarks` (from a web map, or added by the user with `show-add-bookmark-button`).
    - Orientation and reset rotation → `arcgis-compass` (works in 2D too).
    - Sun and shadows → `arcgis-daylight` in `arcgis-scene`.
-   - Terrain profile along a line → `arcgis-elevation-profile`, with a `ground` on the map or scene.
+   - Terrain profile along a line → `arcgis-elevation-profile`, with a `ground` on the map or a `query` profile on
+     an `ElevationLayer`.
+   - Floors of a building → `arcgis-building-explorer` in `arcgis-scene`.
+   - Step through values, or pick a range over a histogram → `arcgis-value-picker` / `arcgis-slider-histogram-range`
+     from `@arcgis/common-components` (a separate package).
 
 2. **Inside the map or elsewhere on the page?**
    - Inside → `slot="top-right"` (or another corner); `reference-element` is not needed.
@@ -107,20 +118,22 @@ import "@arcgis/map-components/components/arcgis-daylight";
 ### Concept 1: Placement is a slot
 
 Map components nested in `arcgis-map` or `arcgis-scene` are placed with `slot` (`top-left`, `top-right`,
-`bottom-left`, `bottom-right`, and the `-start`/`-end` variants). None of the five components has a `position`
+`bottom-left`, `bottom-right`, and the `-start`/`-end` variants). None of these components has a `position`
 property; the attribute is ignored and the component falls into the default slot.
 
 ### Concept 2: Print works out of the box
 
-`arcgis-print` uses ArcGIS Online's print service when `printServiceUrl` is not set. Measured: with no URL and no API
-key, it reached `state: "ready"` in about 5 s with all layouts allowed and no sign-in dialog. Exporting itself was not
-measured.
+`arcgis-print` uses ArcGIS Online's print service when `printServiceUrl` is not set. Measured with 5.2.12: with no
+URL and no API key, it reached `state: "ready"` in about 3 s with all layouts allowed and no sign-in dialog.
+Exporting itself was not measured.
 
 ### Concept 3: Elevation profile results live on the analysis view
 
 In 5.x the component's `profiles` are configuration only. The numbers are on the analysis view:
 `await mapEl.whenAnalysisView(profile.analysis)` gives `progress`, `results` (one per profile line, with `available`
-and `statistics`), and combined `statistics`. Measured: `line.statistics` (the 4.x shape) is `undefined`.
+and `statistics`), and combined `statistics`. Measured: `line.statistics` (the 4.x shape) is `undefined`. New in
+5.2: `hide-chart-axis-labels` and `hide-chart-grid-lines` trim the chart, and a `query` profile line can sample an
+`ElevationLayer` that is not in the map's ground.
 
 ## Common Pitfalls (Top 3)
 
@@ -139,7 +152,7 @@ and `statistics`), and combined `statistics`. Measured: `line.statistics` (the 4
 **Impact:** measured: the component went to the default slot, a strip across the top of the map, instead of the
 corner. No error.
 
-### Pitfall 2: An elevation profile on a map without ground
+### Pitfall 2: An elevation profile with no elevation source
 
 ```html
 <!-- ❌ Anti-pattern -->
@@ -147,15 +160,29 @@ corner. No error.
 ```
 
 ```html
-<!-- ✅ Correct -->
+<!-- ✅ Correct: a ground on the map -->
 <arcgis-map basemap="osm" ground="world-elevation">
   <arcgis-elevation-profile slot="bottom-right"></arcgis-elevation-profile>
 </arcgis-map>
 ```
 
-**Impact:** measured on a line across the Eastern Cordillera by Bogotá: without `ground`, `progress` stayed 0 and the
-ground profile was `available: false`, with no error. With `ground="world-elevation"` it finished with a maximum of
-3565 m.
+```typescript
+// ✅ Also correct in 5.2: a query profile on an ElevationLayer that is not in the ground
+import ElevationLayer from "@arcgis/core/layers/ElevationLayer.js";
+import ElevationProfileLineQuery from "@arcgis/core/analysis/ElevationProfile/ElevationProfileLineQuery.js";
+
+const profileEl = document.querySelector("arcgis-elevation-profile")!;
+const terrain = new ElevationLayer({
+  url: "https://elevation3d.arcgis.com/arcgis/rest/services/WorldElevation3D/Terrain3D/ImageServer",
+});
+profileEl.profiles.removeAll();
+profileEl.profiles.add(new ElevationProfileLineQuery({ source: terrain }));
+```
+
+**Impact:** measured with 5.2.12 on a line across the Eastern Cordillera by Bogotá: without `ground` and with the
+default profiles, `progress` stayed 0 and the ground profile was `available: false`, with no error. With
+`ground="world-elevation"` it finished with a maximum of 3565 m, and so did a `query` profile on the same terrain
+service in a map with no ground.
 
 ### Pitfall 3: Reading profile statistics from the line (4.x)
 
@@ -171,21 +198,23 @@ const analysisView = await mapEl.whenAnalysisView(profileEl.analysis!);
 const max = analysisView.type === "elevation-profile-view-2d" ? analysisView.statistics?.maxElevation : undefined;
 ```
 
-**Impact:** measured: `statistics` on the profile line is `undefined`; the code reads nothing and shows `NaN`.
+**Impact:** measured with 5.2.12: `statistics` on the profile line (ground or query) is `undefined`; the code reads
+nothing and shows `NaN`.
 
 ## When to Read references/
 
 | If you need... | Read |
 |---|---|
-| Advanced component attributes | `references/api-detail.md` |
-| Print / bookmarks / daylight examples | `references/examples.md` |
-| More pitfalls (5+ extended) | `references/pitfalls.md` |
+| Component attributes, 5.2 additions, widget → component table | `references/api-detail.md` |
+| Print / bookmarks / daylight / profile examples | `references/examples.md` |
+| More pitfalls (bookmarks, daylight, common components) | `references/pitfalls.md` |
 
 ## Related Skills
 
 - `arcgis-widgets-ui` — core UI components
 - `arcgis-scene-environment` — deeper 3D lighting/atmosphere
 - `arcgis-core-maps` — the map/scene to bind to
+- `arcgis-time-animation` — the time bar that replaces the time slider
 
 ## Reference Samples
 
@@ -194,6 +223,14 @@ const max = analysisView.type === "elevation-profile-view-2d" ? analysisView.sta
 
 ## Changelog
 
+- **0.3.0** (2026-12-06): SDK 5.2. Re-ran `tests/runtime/casos/arcgis-widgets-advanced.ts` on 5.2.12 (10/10); the
+  5.1 values held (slot vs `position`, compass 45°, print ready in ~3 s, 0 bookmarks, daylight 127/335 px, profile
+  3565 m with ground and progress 0 without). New and measured: a `query` profile on an `ElevationLayer` outside the
+  ground gives the same 3565 m in a map with no ground; `hide-chart-axis-labels`, `hide-chart-grid-lines` and
+  `arcgis-building-explorer` `hide-level-heading`. Added the 5.2 deprecations (the widget view models) and the
+  replacements for `ValuePicker`, `HistogramRangeSlider` and `ScaleRangeSlider` (deprecated since 5.0).
+  `arcgis-value-picker` and its subcomponents moved from map-components (5.1) to `@arcgis/common-components` (5.2),
+  which does not resolve unless installed (checked with a pnpm install that only lists map-components).
 - **0.2.0** (2026-10-27): SDK 5.1. Runtime checks in `tests/runtime/casos/arcgis-widgets-advanced.ts`. Every
   example placed components with `position="top-right"`, which these components do not have: measured, they land in
   the default slot as a strip across the map; now `slot`. The elevation profile reads its results from the analysis

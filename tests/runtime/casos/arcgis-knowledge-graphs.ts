@@ -5,6 +5,8 @@ import Entity from "@arcgis/core/rest/knowledgeGraph/Entity.js";
 import KnowledgeGraphLayer from "@arcgis/core/layers/KnowledgeGraphLayer.js";
 import LinkChartLayer from "@arcgis/core/layers/LinkChartLayer.js";
 import WebLinkChart from "@arcgis/core/WebLinkChart.js";
+import LinkChartView from "@arcgis/core/views/LinkChartView.js";
+import MapView from "@arcgis/core/views/MapView.js";
 import Point from "@arcgis/core/geometry/Point.js";
 import Polygon from "@arcgis/core/geometry/Polygon.js";
 import esriConfig from "@arcgis/core/config.js";
@@ -17,7 +19,7 @@ const KG = "https://sampleserver7.arcgisonline.com/server/rest/services/Hosted/S
 const tick = (ms = 50) => new Promise((ok) => setTimeout(ok, ms));
 const conTope = <T,>(p: Promise<T>, ms: number) => Promise.race([p, tick(ms).then(() => { throw new Error(`sigue pendiente a los ${ms / 1000} s`); })]);
 
-export async function run() {
+export async function run(container: HTMLElement) {
   return [
     await intento("fetchKnowledgeGraph sobre un grafo protegido, sin sesión", async () => {
       const t = performance.now();
@@ -58,6 +60,19 @@ export async function run() {
       const lc = new LinkChartLayer({ url: KG } as never);
       const wlc = new WebLinkChart();
       return `LinkChartLayer.type=${lc.type} · WebLinkChart.declaredClass=${(wlc as unknown as { declaredClass: string }).declaredClass} · customElements arcgis-link-chart=${!!customElements.get("arcgis-link-chart")} · apiKey=${esriConfig.apiKey ? "sí" : "no"}`;
+    }),
+    await intento("5.2: takeScreenshot() pasa a View2D (LinkChartView lo hereda)", async () => {
+      return `LinkChartView.prototype.takeScreenshot=${typeof (LinkChartView.prototype as unknown as { takeScreenshot?: unknown }).takeScreenshot} · MapView.prototype.takeScreenshot=${typeof (MapView.prototype as unknown as { takeScreenshot?: unknown }).takeScreenshot}`;
+    }),
+    await intento("arcgis-link-chart vacío (WebLinkChart sin grafo): vista, focusRegion y takeScreenshot()", async () => {
+      container.innerHTML = `<arcgis-link-chart style="display:block;width:500px;height:300px"></arcgis-link-chart>`;
+      const el = container.querySelector("arcgis-link-chart") as HTMLArcgisLinkChartElement;
+      await el.componentOnReady();
+      el.map = new WebLinkChart() as never;
+      const lista = await conTope(el.viewOnReady(), 15000).then(() => "sí", (e: Error) => `no (${e.message})`);
+      const v = el.view;
+      const shot = lista === "sí" && v ? await conTope(v.takeScreenshot({ width: 100, height: 60 }), 10000).then((s) => `${s.data.width}×${s.data.height}`, (e: Error) => `falla: ${e.message}`) : "no se intentó";
+      return `viewOnReady=${lista} · view.type=${v?.type} · focusRegionVisible=${el.focusRegionVisible} · focusRegionShortcutEnabled=${String(el.focusRegionShortcutEnabled)} · focusRegion=${JSON.stringify(el.focusRegion)} · popupDisabled=${el.popupDisabled} · typeof el.takeScreenshot=${typeof (el as unknown as { takeScreenshot?: unknown }).takeScreenshot} · view.takeScreenshot()=${shot}`;
     }),
   ];
 }

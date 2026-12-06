@@ -5,6 +5,7 @@ import MapView from "@arcgis/core/views/MapView.js";
 import FeatureLayer from "@arcgis/core/layers/FeatureLayer.js";
 import Graphic from "@arcgis/core/Graphic.js";
 import Point from "@arcgis/core/geometry/Point.js";
+import FeatureService from "@arcgis/core/rest/featureService/FeatureService.js";
 import { intento } from "./_util.ts";
 
 const tick = (ms = 50) => new Promise((ok) => setTimeout(ok, ms));
@@ -120,6 +121,44 @@ export async function run(container: HTMLElement) {
       const out = `editor.view=${ed.view ? "sí" : "no"} · state=${ed.state} · layerInfos=${ed.layerInfos ?? "null (todas las editables)"}`;
       container.innerHTML = "";
       return out;
+    }),
+    // ---- 5.2 ----
+    await intento("5.2: arcgis-editor: useViewOptions, useLegacyCreateTools, activateSelectionTool, formViewModel", async () => {
+      container.innerHTML = "";
+      const map = document.createElement("arcgis-map") as HTMLArcgisMapElement;
+      map.style.cssText = "display:block;width:500px;height:400px"; map.basemap = "osm";
+      map.center = [-74.08, 4.6] as never; map.zoom = 6;
+      const ed = document.createElement("arcgis-editor") as HTMLArcgisEditorElement;
+      map.appendChild(ed); container.appendChild(map);
+      await map.viewOnReady();
+      const l = capa(); map.map!.add(l);
+      await map.view.whenLayerView(l);
+      await ed.componentOnReady(); await tick(2500);
+      const base = `useViewOptions=${ed.useViewOptions} · useLegacyCreateTools=${ed.useLegacyCreateTools} · state=${ed.state}`;
+      let sel = "";
+      try { const op = await ed.activateSelectionTool("rectangle"); sel = `activateSelectionTool('rectangle') → ${op ? op.declaredClass?.split(".").pop() : op}`; ed.cancelSelectionTool(); }
+      catch (e) { sel = `activateSelectionTool lanza: ${(e as Error).message}`; }
+      let wf = "";
+      try {
+        const g = new Graphic({ geometry: new Point({ longitude: -74.0, latitude: 4.7 }), attributes: { STATUS: "nuevo" }, layer: l } as never);
+        await Promise.race([ed.startCreateFeaturesWorkflowAtFeatureEdit({ initialFeature: g }), tick(4000)]);
+        await tick(800);
+        const vm = (ed as unknown as { viewModel?: { activeWorkflow?: { type?: string }; formViewModel?: { declaredClass?: string } | null } }).viewModel;
+        wf = `startCreateFeaturesWorkflowAtFeatureEdit → activeWorkflow=${vm?.activeWorkflow?.type ?? "null"} · formViewModel=${vm?.formViewModel?.declaredClass?.split(".").pop() ?? "null"}`;
+        await ed.cancelWorkflow({ force: true } as never);
+      } catch (e) { wf = `startCreateFeaturesWorkflowAtFeatureEdit lanza: ${(e as Error).message}`; }
+      container.innerHTML = "";
+      return `${base} · ${sel} · ${wf}`;
+    }),
+    await intento("5.2: FeatureService.addEditOperation (sin escribir en el servicio)", async () => {
+      const url = "https://sampleserver6.arcgisonline.com/arcgis/rest/services/Wildfire/FeatureServer";
+      const fs = new FeatureService({ url });
+      await fs.load();
+      const eventos: string[] = [];
+      (fs as unknown as { on(n: string, f: (e: unknown) => void): unknown }).on("apply-edits", (e) => eventos.push(`apply-edits(layerId=${(e as { layerId: number | null }).layerId})`));
+      fs.addEditOperation([{ id: 0, addFeatureResults: [{ objectId: 999999, globalId: null, success: true } as never], updateFeatureResults: [], deleteFeatureResults: [], addAttachmentResults: [], updateAttachmentResults: [], deleteAttachmentResults: [] } as never]);
+      await tick(500);
+      return `capas del servicio=${fs.layerInfos?.length} · eventos tras addEditOperation=[${eventos.join(",")}] · no se llamó a applyEdits`;
     }),
   ];
 }

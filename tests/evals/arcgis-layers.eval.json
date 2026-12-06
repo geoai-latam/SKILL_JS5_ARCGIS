@@ -7,7 +7,12 @@
     "How do I paginate query results in the ArcGIS SDK?",
     "Add client-side graphics to a GraphicsLayer",
     "¿Cómo consulto features de una capa con un filtro SQL?",
-    "Necesito cargar un CSV con coordenadas como capa"
+    "Necesito cargar un CSV con coordenadas como capa",
+    "Return the features of a FeatureLayer sorted by distance from a point, with the distance of each one",
+    "Make my layer time-aware using a date field the service did not configure",
+    "Save the graphics the user sketched into the web map (MapNotesLayer replacement)",
+    "¿Cómo ordeno los resultados de una consulta por cercanía y obtengo la distancia de cada feature?",
+    "Quiero cambiar el campo de fecha del timeInfo de una capa en tiempo de ejecución"
   ],
   "should_not_trigger": [
     "Create a 2D map with a basemap",

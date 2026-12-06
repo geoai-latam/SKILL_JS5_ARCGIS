@@ -1,0 +1,22 @@
+{
+  "skill_name": "arcgis-ai-dev-tooling",
+  "should_trigger": [
+    "How do I add Esri's documentation MCP server to Claude Code?",
+    "Set up Cursor so it can search the ArcGIS JS SDK docs",
+    "What tools does developers-mcp.arcgis.com expose?",
+    "Configure the MCP for ArcGIS Location Services with my API key",
+    "Install Esri's official agent skills alongside these ArcGIS skills",
+    "How should my coding agent verify the ArcGIS map it built actually works?",
+    "¿Cómo configuro el servidor MCP de documentación de Esri en VS Code?",
+    "¿Qué agent skills oficiales publica Esri y cómo las instalo?",
+    "Quiero que el agente lea la documentación del SDK de ArcGIS en Markdown",
+    "¿Cómo valido con Playwright que mi app de ArcGIS carga bien?"
+  ],
+  "should_not_trigger": [
+    "Add an arcgis-assistant chat to my map app",
+    "Create a FunctionAgent with @arcgis/ai-components",
+    "Geocode an address in my app with the Search component",
+    "Agrega una leyenda al mapa",
+    "Write a Python script with the ArcGIS API for Python"
+  ]
+}

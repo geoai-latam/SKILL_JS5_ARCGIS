@@ -1,6 +1,6 @@
 # Examples: Geometry Operations
 
-Every example is measured in `tests/runtime/casos/arcgis-geometry-operations.ts` (SDK 5.1.27).
+Every example is measured in `tests/runtime/casos/arcgis-geometry-operations.ts` (SDK 5.2.12).
 
 ## Example 1: Overlap of two 1 km buffers (lon/lat)
 
@@ -19,8 +19,8 @@ const overlap = a && b ? intersectionExecute(a, b) : null;
 
 **Notes:**
 
-- Use the planar `bufferOperator` only on projected geometry: on lon/lat with meters it throws.
-- `execute` may return `null`: guard it.
+- Use the planar `bufferExecute` only on projected geometry: on lon/lat with meters it throws.
+- `geodesicBufferExecute` may return `null`: guard it.
 
 ---
 
@@ -60,5 +60,5 @@ const km = geodeticLengthExecute(route, { unit: "kilometers" }); // 246.1 (Bogot
 
 **Notes:**
 
-- The geodetic operators need `load()`.
+- The geodetic operators need their load (`geodeticLengthLoad()`).
 - Replaces the deprecated `geometryEngine.geodesicLength`.

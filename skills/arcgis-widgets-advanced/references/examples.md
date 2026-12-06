@@ -79,3 +79,30 @@ if (analysisView.type === "elevation-profile-view-2d") {
 
 - Without `ground` on the map, `progress` stays at 0.
 - Watch `analysisView.progress` with `reactiveUtils.when` instead of polling.
+
+---
+
+## Example 5: Building explorer without the level heading (5.2)
+
+**Use case:** a compact floor filter for a building scene layer.
+
+```typescript
+import "@arcgis/map-components/components/arcgis-scene";
+import "@arcgis/map-components/components/arcgis-building-explorer";
+import BuildingSceneLayer from "@arcgis/core/layers/BuildingSceneLayer.js";
+
+// <arcgis-scene basemap="osm" ground="world-elevation">
+//   <arcgis-building-explorer slot="top-right" hide-level-heading></arcgis-building-explorer>
+// </arcgis-scene>
+const sceneEl = document.querySelector("arcgis-scene")!;
+const explorerEl = document.querySelector("arcgis-building-explorer")!;
+const building = new BuildingSceneLayer({ portalItem: { id: "YOUR_BUILDING_SCENE_LAYER_ITEM_ID" } });
+sceneEl.map?.add(building);
+explorerEl.layers = [building];
+```
+
+**Notes:**
+
+- The filters show only once `layers` is set.
+- Measured with 5.2.12: with `hide-level-heading` the property read `true` and the component rendered 70 px tall with
+  no layer; the level filter itself was not measured (no building layer in the test).

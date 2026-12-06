@@ -19,7 +19,7 @@ new WMSLayer({ url, sublayers: [{ name: "topp:states" }] });
 ### Impact
 
 Nothing errors: `load()` resolves, `loadError` is `null`, and the map draws nothing for that
-sublayer (measured with SDK 5.1.27).
+sublayer (measured with SDK 5.2.12).
 
 ### Diagnosis
 
@@ -120,7 +120,7 @@ new CatalogLayer({ url: "https://host/arcgis/rest/services/MyCatalog/FeatureServ
 
 ### Impact
 
-Rejected with "There is no Catalog Layer in the service" (measured with SDK 5.1.27).
+Rejected with "There is no Catalog Layer in the service" (measured with SDK 5.2.12).
 
 ---
 
@@ -148,3 +148,31 @@ Metadata properties are empty until the catalog loads.
 ### Diagnosis
 
 Properties populate only after `await layer.load()`.
+
+---
+
+## Pitfall 7: Expecting any PDF to work in GeospatialPDFLayer (5.2, beta)
+
+### Anti-pattern
+
+```typescript
+new GeospatialPDFLayer({ data: "https://host/exported-map.pdf" }); // exported without georeference info
+new GeospatialPDFLayer({ data: "https://www.arcgis.com/sharing/rest/content/items/<id>" }); // item JSON, not the file
+```
+
+### Correct
+
+```typescript
+const pdf = new GeospatialPDFLayer({ data: "https://www.arcgis.com/sharing/rest/content/items/<id>/data" });
+try { await pdf.load(); } catch (e) { console.error("Not a geospatial PDF", e); }
+```
+
+### Impact
+
+Measured with SDK 5.2.12: a PDF with no georeferencing rejects with "pdf does not contain supported LGIDict or
+VP/Measure"; the item URL without `/data` rejects with "Invalid PDF structure". In ArcGIS Pro, enable
+"Export georeference information"; a plain PDF export is not enough.
+
+### Diagnosis
+
+`loadError` on the layer with one of those messages.

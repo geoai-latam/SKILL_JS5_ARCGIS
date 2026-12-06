@@ -2,17 +2,19 @@
 name: arcgis-map-tools
 description: >
   Agrega herramientas interactivas al mapa con los Map Components del ArcGIS Maps
-  SDK for JavaScript 5.1: arcgis-sketch para dibujar, arcgis-measurement y sus
-  variantes 2D/3D para medir (o los análisis de medición por código), y
-  arcgis-snapping-controls, que debe compartir el snappingOptions del sketch para
-  tener efecto. Usa esta skill cuando el usuario agregue herramientas de dibujo,
-  medición o snapping a un mapa o escena.
+  SDK for JavaScript 5.2: arcgis-sketch para dibujar, los componentes de medición
+  por tipo (arcgis-measurement se quitó en 5.2) agrupados en
+  arcgis-exploratory-analysis (beta), los análisis de medición por código, y
+  arcgis-snapping-controls, que debe compartir un SnappingOptions con el sketch (el
+  suyo, o view.options.snapping con useViewOptions) para tener efecto. Usa esta
+  skill cuando el usuario agregue herramientas de dibujo, medición o snapping a un
+  mapa o escena.
 lang: es
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: specialized
 tags:
   - sketch
@@ -23,8 +25,8 @@ tags:
 requires:
   - arcgis-interaction
 packages:
-  - "@arcgis/map-components@^5.1"
-  - "@arcgis/core@^5.1"
+  - "@arcgis/map-components@^5.2"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -70,15 +72,16 @@ snapping.snappingOptions = sketch.snappingOptions; // NO lo comparten solos
    - Sí → `arcgis-sketch` (crea una `GraphicsLayer` "Sketch Layer" y la agrega al mapa).
 
 2. **¿Medir?**
-   - Mapa 2D → `arcgis-distance-measurement-2d` / `arcgis-area-measurement-2d`, o `arcgis-measurement` con
-     `activeTool` `"distance"` | `"area"`.
-   - Escena 3D → `arcgis-direct-line-measurement-3d` / `arcgis-area-measurement-3d`, o `arcgis-measurement` con
-     `"direct-line"` | `"area"`.
+   - Mapa 2D → `arcgis-distance-measurement-2d` / `arcgis-area-measurement-2d`.
+   - Escena 3D → `arcgis-direct-line-measurement-3d` / `arcgis-area-measurement-3d` / `arcgis-volume-measurement`.
+   - Varias herramientas en un panel → anídalas en `arcgis-exploratory-analysis` (beta, 5.2). En 5.2 no existe
+     `arcgis-measurement`.
    - Un valor en código, sin UI → `DistanceMeasurementAnalysis` / `AreaMeasurementAnalysis` en `view.analyses`.
 
 3. **¿Snapping al dibujar?**
    - Sí → comparte un solo `SnappingOptions` entre el sketch y `arcgis-snapping-controls`, y agrega
      `featureSources`.
+   - La misma configuración para sketch, editor y mediciones → `view.options` (beta, 5.2) + `useViewOptions`.
 
 **Por defecto:** `arcgis-sketch` para dibujar, y el componente de medición 2D/3D que corresponda a la vista.
 
@@ -100,7 +103,9 @@ const DistanceMeasurementAnalysis = await $arcgis.import("@arcgis/core/analysis/
 ### Map Components (recomendado para proyectos nuevos)
 
 ```typescript
-import "@arcgis/map-components/components/arcgis-measurement";
+import "@arcgis/map-components/components/arcgis-exploratory-analysis"; // beta, 5.2
+import "@arcgis/map-components/components/arcgis-distance-measurement-2d";
+import "@arcgis/map-components/components/arcgis-area-measurement-2d";
 import "@arcgis/map-components/components/arcgis-snapping-controls";
 ```
 
@@ -108,18 +113,22 @@ import "@arcgis/map-components/components/arcgis-snapping-controls";
 
 ### Concepto 1: el componente de sketch
 
-`arcgis-sketch` da una barra para dibujar y editar. Medido con 5.1.27: agrega al mapa su propia `GraphicsLayer` con
+`arcgis-sketch` da una barra para dibujar y editar. Medido con 5.2.12: agrega al mapa su propia `GraphicsLayer` con
 título "Sketch Layer" (`listMode: "show"`, así que aparece en una lista de capas). Las formas viven solo en esa capa;
-léelas desde `arcgisCreate` / `arcgisUpdate` y guárdalas tú.
+léelas desde `arcgisCreate` / `arcgisUpdate` y guárdalas tú. Los métodos de 5.2 (`addGraphic`, `canUndo`…) están en
+`arcgis-interaction`.
 
 ### Concepto 2: componentes de medición y análisis
 
-Los componentes 2D (`arcgis-distance-measurement-2d`, `arcgis-area-measurement-2d`) arrancan en `state: "ready"` con
-`unit: "metric"` (un sistema: cambia entre m y km según el tamaño). `arcgis-measurement` arranca con
-`activeTool: null` y `state: "disabled"` hasta que eliges una herramienta; `clear()` lo devuelve ahí. En código, una
-medición es un **análisis**: medido, un `DistanceMeasurementAnalysis` con una línea de 0,05° a 4,6°N dio
-**5,5 km (geodésica)**, y un cuadrado de 0,01° × 0,01° dio 1 227 040 m² con 4 km de perímetro, leídos de
-`(await view.whenAnalysisView(a)).result`.
+`arcgis-measurement` **ya no existe** en 5.2 (en 5.1 no estaba deprecado): su import no resuelve y la etiqueta queda
+como un elemento sin definir. Usa los componentes por tipo. Los 2D arrancan en `state: "ready"` con
+`unit: "metric"` (un sistema: cambia entre m y km según el tamaño). Para ofrecer varios, anídalos en
+`arcgis-exploratory-analysis` (beta): medido, arranca sin `activeAnalysis`, `active-analysis="arcgis-area-measurement-2d"`
+cambia de herramienta, y cada hijo deja su propio análisis en `view.analyses` (2 para 2 hijos). Nuevo en 5.2 en todos
+los componentes de medición: `interactionDisabled` (medido: `start()` pasó a `state: "measuring"` sin él y se quedó en
+`"ready"` con él) y `hideResetUnitsButton`. En código, una medición es un **análisis**: medido, un
+`DistanceMeasurementAnalysis` con una línea de 0,05° a 4,6°N dio **5,5 km (geodésica)**, y un cuadrado de
+0,01° × 0,01° dio 1 227 040 m² con 4 km de perímetro, leídos de `(await view.whenAnalysisView(a)).result`.
 
 ### Concepto 3: el snapping es configuración, compartida por referencia
 
@@ -127,6 +136,16 @@ Cada componente tiene **su propio** `snappingOptions`. Medido: con `arcgis-sketc
 mismo mapa, los dos objetos eran distintos, y activar el snapping en los controles dejó el del sketch en
 `enabled: false`. Valores por defecto en el sketch: `enabled: false`, `selfEnabled: true`, `featureEnabled: true`,
 `distance: 5` px, **0** `featureSources`, `gridEnabled: false`.
+
+5.2 agrega **`view.options`** (`ViewOptions`, beta): `snapping`, `tooltips`, `displayUnits` e `inputUnits`
+compartidos por los componentes y view models que lo piden con `useViewOptions` (`arcgis-sketch`, `arcgis-editor`,
+`SketchViewModel`; por defecto `false`). Valores medidos en un mapa 2D: `snapping.enabled: false`,
+`tooltips.enabled: false`, `displayUnits.length` sin fijar. Los componentes de medición heredan las unidades sin
+pedirlo: `view.options.displayUnits.length = "feet"` cambió el `unit` de un componente de distancia de `"metric"` a
+`"feet"`, y un `unit` puesto en el componente lo sobreescribe solo para ese componente. Límite conocido (en el
+`.d.ts`): los componentes de medición 2D todavía no leen `view.options.snapping`. Las clases viejas
+`views/interactive/snapping/SnappingOptions` y `Sketch*Options` están deprecadas a favor de
+`views/interactive/options/*`.
 
 ## Pitfalls Comunes (Top 3)
 
@@ -144,8 +163,16 @@ snapping.snappingOptions = sketch.snappingOptions;
 sketch.snappingOptions.featureSources.add(new FeatureSnappingLayerSource({ layer: parcels, enabled: true }));
 ```
 
-**Impacto:** medido: el usuario activa el snapping y el sketch sigue en `enabled: false`. Nada se ajusta, y sin
-error.
+```typescript
+// ✅ También correcto en 5.2 (beta): una sola configuración en la vista
+const viewElement = document.querySelector("arcgis-map")!;
+snapping.snappingOptions = viewElement.view.options.snapping;
+sketch.useViewOptions = true; // aplica desde el próximo create/update
+```
+
+**Impacto:** medido: el usuario activa el snapping y el sketch sigue en `enabled: false`. Nada se ajusta y no hay
+error. Con `useViewOptions` el sketch conserva su propio objeto `snappingOptions` (medido: sigue separado, con
+`enabled: false`) pero lo ignora.
 
 ### Pitfall 2: Un componente de medición 3D en un mapa 2D
 
@@ -159,25 +186,29 @@ error.
 <arcgis-map><arcgis-distance-measurement-2d></arcgis-distance-measurement-2d></arcgis-map>
 ```
 
-**Impacto:** medido: `start()` resuelve, `state` pasa a `"unsupported"` y la única señal es un aviso en la consola.
-Igual, `arcgis-measurement` aceptó `activeTool = "direct-line"` en un mapa 2D y no mostró ninguna herramienta
-(`activeWidget: null`).
+**Impacto:** medido: `start()` resuelve, `state` pasa a `"unsupported"` y la única señal es un error en la consola
+("only supported in 3D views").
 
-### Pitfall 3: Esperar que lo dibujado se guarde
+### Pitfall 3: `arcgis-measurement` (quitado en 5.2)
 
-```typescript
-// ❌ Anti-patrón
-// Dibujar con arcgis-sketch y suponer que se guarda en el servicio.
+```html
+<!-- ❌ Anti-patrón: código de 5.1 -->
+<arcgis-map><arcgis-measurement active-tool="distance"></arcgis-measurement></arcgis-map>
 ```
 
-```typescript
-// ✅ Correcto
-sketch.addEventListener("arcgisCreate", (e) => {
-  if (e.detail.state === "complete") void parcels.applyEdits({ addFeatures: [e.detail.graphic!] });
-});
+```html
+<!-- ✅ Correcto -->
+<arcgis-map basemap="osm">
+  <arcgis-exploratory-analysis slot="top-right">
+    <arcgis-distance-measurement-2d></arcgis-distance-measurement-2d>
+    <arcgis-area-measurement-2d></arcgis-area-measurement-2d>
+  </arcgis-exploratory-analysis>
+</arcgis-map>
 ```
 
-**Impacto:** lo dibujado son gráficos de cliente en la "Sketch Layer"; desaparecen al recargar.
+**Impacto:** medido con 5.2.12: `import "@arcgis/map-components/components/arcgis-measurement"` rompe el build (Vite
+no lo pudo resolver, y eso tumbó el escaneo de dependencias de todas las páginas de la app de pruebas); en HTML plano
+la etiqueta queda como un elemento sin definir, sin herramienta y sin error.
 
 ## Cuándo leer references/
 
@@ -196,9 +227,16 @@ sketch.addEventListener("arcgisCreate", (e) => {
 ## Samples de Referencia
 
 - [Sketch component](https://developers.arcgis.com/javascript/latest/sample-code/sketch-geometries/)
-- [Measurement](https://developers.arcgis.com/javascript/latest/sample-code/widgets-measurement-2d/)
+- [Componente Exploratory Analysis](https://developers.arcgis.com/javascript/latest/sample-code/exploratory-analysis/)
 
 ## Changelog
+
+- **0.3.0** (2026-12-06): SDK 5.2. `arcgis-measurement` se quitó en 5.2: la skill lo enseñaba en el árbol de decisión,
+  los imports, un pitfall y el snippet; ahora usa los componentes por tipo y `arcgis-exploratory-analysis` (beta,
+  medido: 2 análisis para 2 hijos, `active-analysis` cambia de herramienta). Se añadieron `view.options` (beta) con
+  `useViewOptions` (valores por defecto medidos; `displayUnits.length = "feet"` cambió un componente de distancia de
+  `metric` a `feet`), `interactionDisabled` y `hideResetUnitsButton`. Se volvieron a medir con 5.2.12 el snapping, el
+  3D en 2D y los valores de los análisis: sin cambios.
 
 - **0.2.0** (2026-10-27): SDK 5.1. Medido en `tests/runtime/casos/arcgis-map-tools.ts`. La skill decía que los
   controles de snapping "se conectan al sketch activo": falso, cada componente tiene su propio `snappingOptions` y hay

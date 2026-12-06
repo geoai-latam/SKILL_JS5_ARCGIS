@@ -13,12 +13,12 @@ intersectionExecute(webMercatorGeom, wgs84Geom);
 ### Correct
 
 ```typescript
-// Project one of them first (projectOperator, see arcgis-coordinates-projection).
+// Project one of them first (projectExecute, see arcgis-coordinates-projection).
 ```
 
 ### Impact
 
-Measured with 5.1.27: no exception; the result is `null`, which looks like "they do not overlap".
+Measured with 5.2.12: no exception; the result is `null`, which looks like "they do not overlap".
 
 ### Diagnosis
 
@@ -95,11 +95,12 @@ geodeticLengthExecute(route, { unit: "kilometers" });
 
 ### Impact
 
-Measured: `execute` throws an opaque "m is not a function"; `isLoaded()` is `false`.
+Measured with 5.2.12: `geodeticLengthExecute` throws an opaque "l is not a function" (the letter
+changes between builds); `geodeticLengthIsLoaded()` is `false`.
 
 ### Diagnosis
 
-A minified "is not a function" from inside `@arcgis/core`; check `op.isLoaded()`.
+A minified "is not a function" from inside `@arcgis/core`; check `geodeticLengthIsLoaded()`.
 
 ---
 
@@ -121,9 +122,41 @@ unionExecuteMany(polygons);
 
 ### Impact
 
-It works in 5.1 with no runtime warning, but it is deprecated since 4.32: TypeScript shows the
-strike-through, and it is a module that will go away.
+It still works in 5.2, but it is deprecated since 4.32: TypeScript shows the strike-through, and
+measured with 5.2.12 it logs `🛑 DEPRECATED - Module: @arcgis/core/geometry/geometryEngine` when
+loaded.
 
 ### Diagnosis
 
 `@deprecated` hints in the editor; see the migration table in `api-detail.md`.
+
+---
+
+## Pitfall 6: Writing 5.1 operator names in 5.2 code
+
+### Anti-pattern
+
+```typescript
+import * as bufferOperator from "@arcgis/core/geometry/operators/bufferOperator.js";
+const options: bufferOperator.ExecuteOptions = { unit: "meters" };
+bufferOperator.execute(polyline, 250, options);
+```
+
+### Correct
+
+```typescript
+import { bufferExecute, type BufferExecuteOptions } from "@arcgis/core/geometry/operators/bufferOperator.js";
+const options: BufferExecuteOptions = { unit: "meters" };
+bufferExecute(polyline, 250, options);
+```
+
+### Impact
+
+Deprecated in 5.2 and removed in 6.0. Measured with 5.2.12: it still works, and the first call of
+each function logs `🛑 DEPRECATED - execute is deprecated. Refactor using @arcgis/codemod or
+manually replace usages with bufferExecute instead.`
+
+### Diagnosis
+
+Strike-through in the editor and that console warning. In TypeScript run
+`npx @arcgis/codemod run geometry-operator-renames`; in JavaScript rename by hand.

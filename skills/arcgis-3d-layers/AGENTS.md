@@ -25,6 +25,8 @@ Quick-reference for 3D layers. Read before loading 3D content.
 - ❌ `GaussianSplatLayer({ url: "….ply" })`: resolves `load()` and draws nothing.
 - ❌ `opacity` on mesh/point-cloud/splat layers in a SceneView: not supported.
 - ❌ Forgetting `ground` so meshes float/sink.
+- ❌ Showing `queryElevation()` results without comparing `z` to `noDataValue` (off the mesh it is `Number.MAX_VALUE`).
+- ❌ Setting `heightModelInfo` on 3D layers or `WebScene.heightModelInfo` (deprecated in 5.2).
 
 ## Files in This Skill
 

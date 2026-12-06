@@ -4,10 +4,16 @@
     "How do I add a legend to my map?",
     "Add a layer list and search box with Map Components",
     "How do I let users switch basemaps?",
-    "What replaces the deprecated Legend widget in 5.0?",
     "Place a search component on the map",
     "¿Cómo agrego una leyenda y un buscador al mapa?",
-    "Necesito un selector de basemap con componentes"
+    "Necesito un selector de basemap con componentes",
+    "What replaces the deprecated Legend widget before 6.0?",
+    "Replace LegendViewModel in SDK 5.2",
+    "Use arcgis-layer-list-next or arcgis-table-list-next",
+    "Hide the sources menu of arcgis-search",
+    "LayerSearchSource exactMatch is deprecated, what do I use?",
+    "¿Qué reemplaza a LegendViewModel en la 5.2?",
+    "¿Cómo evito que el arcgis-expand en modo drawer bloquee el mapa?"
   ],
   "should_not_trigger": [
     "How do I add a print or bookmarks widget?",

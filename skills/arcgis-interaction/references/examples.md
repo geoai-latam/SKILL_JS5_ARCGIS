@@ -82,3 +82,54 @@ sceneView.on("click", async (event) => {
   if (response.results.length === 0) console.log("terrain at", response.ground.mapPoint);
 });
 ```
+
+---
+
+## Example 5: Box selection with the 5.2 components
+
+**Use case:** let the user drag a rectangle or lasso to select, and list what was selected.
+
+```html
+<arcgis-map basemap="osm" center="-74.08,4.6" zoom="11">
+  <arcgis-selection-toolbar slot="top-right"></arcgis-selection-toolbar>
+  <arcgis-selection-list slot="bottom-left"></arcgis-selection-list>
+</arcgis-map>
+```
+
+```typescript
+import "@arcgis/map-components/components/arcgis-selection-toolbar";
+import "@arcgis/map-components/components/arcgis-selection-list";
+
+const toolbar = document.querySelector("arcgis-selection-toolbar")!;
+toolbar.addEventListener("arcgisComplete", (event) => {
+  if (!event.detail.aborted) console.log(event.detail.toolName, event.detail.selection);
+});
+await toolbar.componentOnReady();
+await toolbar.activateTool("rectangle"); // or "lasso", "polygon", "point"
+```
+
+**Notes:**
+
+- Both components use the view's `selectionManager` (measured: same object), so a selection made in code with
+  `view.selectionManager.replace(layer, ids)` shows up in the list too.
+- `sources` defaults to the map's selectable layers; set it to limit what can be selected.
+
+---
+
+## Example 6: Everything inside a screen rectangle, without a UI
+
+**Use case:** a custom "select in box" from two screen corners.
+
+```typescript
+const rect = { x: 100, y: 80, width: 200, height: 120 }; // ScreenRect (5.1)
+const { results } = await view.hitTest(rect, { include: [myLayer], excludeLabels: true });
+const graphics = results.flatMap((r) => (r.type === "graphic" ? [r.graphic] : []));
+
+const lasso = [{ x: 100, y: 80 }, { x: 300, y: 90 }, { x: 200, y: 220 }]; // ScreenPolygon (5.2)
+const inLasso = (await view.hitTest(lasso, { include: [myLayer] })).results.length;
+```
+
+**Notes:**
+
+- Measured: a rect or polygon over two features returned 2 hits; a triangle over one, 1.
+- Same attribute caveat as Example 1: only what `outFields` loaded.

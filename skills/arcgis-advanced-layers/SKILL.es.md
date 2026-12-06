@@ -2,17 +2,18 @@
 name: arcgis-advanced-layers
 description: >
   Agrega capas OGC y de servicios de mapa dinámicos con el ArcGIS Maps SDK for
-  JavaScript 5.1: WMSLayer, WMTSLayer, WFSLayer (solo WFS 2.0.0 + GeoJSON),
+  JavaScript 5.2: WMSLayer, WMTSLayer, WFSLayer (solo WFS 2.0.0 + GeoJSON),
   OGCFeatureLayer (OGC API Features), KMLLayer, MapImageLayer (con sublayers) y
-  CatalogLayer (una capa de catálogo dentro de un FeatureServer). Usa esta skill
-  cuando el usuario integre servicios OGC/terceros, el geoportal de una IDE nacional,
-  sublayers de MapServer, KML o un servicio de catálogo.
+  CatalogLayer (una capa de catálogo dentro de un FeatureServer), además de
+  GeospatialPDFLayer (5.2, beta) y fuentes .lyrx con DynamicWorkspaceLayer (5.2). Usa
+  esta skill cuando el usuario integre servicios OGC/terceros, el geoportal de una IDE
+  nacional, sublayers de MapServer, KML, un PDF georreferenciado o un servicio de catálogo.
 lang: es
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: layers
 tags:
   - wms
@@ -23,7 +24,7 @@ tags:
 requires:
   - arcgis-layers
 packages:
-  - "@arcgis/core@^5.1"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -46,7 +47,7 @@ Más allá de datos de features, el SDK consume estándares OGC, servicios de ma
 
 ```typescript
 import WMSLayer from "@arcgis/core/layers/WMSLayer.js";
-const layer = new WMSLayer({ url: "https://example/geoserver/wms", sublayers: [{ name: "topp:states" }] });
+const layer = new WMSLayer({ url: "https://demo.mapserver.org/cgi-bin/wms", sublayers: [{ name: "cities" }] });
 map.add(layer);
 ```
 
@@ -62,6 +63,8 @@ map.add(layer);
    - ArcGIS MapServer dinámico → `MapImageLayer` (alterna `sublayers`).
    - Muchos datasets en un servicio → `CatalogLayer` (desde 4.30), apuntando a un **FeatureServer**
      que contenga una capa de catálogo. Un MapServer se rechaza ("There is no Catalog Layer in the service").
+   - PDF georreferenciado (plancha topográfica, mapa de emergencia) → `GeospatialPDFLayer` (5.2, beta), con
+     `data` = la URL del PDF, un `File` o un `PortalItemData`. Se dibuja en el cliente; no pide servicio de imágenes.
    - WCS / imágenes → ver `arcgis-imagery`.
 
 **Default:** `MapImageLayer` para MapServers de ArcGIS; la clase OGC que corresponda en otro caso.
@@ -94,7 +97,7 @@ import "@arcgis/map-components/components/arcgis-map";
 `WMSLayer` renderiza imágenes del servidor; `WFSLayer` trae features vectoriales (consultables en
 cliente); `OGCFeatureLayer` lee OGC API – Features; `KMLLayer` renderiza KML/KMZ.
 
-Dos cosas fallan sin error, las dos medidas con el SDK 5.1.27:
+Dos cosas fallan sin error, las dos medidas con el SDK 5.2.12:
 
 - Un `name` de sublayer de `WMSLayer` que no está en el GetCapabilities igual resuelve `load()` con
   `loadError = null` y no dibuja nada. Carga la capa una vez **sin** `sublayers` y lee
@@ -125,6 +128,31 @@ import CatalogLayer from "@arcgis/core/layers/CatalogLayer.js";
 const catalog = new CatalogLayer({ url: "https://services3.arcgis.com/TVDq0jswpjtt1Xia/arcgis/rest/services/PNW_Forest_Fuels_Inventory_Status/FeatureServer" });
 await catalog.load();
 map.add(catalog);
+```
+
+### Concepto 4: lo que agrega 5.2 aquí
+
+- **`GeospatialPDFLayer` (beta).** Medido con 5.2.12 sobre el ejemplo público de Esri (ítem
+  `0d8613492b1e4598a5edb111f05be7fd`, 1,5 MB): con la URL `/data` del ítem cargó en unos 0,9 s, en Web Mercator,
+  con `fullExtent` y `tileInfo`. Un PDF sin georreferencia **rechaza** ("pdf does not contain supported LGIDict or
+  VP/Measure"), y también la URL del ítem sin `/data` ("Invalid PDF structure"). El archivo se descarga entero antes
+  de dibujar; los PDF con contraseña no se admiten.
+- **`DynamicWorkspaceLayer`** (`rest/layerSources/`): un `.lyrx` en un workspace registrado en el servidor, como
+  `source` de un sublayer de `MapImageLayer` o `dynamicDataSource` de un `FeatureLayer`. Pide
+  `supportsDynamicLayers` y no se puede guardar en un web map ni en un ítem del portal.
+- **`reload()` / `reloading` en `CatalogLayer` y `SubtypeGroupLayer`** (también Annotation/Dimension). Medido en el
+  catálogo PNW: `reload()` antes de `load()` resolvió `false`; con la capa cargada, `reloading` pasó a `true` y la
+  llamada resolvió `false` porque el servicio no había cambiado. `false` no es un error.
+
+```typescript
+import GeospatialPDFLayer from "@arcgis/core/layers/GeospatialPDFLayer.js";
+
+const pdf = new GeospatialPDFLayer({
+  data: "https://www.arcgis.com/sharing/rest/content/items/0d8613492b1e4598a5edb111f05be7fd/data",
+  clippedToNeatline: true, // hide margins, legend and title outside the map frame
+});
+await pdf.load(); // rejects if the PDF carries no georeferencing
+map.add(pdf);
 ```
 
 ## Pitfalls Comunes (Top 3)
@@ -181,7 +209,7 @@ new WMSLayer({ url: "https://host/wms" }); // HTTPS + CORS del servidor, o un pr
 
 | Si necesitas... | Lee |
 |---|---|
-| Firmas de capas (WMS/WFS/MapImage/Catalog) | `references/api-detail.md` |
+| Firmas de capas (WMS/WFS/MapImage/Catalog/GeospatialPDF/DynamicWorkspace) | `references/api-detail.md` |
 | Ejemplos de sublayers + OGC | `references/examples.md` |
 | Más pitfalls (5+ extendidos) | `references/pitfalls.md` |
 
@@ -196,8 +224,16 @@ new WMSLayer({ url: "https://host/wms" }); // HTTPS + CORS del servidor, o un pr
 - [WMSLayer](https://developers.arcgis.com/javascript/latest/sample-code/layers-wms/)
 - [MapImageLayer sublayers](https://developers.arcgis.com/javascript/latest/sample-code/layers-mapimagelayer-sublayers/)
 - [CatalogLayer](https://developers.arcgis.com/javascript/latest/sample-code/layers-cataloglayer/)
+- [GeospatialPDFLayer](https://developers.arcgis.com/javascript/latest/sample-code/layers-geospatialpdf/)
 
 ## Changelog
+
+- **0.3.0** (2026-12-06): SDK 5.2. Nuevo Concepto 4: `GeospatialPDFLayer` (beta; medida la carga del PDF público de
+  Esri y las dos formas en que rechaza: sin georreferencia y con la URL del ítem sin `/data`), `DynamicWorkspaceLayer`
+  (fuente `.lyrx` de un sublayer; se revisó el JSON que serializa, no hay servidor público para correrlo) y `reload()`
+  en `CatalogLayer` (medido: `false` antes de cargar y cuando nada cambió). El inicio rápido apuntaba a un host de
+  relleno; ahora usa el demo de MapServer. Todas las medidas de 5.1 se repitieron en 5.2.12 con los mismos
+  resultados (MapServer rechazado, 2 de 4 sublayers, nombre WMS equivocado en silencio, 12 686 ciudades WFS, 20 lagos).
 
 - **0.2.0** (2026-10-27): SDK 5.1. `CatalogLayer` es de 4.30 y necesita un FeatureServer (un MapServer se
   rechaza, medido); uso de footprint y grupo dinámico; requisito de WFS 2.0.0 + GeoJSON; nombre WMS

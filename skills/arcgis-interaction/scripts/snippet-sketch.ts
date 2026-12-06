@@ -1,4 +1,4 @@
-// snippet-sketch.ts — draw geometries with SketchViewModel (SDK 5.1). Smoke-tested.
+// snippet-sketch.ts — draw geometries with SketchViewModel (SDK 5.2). Smoke-tested.
 import SketchViewModel from "@arcgis/core/widgets/Sketch/SketchViewModel.js";
 import GraphicsLayer from "@arcgis/core/layers/GraphicsLayer.js";
 import type MapView from "@arcgis/core/views/MapView.js";

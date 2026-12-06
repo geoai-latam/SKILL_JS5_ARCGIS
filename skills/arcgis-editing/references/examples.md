@@ -60,3 +60,28 @@ r.updateFeatureResults.forEach((res) => { if (res.error) console.error(res.error
 - `arcgis-editor` replaces the deprecated `Editor` widget.
 - It reads editable layers from the bound map.
 - Nested in the map, place it with `slot`; a `position` attribute is ignored (measured in `arcgis-widgets-advanced`).
+
+---
+
+## Example 4: Open the editor's create form with a prefilled feature (5.2)
+
+**Use case:** a "report here" button that starts a new inspection at a known place with defaults filled in.
+
+```typescript
+import Graphic from "@arcgis/core/Graphic.js";
+import Point from "@arcgis/core/geometry/Point.js";
+
+const editor = document.querySelector("arcgis-editor")!;
+await editor.componentOnReady();
+const initialFeature = new Graphic({
+  geometry: new Point({ longitude: -74.0, latitude: 4.7 }),
+  attributes: { STATUS: "open" },
+  layer, // the editable FeatureLayer
+});
+await editor.startCreateFeaturesWorkflowAtFeatureEdit({ initialFeature });
+```
+
+**Notes:**
+
+- Measured with 5.2.12: the editor entered `activeWorkflow.type === "create-features"` with its form open.
+- The user still saves it from the form; nothing is written until then.

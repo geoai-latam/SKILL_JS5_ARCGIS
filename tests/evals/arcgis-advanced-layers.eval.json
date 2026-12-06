@@ -7,7 +7,12 @@
     "What is CatalogLayer and how do I use it?",
     "How do I display a KML file on the map?",
     "¿Cómo agrego una capa WMS de un servicio OGC?",
-    "Necesito mostrar sublayers de un MapServer dinámico"
+    "Necesito mostrar sublayers de un MapServer dinámico",
+    "How do I display a georeferenced PDF (topographic sheet) on my map?",
+    "Use a .lyrx layer file registered on ArcGIS Server as a MapImageLayer sublayer source",
+    "Refresh a CatalogLayer's schema after the service changed",
+    "¿Cómo cargo un PDF georreferenciado como capa en el mapa?",
+    "Necesito usar un archivo .lyrx de un workspace registrado en el servidor"
   ],
   "should_not_trigger": [
     "Add a hosted FeatureLayer and query it",

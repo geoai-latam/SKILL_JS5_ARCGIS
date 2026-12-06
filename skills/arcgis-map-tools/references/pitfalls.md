@@ -1,26 +1,28 @@
 # Extended Pitfalls: Map Tools
 
 > Extends the Top 3 in SKILL.md. Format: Anti-pattern / Correct / Impact / Diagnosis.
-> Measured with 5.1.27 in `tests/runtime/casos/arcgis-map-tools.ts`.
+> Measured with 5.2.12 in `tests/runtime/casos/arcgis-map-tools.ts`.
 
 ## Pitfall 1: A map with no basemap and no layers
 
 ### Anti-pattern
 
 ```html
-<arcgis-map center="-74.08,4.6" zoom="12"><arcgis-measurement></arcgis-measurement></arcgis-map>
+<arcgis-map center="-74.08,4.6" zoom="12"><arcgis-distance-measurement-2d></arcgis-distance-measurement-2d></arcgis-map>
 ```
 
 ### Correct
 
 ```html
-<arcgis-map basemap="osm" center="-74.08,4.6" zoom="12"><arcgis-measurement></arcgis-measurement></arcgis-map>
+<arcgis-map basemap="osm" center="-74.08,4.6" zoom="12">
+  <arcgis-distance-measurement-2d></arcgis-distance-measurement-2d>
+</arcgis-map>
 ```
 
 ### Impact
 
-Measured: `viewOnReady()` never resolved (40 s), so no tool came up. The view needs a spatial reference from a
-basemap or a layer. `arcgis-sketch` alone escaped this because it adds its own layer.
+Measured with 5.1.27 (not re-measured in 5.2): `viewOnReady()` never resolved (40 s), so no tool came up. The view
+needs a spatial reference from a basemap or a layer. `arcgis-sketch` alone escaped this because it adds its own layer.
 
 ### Diagnosis
 
@@ -53,51 +55,56 @@ Values that jump by a factor of 1000; set `unit` (and `hide-unit-select` if it m
 
 ---
 
-## Pitfall 3: Picking a tool `arcgis-measurement` does not have in this view
+## Pitfall 3: Expecting sketch drawings to persist
 
 ### Anti-pattern
 
 ```typescript
-measurement.activeTool = "direct-line"; // in a 2D map
+sketch.addEventListener("arcgisCreate", () => { /* nothing: assume the sketch saved it */ });
 ```
 
 ### Correct
 
 ```typescript
-measurement.activeTool = measurement.view?.type === "3d" ? "direct-line" : "distance";
+sketch.addEventListener("arcgisCreate", (e) => {
+  if (e.detail.state === "complete") void parcels.applyEdits({ addFeatures: [e.detail.graphic!] });
+});
 ```
 
 ### Impact
 
-Measured: accepted silently, `activeWidget` stayed `null`, no tool on screen.
+Measured: the shapes live in the client-side "Sketch Layer" (`GraphicsLayer`); they vanish on reload.
 
 ### Diagnosis
 
-An empty measurement panel; check `activeWidget`.
+Drawings gone after a refresh; nothing reached the service.
 
 ---
 
-## Pitfall 4: Not clearing tool graphics
+## Pitfall 4: `view.options` with a component that did not opt in
 
 ### Anti-pattern
 
 ```typescript
-measurement.remove(); // not measured: the tool may leave its graphics behind
+viewElement.view.options.snapping.enabled = true; // sketch.useViewOptions is still false
 ```
 
 ### Correct
 
 ```typescript
-await measurement.clear(); // back to activeTool null, state "disabled" (measured)
+viewElement.view.options.snapping.enabled = true;
+sketch.useViewOptions = true; // beta; takes effect at the next create/update
 ```
 
 ### Impact
 
-Stale lines and labels left on the map.
+Measured with 5.2.12: `useViewOptions` defaults to `false`, so the sketch keeps reading its own `snappingOptions`
+(`enabled: false`). Units are the exception: measurement components inherit `view.options.displayUnits` without
+opting in. The 2D measurement components ignore `view.options.snapping` (known limit in the `.d.ts`).
 
 ### Diagnosis
 
-Leftover measurement graphics; call `clear()` before hiding the tool.
+Settings on the view that some tools follow and others do not; check `useViewOptions` on each.
 
 ---
 
