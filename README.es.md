@@ -44,7 +44,7 @@ servidor MCP de documentación de Esri, el MCP de Location Services (beta), las 
   snippets también compilan.
 - **Que corra.** Cada skill tiene un caso de runtime en `tests/runtime/casos/` que ejecuta lo que la skill afirma en
   Chromium, contra servicios públicos de Esri, y lee el resultado (los píxeles, en las de visualización). Cada
-  «Medido con …» se volvió a medir en 5.2.12. RUNTIME_ES
+  «Medido con …» se volvió a medir en 5.2.12. La corrida completa en 5.2.12 (38 casos): **497 chequeos pasan**; el único que falla lo hace a propósito (muestra un getter que lanza).
 - **Que no sea relleno.** Los pitfalls que ya no pasan en 5.2 se quitaron; los fallos silenciosos que aparecieron se
   agregaron con su medida.
 

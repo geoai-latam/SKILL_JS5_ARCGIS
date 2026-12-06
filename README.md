@@ -43,7 +43,7 @@ and three were added: `arcgis-migration-5x` (4.x/5.0/5.1 → 5.2 and the road to
   The 71 snippets compile as well.
 - **It runs.** Each skill has a runtime case in `tests/runtime/casos/` that executes what the skill claims in
   Chromium, against public Esri services, and reads the result (pixels, for the visualization skills). Every
-  "Measured with …" claim was re-measured on 5.2.12. RUNTIME_EN
+  "Measured with …" claim was re-measured on 5.2.12. The full run on 5.2.12 (38 cases): **497 checks pass**; the one that fails does so on purpose (it shows a getter that throws).
 - **It is not filler.** Pitfalls that no longer happen in 5.2 were removed; the silent failures found were added
   with their measurement.
 

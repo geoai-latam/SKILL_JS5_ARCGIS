@@ -129,3 +129,38 @@ contra el archivo público del sample de Esri y contra archivos generados. Se re
 lo que más valió fueron los fallos silenciosos. Sin `spatialReference` la geometría sale `null`, el tope de 8000
 filas no prende `exceededTransferLimit` y un archivo sin codificación carga como tabla. El registro está en
 [`README.md`](./README.md), en la sección 36.
+
+## SDK 5.2 (v2.0.0, 2026-12-06)
+
+Todas las skills pasaron a ArcGIS Maps SDK for JavaScript 5.2.12 (Calcite 5.2.2) y se agregaron tres:
+`arcgis-migration-5x`, `arcgis-ai-dev-tooling` y `arcgis-calcite`. Son 39 skills más `hello-world`. El inventario
+de cambios de 5.1 a 5.2 (lo que rompe, lo deprecado, lo nuevo, las betas, el plan de 6.0 y lo que se midió y las
+notas no dicen) está en [`cambios-sdk-5.2.md`](./cambios-sdk-5.2.md). El registro por skill está en
+[`5.2/`](./5.2/).
+
+El resultado:
+
+- **Bloques de código:** 1274 compilan contra los tipos de 5.2.12, con 0 errores y 0 APIs deprecadas. Los bloques
+  marcados ❌ quedan exentos a propósito.
+- **Snippets:** compilan los 71.
+- **Pruebas unitarias:** 22/22.
+- **Estructura:** 0 errores en validate-skills, frontmatter y sincronía bilingüe. Quedan 40 avisos: las URLs de los
+  samples no se comprueban.
+- **Runtime:** la corrida completa en Chromium, con TZ=America/Bogota, de 38 casos dio **497 chequeos en verde y 1
+  rojo**. El rojo es intencional: el caso de `arcgis-core-utilities` muestra un getter que lanza.
+- **Barrido de prosa y HTML:** ninguna API quitada o deprecada en 5.2 se enseña como la forma correcta.
+
+Lo que más pesó fue lo mismo que en 5.1: lo que el SDK hace sin avisar. Algunos ejemplos:
+
+- `arcgis-time-bar` no toma el rango de la capa y no muestra botones si no se le piden.
+- Con `maxUrlLength: 0`, un geoprocesamiento grande falla con un `Failed to fetch` sin código.
+- `MCPToolProvider`, `WebMCPToolProvider` y los componentes `arcgis-assistant-observation-*` son `@internal` en
+  5.2.12, aunque las notas los anuncian.
+
+Se revisaron también los recursos de IA que publica Esri: las skills oficiales (Esri/esri-developer-agent-skills),
+el servidor MCP de documentación y el MCP de Location Services (beta). Lo que faltaba quedó en
+`arcgis-ai-dev-tooling`. El servidor de documentación nombra `url` al parámetro de `fetch_esri_developer_doc`,
+aunque la skill de Esri lo llama `page_url`.
+
+Lo que no se pudo medir sigue siendo lo que pide sesión o API key: respuestas de LLM, utility network, knowledge
+graph, print y el MCP de Location Services.

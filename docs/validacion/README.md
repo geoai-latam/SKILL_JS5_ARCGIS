@@ -3,6 +3,9 @@
 Rama `actualizacion-5.1`, empezada el 2026-10-27. Nada de esto se publicó ni se empujó:
 abrir el repo lo decide Sebastián.
 
+> **SDK 5.2 (2026-12-06):** este registro es el de 5.1. El de 5.2 está en [`5.2/`](./5.2/), un archivo por skill, y
+> el resumen en la sección «SDK 5.2» de [`INFORME.md`](./INFORME.md).
+
 ## Cómo se juzga cada skill
 
 Tres preguntas, con evidencia, no con impresión:
