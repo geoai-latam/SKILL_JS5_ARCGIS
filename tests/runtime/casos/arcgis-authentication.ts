@@ -1,6 +1,8 @@
 import esriConfig from "@arcgis/core/config.js";
 import IdentityManager from "@arcgis/core/identity/IdentityManager.js";
 import OAuthInfo from "@arcgis/core/identity/OAuthInfo.js";
+import ServerInfo from "@arcgis/core/identity/ServerInfo.js";
+import esriRequest from "@arcgis/core/request.js";
 import PointCloudLayer from "@arcgis/core/layers/PointCloudLayer.js";
 import * as locator from "@arcgis/core/rest/locator.js";
 import { intento } from "./_util.ts";
@@ -34,6 +36,27 @@ export async function run() {
     await intento("Geocodificar con una API key (legacy AAPK) inválida", async () => {
       esriConfig.apiKey = "AAPK0000000000000000000000000000";
       return locator.addressToLocations(GEOCODE, { address: { SingleLine: "Bogotá" }, maxLocations: 1 }).then((r) => `responde: ${r.length}`, (e: Error) => `rechaza: ${e.message} · details=${JSON.stringify((e as any).details?.messages ?? (e as any).details?.httpStatus)}`);
+    }),
+    // 5.2: ServerInfo.owningSystemUrl, the portal that manages identity for a server.
+    await intento("5.2: ServerInfo.owningSystemUrl (servidor federado de ArcGIS Online vs. servidor suelto)", async () => {
+      const desde = async (u: string) => ServerInfo.fromJSON((await esriRequest(`${u}/rest/info`, { query: { f: "json" } })).data).owningSystemUrl;
+      const online = await desde("https://services.arcgis.com/V6ZHFr6zdgNZuVG0/arcgis");
+      const suelto = await desde("https://sampleserver6.arcgisonline.com/arcgis");
+      const registrado = IdentityManager.findServerInfo(SEGURA);
+      return `services.arcgis.com: ${online} · sampleserver6 (10.9.1): ${suelto} · findServerInfo(capa segura de tiles.arcgis.com) tras el diálogo: ${registrado ? `server=${registrado.server} owningSystemUrl=${registrado.owningSystemUrl}` : "ninguno"}`;
+    }),
+    await intento("Orden de resolución: apiKeys.scopes vs apiKey global (token que sale en la petición)", async () => {
+      const enviados: string[] = [];
+      esriConfig.request.interceptors = [{ urls: GEOCODE, before: (p) => { enviados.push(String((p.requestOptions.query as Record<string, unknown> | undefined)?.token ?? "sin token")); } }];
+      esriConfig.apiKey = "GLOBAL_KEY";
+      esriConfig.apiKeys.scopes = [{ token: "SCOPED_KEY", urls: [GEOCODE] }];
+      const pedir = () => locator.addressToLocations(GEOCODE, { address: { SingleLine: "Bogotá" }, maxLocations: 1 }).then(() => "ok", (e: Error) => e.message);
+      const r1 = await pedir();
+      esriConfig.apiKeys.scopes = [{ token: "SCOPED_KEY", urls: ["https://otro.example.com/"] }];
+      const r2 = await pedir();
+      esriConfig.request.interceptors = [];
+      esriConfig.apiKeys.scopes = [];
+      return `con scope para el geocoder: token=${enviados[0]} (${r1}) · con scope para otra URL: token=${enviados[1]} (${r2})`;
     }),
   ];
 }
