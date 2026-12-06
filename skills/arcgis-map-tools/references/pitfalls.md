@@ -21,7 +21,8 @@
 
 ### Impact
 
-Measured with 5.1.27 (not re-measured in 5.2): `viewOnReady()` never resolved (40 s), so no tool came up. The view
+Measured with 5.2.12: `viewOnReady()` was still pending after 15 s (40 s in 5.1.27) and the measurement tool stayed
+`state: "disabled"`. The view
 needs a spatial reference from a basemap or a layer. `arcgis-sketch` alone escaped this because it adds its own layer.
 
 ### Diagnosis

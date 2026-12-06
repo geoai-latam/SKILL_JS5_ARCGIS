@@ -122,7 +122,9 @@ hit point in `response.ground.mapPoint`. So filtering 3D results with `include` 
 
 ### Concept 3: SketchViewModel
 
-`SketchViewModel({ view, layer })` draws into a `GraphicsLayer`. `create(tool)` returns a **Promise** in 5.x.
+`SketchViewModel({ view, layer })` draws into a `GraphicsLayer`. `create(tool)` returns a **Promise** in 5.x;
+await it before input arrives: measured in 5.2.12, a click sent right after an un-awaited `create("point")` was
+lost (no events, 0 graphics), and after `await` it drew 1 point.
 Measured event states: a point gives `start, complete`; a polygon `start, active` (once per vertex and cursor
 move), then `complete`. Calling `create()` again mid-drawing **cancels** the first (`polygon:cancel`) and starts the
 new tool; nothing stacks. `arcgis-sketch` defaults to `creationMode: "continuous"`, so after one shape the tool

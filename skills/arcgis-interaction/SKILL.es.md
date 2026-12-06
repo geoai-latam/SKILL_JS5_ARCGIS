@@ -126,7 +126,9 @@ punto en `response.ground.mapPoint`. Filtrar en 3D con `include` sirve para las 
 
 ### Concepto 3: SketchViewModel
 
-`SketchViewModel({ view, layer })` dibuja en una `GraphicsLayer`. En 5.x `create(tool)` devuelve una **Promise**.
+`SketchViewModel({ view, layer })` dibuja en una `GraphicsLayer`. En 5.x `create(tool)` devuelve una **Promise**;
+espérala antes de que llegue la entrada: medido en 5.2.12, un clic enviado justo después de un `create("point")` sin
+`await` se perdió (sin eventos, 0 gráficos), y con `await` dibujó 1 punto.
 Estados medidos: un punto da `start, complete`; un polígono `start, active` (una vez por vértice y por movimiento
 del cursor) y luego `complete`. Llamar `create()` otra vez a mitad del dibujo **cancela** el primero
 (`polygon:cancel`) y arranca la nueva herramienta; nada se apila. `arcgis-sketch` trae por defecto

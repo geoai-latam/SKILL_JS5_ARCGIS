@@ -248,3 +248,19 @@ La CDN `https://js.arcgis.com/5.2/` sirve la 5.2.12.
   - `takeScreenshot()` existe en `LinkChartView` pero no en el componente;
   - un `WebLinkChart` vacío deja `viewOnReady()` pendiente sin error.
 - La galería de basemaps pasó de 31 a 35 basemaps.
+- Un import sobrante de `arcgis-measurement` rompe el escaneo de dependencias de Vite para toda la app, no solo para
+  esa página ("504 Outdated Optimize Dep").
+- `popupDisabled` no impide `arcgis-map.openPopup()`: el popup se abre igual.
+- `fetchPopupFeatures` del componente devuelve una Promise, mientras que la del view devuelve el generador directo.
+  `hitTestResolver` queda pendiente hasta que algo recorre el generador.
+- `arcgis-sketch.addGraphic()` no crea un paso de deshacer (`canUndo` sigue en `false`).
+- `SketchViewModel` usa por defecto las herramientas de creación viejas (`isUsingLegacyCreateTools=true`); en cambio
+  `arcgis-sketch` trae `useLegacyCreateTools=false`.
+- Un clic que llega antes de que resuelva la Promise de `create()` se pierde sin aviso.
+- El `formViewModel` del editor es un `BatchAttributeFormViewModel`, incluso en el flujo de creación.
+- Los componentes de medición toman `view.options.displayUnits` aunque no tengan `useViewOptions`.
+- `arcgis-exploratory-analysis` deja un análisis por cada hijo en `view.analyses`.
+- `Arcade` reporta la versión 1.36 en 5.2.12, igual que en 5.1.27, mientras que las notas hablan de 1.39. Las
+  etiquetas con formato (`<BOL>`, `<CLR>`) sí se dibujan: medido por píxel.
+- En un mapa sin basemap y sin capas, `viewOnReady()` seguía pendiente a los 15 s y la herramienta de medición quedaba
+  deshabilitada.
