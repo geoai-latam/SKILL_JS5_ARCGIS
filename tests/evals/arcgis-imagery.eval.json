@@ -7,7 +7,13 @@
     "How do I set a mosaic rule on an image service?",
     "Display a hillshade from an elevation image service",
     "¿Cómo aplico una raster function NDVI a imágenes?",
-    "Necesito mostrar imágenes satelitales con procesamiento al vuelo"
+    "Necesito mostrar imágenes satelitales con procesamiento al vuelo",
+    "Get band covariances from computeStatisticsHistograms on an ImageryLayer",
+    "Show a specific oriented image by object id in the oriented imagery viewer",
+    "Make the video player map follow only the sensor, not the frame",
+    "¿Cómo leo las covarianzas por banda de una ImageryLayer en la 5.2?",
+    "¿Qué cambió en arcgis-oriented-imagery-viewer en la 5.2?",
+    "Las covarianzas de computeStatisticsHistograms salen todas en cero"
   ],
   "should_not_trigger": [
     "Add a FeatureLayer and query it",

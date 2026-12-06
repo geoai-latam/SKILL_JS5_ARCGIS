@@ -1,12 +1,13 @@
 # Agent Guide: arcgis-knowledge-graphs
 
-Quick-reference for knowledge graphs (SDK 5.1). Read before querying a graph.
+Quick-reference for knowledge graphs (SDK 5.2). Read before querying a graph.
 
 ## Quick Decision Tree
 
 1. **Connect?** → auth first, then `knowledgeGraphService.fetchKnowledgeGraph(url)`.
 2. **Query?** → `executeQueryStreaming(graph, new GraphQueryStreaming({ openCypherQuery, bindParameters }))`.
-3. **Map?** → `KnowledgeGraphLayer`; **relationships?** → `LinkChartLayer` + `arcgis-link-chart`.
+3. **Map?** → `KnowledgeGraphLayer`; **relationships?** → `LinkChartLayer` + `arcgis-link-chart` (5.2: focus region,
+   `popupElement`, `view.takeScreenshot()`).
 
 ## Setup Checklist
 
@@ -19,7 +20,7 @@ Quick-reference for knowledge graphs (SDK 5.1). Read before querying a graph.
 ## Anti-patterns (one-liner reminders)
 
 - ❌ `entity.geometry` (does not exist).
-- ❌ Plain `{ openCypherQuery }` object (does not compile in 5.1).
+- ❌ Plain `{ openCypherQuery }` object (does not compile in 5.2).
 - ❌ `executeQuery` for large sets (capped at `maxRecordCount`).
 - ❌ `graph.id` (no such member).
 

@@ -1,19 +1,20 @@
 ---
 name: arcgis-knowledge-graphs
 description: >
-  Query ArcGIS Knowledge graphs with the ArcGIS Maps SDK for JavaScript 5.1:
+  Query ArcGIS Knowledge graphs with the ArcGIS Maps SDK for JavaScript 5.2:
   fetchKnowledgeGraph for the data model, executeQueryStreaming with GraphQuery
   instances and bindParameters (openCypher), reading rows from the stream,
   geometry inside entity properties, and showing results with KnowledgeGraphLayer,
-  LinkChartLayer and arcgis-link-chart. Use this skill whenever the user connects
-  to a knowledge graph, runs a graph query, or explores entities and their
-  relationships.
+  LinkChartLayer and arcgis-link-chart (5.2: focus region, popupElement instead of
+  the deprecated popup, screenshots through its view). Use this skill whenever the
+  user connects to a knowledge graph, runs a graph query, or explores entities
+  and their relationships.
 lang: en
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: specialized
 tags:
   - knowledge-graph
@@ -24,7 +25,7 @@ tags:
 requires:
   - arcgis-authentication
 packages:
-  - "@arcgis/core@^5.1"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -44,8 +45,8 @@ A knowledge graph stores entities and relationships; you query it with Esri's op
 - **What it does NOT cover:** feature layers (see `arcgis-layers`) or auth setup (see `arcgis-authentication`).
 
 > Validation note: every public sample graph asks for a token, and the validation never signs in, so queries were
-> **not** run against a live graph. What is measured is marked as measured; the rest comes from the 5.1 typings and
-> docs.
+> **not** run against a live graph. What is measured is marked as measured; the rest comes from the 5.2 typings and
+> docs. 5.2 changes nothing in the knowledge graph service API; the changes are in the link chart component.
 
 ## Quick Start
 
@@ -100,7 +101,7 @@ const kg = await $arcgis.import("@arcgis/core/rest/knowledgeGraphService.js");
 
 ```typescript
 import "@arcgis/map-components/components/arcgis-map";
-import "@arcgis/map-components/components/arcgis-link-chart"; // registered in 5.1 (measured)
+import "@arcgis/map-components/components/arcgis-link-chart"; // registered in 5.2 (measured)
 ```
 
 ## Key Concepts
@@ -110,15 +111,15 @@ import "@arcgis/map-components/components/arcgis-link-chart"; // registered in 5
 `fetchKnowledgeGraph(url)` returns a `KnowledgeGraph` with `url`, `dataModel` (entity and relationship types, their
 properties, the spatial reference) and `serviceDefinition` (including `maxRecordCount`). Type and property names in
 your openCypher must match the data model exactly. It has no `id`; the old example that logged `graph.id` does not
-compile in 5.1.
+compile in 5.2.
 
 ### Concept 2: Streaming queries with bind parameters
 
-`executeQueryStreaming` returns `resultRowsStream`, a `ReadableStream` whose chunks are arrays of rows. Per the 5.1
+`executeQueryStreaming` returns `resultRowsStream`, a `ReadableStream` whose chunks are arrays of rows. Per the 5.2
 docs it returns **all** matches, past `maxRecordCount`, while `executeQuery` stops at that cap. Values go in
 `bindParameters` (`$name` in the query): strings, lists of ids, and geometries (measured: a `Polygon` is kept as a
 geometry for `esri.graph.ST_Intersects($zona, s.shape)`), never concatenated into the query string. Pass a class
-instance: the 5.1 typings reject a plain `{ openCypherQuery }` object for `executeQuery`.
+instance: the 5.2 typings reject a plain `{ openCypherQuery }` object for `executeQuery`.
 
 ### Concept 3: Entities, relationships, geometry
 
@@ -126,6 +127,16 @@ Each row item is an `Entity`, `Relationship`, `Path` or a plain value. An entity
 `properties`; **the geometry is one of the properties** (measured: `"geometry" in entity === false`; the point was in
 `entity.properties.shape`). The property name comes from the data model: the one whose `fieldType` is
 `"esriFieldTypeGeometry"`.
+
+### Concept 4: The link chart component in 5.2
+
+`arcgis-link-chart` gains a focus region for keyboard users: `focus-region-visible`, `focus-region-shortcut-enabled`
+(Shift + Alt/Option + O), the read-only `focusRegion` rectangle, and the `arcgisViewFocusRegionSelect` event.
+`popup` is deprecated in favor of `popupElement` (the beta `arcgis-popup`, on with `popup-component-enabled`), and
+`options` is beta. `takeScreenshot()` moved from `MapView` to their shared 2D base in 5.2, so `LinkChartView` has
+it; the component itself does not: call `linkChartEl.view.takeScreenshot()`. Measured with 5.2.12:
+`LinkChartView.prototype.takeScreenshot` is a function, `typeof linkChartEl.takeScreenshot` is `"undefined"`, and
+`focusRegionVisible` is `false` and `focusRegion` `null` by default.
 
 ## Common Pitfalls (Top 3)
 
@@ -187,8 +198,8 @@ await knowledgeGraphService.executeQueryStreaming(graph, new GraphQueryStreaming
 
 | If you need... | Read |
 |---|---|
-| knowledgeGraphService signatures | `references/api-detail.md` |
-| Query + visualization examples | `references/examples.md` |
+| knowledgeGraphService signatures, link chart 5.2 members | `references/api-detail.md` |
+| Query, visualization and focus region examples | `references/examples.md` |
 | More pitfalls (5+ extended) | `references/pitfalls.md` |
 
 ## Related Skills
@@ -204,6 +215,13 @@ await knowledgeGraphService.executeQueryStreaming(graph, new GraphQueryStreaming
 
 ## Changelog
 
+- **0.3.0** (2026-12-06): SDK 5.2, still partial: public graphs need a token and the validation never signs in.
+  Re-ran `tests/runtime/casos/arcgis-knowledge-graphs.ts` on 5.2.12 (9/9); the 5.1 values held (`fetchKnowledgeGraph`
+  pending 15 s behind the sign-in dialog, `AbortError` through `KnowledgeGraphLayer.load({ signal })`, geometry in
+  `properties.shape`). The knowledge graph service API did not change in 5.2. Added the link chart 5.2 changes: focus
+  region (measured defaults: not visible, `focusRegion` `null`), `popup` deprecated for `popupElement`, beta
+  `options`, and screenshots through `view.takeScreenshot()` (measured: on `LinkChartView`, not on the component). An
+  empty `WebLinkChart` with no graph never resolved `viewOnReady()` in 15 s (measured), so no screenshot was taken.
 - **0.2.0** (2026-10-27): SDK 5.1, partial validation: public graphs need a token and the validation never signs
   in. Measured in `tests/runtime/casos/arcgis-knowledge-graphs.ts`: entity geometry lives in `properties`, not
   `entity.geometry` (the old pitfall 2 code returned nothing); a secured graph leaves `fetchKnowledgeGraph` pending

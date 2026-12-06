@@ -7,6 +7,7 @@ Quick-reference for tabular/attribute UIs on SDK 5.2. Read before building table
 1. **Many rows, spreadsheet view?** → `arcgis-feature-table` with `reference-element` pointing at the map.
 2. **Edit one feature's attributes?** → `arcgis-feature-form` with `layer` + `feature`; save in `arcgisSubmit`.
 3. **Related table records?** → `RelationshipQuery` + `queryRelatedFeatures`, id from `layer.relationships`.
+4. **Choices computed by Arcade (5.2)?** → `DynamicChoiceInput` + an `ExpressionInfo` returning `{ choices }`.
 
 ## Setup Checklist
 
@@ -23,6 +24,8 @@ Quick-reference for tabular/attribute UIs on SDK 5.2. Read before building table
 - ❌ `editingEnabled = true` on a read-only service (accepted silently).
 - ❌ The deprecated `FeatureTable`/`FeatureForm` widgets in new apps.
 - ❌ `await layer.load()` "so columns appear": the table loads the layer itself.
+- ❌ `import … from "@arcgis/core/form/elements.js"`: deprecated aggregator in 5.2, import each class.
+- ❌ Reading the table's `size` right after changing its `definitionExpression` (it reads 0 while re-querying).
 
 ## Files in This Skill
 

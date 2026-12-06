@@ -43,7 +43,8 @@ Time-aware layers filter to the view's `timeExtent`; the time bar moves that win
 - **Problem it solves:** showing how data changes over time.
 - **Who it serves:** developers building temporal dashboards and playback.
 - **Pattern it teaches:** `arcgis-time-bar` → `view.timeExtent` → time-aware layers, with the range set explicitly.
-- **What it does NOT cover:** the layers themselves (see `arcgis-layers`) or 3D weather (see `arcgis-scene-environment`).
+- **What it does NOT cover:** the layers themselves (see `arcgis-layers`) or 3D weather (see
+  `arcgis-scene-environment`).
 
 > ⚠️ 5.2 deprecates `arcgis-time-slider` (and `TimeSliderViewModel`); the `TimeSlider` widget was deprecated in 5.0.
 > Use `arcgis-time-bar`, new in 5.2, with an `arcgis-time-bar-slider` in its `time-extent` slot.
@@ -210,7 +211,8 @@ showed 0 of 1 January records; `Date.UTC` and `new Date("2020-01-01")` showed 1 
 
 ## Reference Samples
 
-- [Time Bar component](https://developers.arcgis.com/javascript/latest/references/map-components/components/arcgis-time-bar/)
+- [Time Bar
+  component](https://developers.arcgis.com/javascript/latest/references/map-components/components/arcgis-time-bar/)
 - [Time visualization](https://developers.arcgis.com/javascript/latest/sample-code/visualization-update-data/)
 
 ## Changelog

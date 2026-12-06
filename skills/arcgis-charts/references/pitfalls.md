@@ -7,7 +7,7 @@
 ### Anti-pattern
 
 ```typescript
-// ❌ Anti-pattern: both fail in 5.1 (index deprecated, ".js" not in the export map)
+// ❌ Anti-pattern: ".js" is not in the export map (5.1 and 5.2.12); the package index is deprecated
 import { createModel } from "@arcgis/charts-components/model/shared/setup-utils.js";
 ```
 
@@ -19,8 +19,9 @@ import { createModel } from "@arcgis/charts-components/model/shared/setup-utils"
 
 ### Impact
 
-Vite stops with "Missing specifier" for the `.js` path (measured with 5.1.27); the package-index
-import works today and disappears in 6.0.
+Vite stops with "Missing specifier" for the `.js` path (measured with 5.1.27; the 5.2.12 export map
+still lists only `./model/shared/setup-utils`); the package-index import works today and
+disappears in 6.0.
 
 ### Diagnosis
 

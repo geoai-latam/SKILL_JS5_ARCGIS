@@ -219,7 +219,8 @@ nada y muestra `NaN`.
 ## Samples de Referencia
 
 - [Print component](https://developers.arcgis.com/javascript/latest/sample-code/widgets-print/)
-- [Elevation Profile component](https://developers.arcgis.com/javascript/latest/references/map-components/components/arcgis-elevation-profile/)
+- [Elevation Profile
+  component](https://developers.arcgis.com/javascript/latest/references/map-components/components/arcgis-elevation-profile/)
 
 ## Changelog
 

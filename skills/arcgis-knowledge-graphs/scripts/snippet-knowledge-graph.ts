@@ -1,4 +1,4 @@
-// snippet-knowledge-graph.ts — connect and stream a bound query (SDK 5.1). Smoke-tested.
+// snippet-knowledge-graph.ts — connect and stream a bound query (SDK 5.2; the service API is unchanged from 5.1). Smoke-tested.
 import * as knowledgeGraphService from "@arcgis/core/rest/knowledgeGraphService.js";
 import GraphQueryStreaming from "@arcgis/core/rest/knowledgeGraph/GraphQueryStreaming.js";
 

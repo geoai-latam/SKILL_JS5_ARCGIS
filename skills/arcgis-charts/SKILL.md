@@ -1,17 +1,19 @@
 ---
 name: arcgis-charts
 description: >
-  Add data charts to a mapping app with the ArcGIS Maps SDK for JavaScript 5.1
+  Add data charts to a mapping app with the ArcGIS Maps SDK for JavaScript 5.2
   charts components: the arcgis-chart element driven by a model from createModel()
-  (bar, line, pie, scatterplot, histogram, box plot, gauge, heat), bound to a
-  FeatureLayer or imagery, time series, and map-chart selection sync. Use this skill whenever the user visualizes feature
-  attributes as a chart or links a chart to the map.
+  (bar, line, pie, scatterplot, histogram, box plot, gauge, heat, radar), bound to a
+  layer, a chart saved in a web map (reference-element + map-layer-id + chart-index),
+  time series, map-chart selection sync, and the 5.2 renames (arcgisRenderingComplete,
+  animationsEnabled, action-bar *Active/*Disabled, setDataSortOrder). Use this skill
+  whenever the user visualizes feature attributes as a chart or links a chart to the map.
 lang: en
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: new-in-5.0
 tags:
   - charts
@@ -22,8 +24,8 @@ tags:
 requires:
   - arcgis-layers
 packages:
-  - "@arcgis/charts-components@^5.1"
-  - "@arcgis/core@^5.1"
+  - "@arcgis/charts-components@^5.2"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -39,7 +41,8 @@ The charts components render a layer's attributes as interactive charts, optiona
 
 - **Problem it solves:** turning attribute data into readable, interactive charts.
 - **Who it serves:** developers building dashboards and analytical views.
-- **Pattern it teaches:** bind `arcgis-chart` to a layer + a model from `createModel()`; sync selection with the map.
+- **Pattern it teaches:** bind `arcgis-chart` to a layer + a model from `createModel()`, or point it at a
+  chart saved in the web map; sync selection with the map.
 - **What it does NOT cover:** map symbology (see `arcgis-visualization`) or the layers themselves (`arcgis-layers`).
 
 ## Quick Start
@@ -53,6 +56,7 @@ model.xAxisField = "sub_region";
 model.aggregationType = "count";
 
 const chart = document.querySelector("arcgis-chart")!;
+chart.addEventListener("arcgisRenderingComplete", () => console.log("drawn")); // 5.2 name
 chart.layer = layer;
 chart.model = model;
 ```
@@ -62,11 +66,15 @@ chart.model = model;
 1. **What chart?**
    - Categories → bar/pie; trend → line; correlation → scatter; distribution → histogram.
 
-2. **Time series?**
+2. **The chart is already saved in the web map (Map Viewer)?**
+   - Yes → `<arcgis-chart reference-element="map" map-layer-id="…" chart-index="0">` (5.2, Concept 3).
+     No model code.
+
+3. **Time series?**
    - Yes → line chart over a date field.
 
-3. **Link to the map?**
-   - Yes → sync chart selection with feature selection on the map.
+4. **Link to the map?**
+   - Yes → `sync-view-selection` (and `reference-element` or `chart.view`).
 
 **Default:** bar chart bound to a FeatureLayer; line chart for time series.
 
@@ -83,7 +91,7 @@ import "@arcgis/charts-components/components/arcgis-chart";
 ```html
 <!-- One module script loads core and every component package, charts included (a classic
      <script> without type="module" fails: "Cannot use import statement outside a module") -->
-<script type="module" src="https://js.arcgis.com/5.1/"></script>
+<script type="module" src="https://js.arcgis.com/5.2/"></script>
 ```
 
 ### Map Components (recommended for new projects)
@@ -102,32 +110,60 @@ layer) plus a `layer`. Build the model with `createModel()`:
 
 - `createModel({ layer, chartType })` — `chartType` is one of `"barChart"`, `"lineChart"`,
   `"comboBarLineChart"`, `"pieChart"`, `"scatterplot"`, `"histogram"`, `"boxPlot"`, `"gauge"`,
-  `"radarChart"`, `"heatChart"`.
+  `"radarChart"`, `"heatChart"`. A radar chart uses `circularAxisField` (5.2; `xAxisField` is its
+  deprecated alias).
 - Then set the model's fields: `xAxisField`, `numericFields`, `aggregationType` (`"count"`, `"sum"`,
   `"avg"`, …), `splitByField`, `binTemporalData`…
-- In 5.1 import it from `@arcgis/charts-components/model/shared/setup-utils` **without `.js`**: the
-  package's export map has no `.js` entry, so the path the release notes print fails in Vite
-  ("Missing specifier"). The import from the package index is deprecated (removed in 6.0).
+- Import it from `@arcgis/charts-components/model/shared/setup-utils` **without `.js`**: the export
+  map of 5.2.12 still has no `.js` entry, so that path fails in Vite ("Missing specifier"). The
+  import from the package index is deprecated (removed in 6.0).
+- 5.2 adds `roundCorners` / `cornerRadius` on bar models (and the bar series of combo charts):
+  measured, `true` writes `{ rounded: true, cornerRadius: 5 }` to the WebChart. Not drawn when
+  interactions are disabled.
 
 ### Concept 2: Binding to a layer
 
-Set `chart.layer` (a `FeatureLayer`, a `FeatureLayerView`, or since 5.1 an `ImageryLayer`,
-`ImageryTileLayer` or `WCSLayer` for histograms and scatterplots). The chart queries the layer for
-the values it plots. A layer with saved charts can be shown with `chart.layer = layer` +
-`chart.chartIndex = 0`.
+Set `chart.layer` (typed `ChartLayerInput` in 5.2: a `FeatureLayer` or its layer view, imagery
+layers for histograms and scatterplots, and since 5.2 more sources such as Parquet, GeoJSON and CSV
+layers; the 5.1 type `SupportedLayer` is now `ChartLayer`). The chart queries the layer for the
+values it plots. A layer with saved charts can be shown with `chart.layer = layer` +
+`chart.chartIndex = 0`; a layer item with `layerItemId` + `chartIndex`, then `await
+chart.loadModel()` before editing `chart.model`.
 
-### Concept 3: Map-chart interactivity
+### Concept 3: Charts saved in the web map (5.2)
 
-Give the chart the view (`chart.view = view`) and turn on `syncViewSelection` (5.1; it replaces
-`syncSelectionsBetweenChartAndLayerViewPolicy`) to keep chart and map selection in step. The
-`arcgisSelectionComplete` event carries `{ selectionData, model }`.
+```html
+<arcgis-map id="map" item-id="f2481ef191924872be8897179f73d55c"></arcgis-map>
+<arcgis-chart reference-element="map" map-layer-id="194f7ed3447-layer-50" chart-index="1"
+  sync-view-selection></arcgis-chart>
+```
 
-### Concept 4: Version pin: Calcite 5.2 breaks charts 5.1
+`reference-element` is the `id` of the `arcgis-map` (or the element itself), and it also gives the
+chart its view. `map-layer-id` is the layer's `id` in the web map (`view.map.layers`, or
+`operationalLayers[].id` in the item JSON), not the layer item id. Use only one of `layer`,
+`mapLayerId` and `layerItemId`. Measured with 5.2.12 on Esri's tutorial web map: index 1 drew
+"Average Tuition Cost by State and School Type" with `chart.view` set and no code. Two silent
+failures (Pitfall 3): a wrong `map-layer-id` and an out-of-range `chart-index` draw nothing.
 
-Measured on 2026-10-27: with `@esri/calcite-components` 5.2.0 (what `^5.1.1` resolves to today),
-`arcgis-chart` 5.1.27 never renders — amCharts throws "Unknown color syntax: light-dark(...)" and
-`arcgisDataProcessComplete` never fires. With Calcite 5.1.2 it renders. Pin `"~5.1.2"` until the
-charts package is updated.
+### Concept 4: Map-chart interactivity
+
+Give the chart the view (`reference-element`, or `chart.view = view`) and turn on
+`syncViewSelection` to keep chart and map selection in step. The `arcgisSelectionComplete` event
+carries `{ selectionData, model }`.
+
+### Concept 5: 5.2 renames, and keeping Calcite on the same minor
+
+Deprecated in 5.2 (removed in 6.0): the event `arcgisUpdateComplete` → `arcgisRenderingComplete`
+(measured with 5.2.12: the old one never fired in 30 s while the new one did), `animationEnabled`
+→ `animationsEnabled`, `togglingLegendItemsDisabled` → `legendInteractionsDisabled`, the action
+bar's `*Toggle`/`*State` → `*Active`/`*Disabled`, and model methods (`setSortOrder` →
+`setDataSortOrder`, `updateSeriesFromLayerFilter` → `rebuildSeries`, `setMarkerVisible` →
+`setMarkersVisible`…). Full table in `references/api-detail.md`.
+
+In the 5.1 round, Calcite 5.2.0 stopped charts 5.1.27 from drawing ("Unknown color syntax:
+light-dark(...)"). Measured with charts 5.2.12 + Calcite 5.2.2: the bar chart fires
+`arcgisDataProcessComplete` and `arcgisRenderingComplete`, draws (560 SVG nodes) and logs no color
+error. Keep `@esri/calcite-components` on the same minor as the SDK (`~5.2.2` with 5.2).
 
 ## Common Pitfalls (Top 3)
 
@@ -148,7 +184,7 @@ chartEl.layer = featureLayer;
 chartEl.model = model;
 ```
 
-**Impact:** measured with 5.1.27: the made-up `config` is ignored, no model is created and
+**Impact:** measured with 5.2.12: the made-up `config` is ignored, no model is created and
 `arcgisDataProcessComplete` never fires — an empty chart with no error. It only "compiles" if the
 element is cast to a loose type.
 
@@ -166,21 +202,27 @@ model.aggregationType = "count"; // group by xAxisField; histograms bin
 
 **Impact:** slow charts and unreadable visuals.
 
-### Pitfall 3: Letting Calcite float to 5.2
+### Pitfall 3: A saved chart that silently never draws
 
-```json
-// ❌ Anti-pattern (package.json)
-"@esri/calcite-components": "^5.1.1"
+```html
+<!-- ❌ Anti-pattern: the layer item id, or an index the layer does not have -->
+<arcgis-chart reference-element="map" map-layer-id="8c7ef8e9f0f149a4972300187dfc70c0" chart-index="5"></arcgis-chart>
 ```
 
-```json
-// ✅ Correct (until charts-components is updated)
-"@esri/calcite-components": "~5.1.2"
+```typescript
+// ✅ Correct: take the id from the loaded map and listen for the warning
+const mapEl = document.querySelector("arcgis-map")!;
+await mapEl.viewOnReady();
+const chartEl = document.querySelector("arcgis-chart")!;
+chartEl.addEventListener("arcgisChartNotFoundWarning", (e) => console.warn(e.detail));
+chartEl.mapLayerId = mapEl.map!.layers.getItemAt(0)!.id;
+chartEl.chartIndex = 0;
 ```
 
-**Impact:** measured on 2026-10-27: `^5.1.1` installs Calcite 5.2.0, and with it `arcgis-chart`
-5.1.27 never draws (amCharts: "Unknown color syntax: light-dark(...)"). No chart, no useful error
-in the UI. With 5.1.2 the same code renders.
+**Impact:** measured with 5.2.12: a `map-layer-id` that is not in the map draws nothing and emits
+no event at all. A `chart-index` out of range (99) emits `arcgisChartNotFoundWarning` ("Chart not
+found at index 99 for layer CollegeScorecard") and **draws nothing**, although the typings say it
+falls back to the first chart.
 
 ## When to Read references/
 
@@ -203,6 +245,13 @@ in the UI. With 5.1.2 the same code renders.
 
 ## Changelog
 
+- **0.3.0** (2026-12-06): SDK 5.2. New Concept 3: charts saved in the web map with `reference-element` +
+  `map-layer-id` + `chart-index` (measured on Esri's tutorial web map), and Pitfall 3 on its two silent failures
+  (wrong layer id: nothing; index out of range: a warning and no chart, despite the docs). New Concept 5 with the
+  5.2 renames (`arcgisRenderingComplete`, `animationsEnabled`, action bar `*Active`/`*Disabled`,
+  `setDataSortOrder`, `rebuildSeries`, `ChartLayer`…), radar (`circularAxisField`), `roundCorners`, `loadModel()`.
+  Re-measured the Calcite clash: charts 5.2.12 + Calcite 5.2.2 draw with no color error, so the `~5.1.2` pin and
+  its pitfall are gone (keep Calcite on the SDK minor). `arcgisUpdateComplete` no longer fires. CDN → 5.2.
 - **0.2.0** (2026-10-27): SDK 5.1. Rewritten on the real API: `arcgis-chart` has no `config`; charts are
   `createModel()` + `model` (measured: the old code rendered nothing). `createModel` import without `.js`;
   Calcite 5.2 breaks charts 5.1 (measured, pin `~5.1.2`); `syncViewSelection` and the 5.1 renames;

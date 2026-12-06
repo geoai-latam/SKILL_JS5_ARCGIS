@@ -62,8 +62,14 @@ import "@arcgis/map-components/components/arcgis-map";
 import "@arcgis/map-components/components/arcgis-utility-network-trace-analysis";
 
 const analysis = document.querySelector("arcgis-utility-network-trace-analysis")!;
+analysis.addEventListener("arcgisTraceResultReady", () => {
+  console.log(analysis.traceResult?.elements.length); // 5.2: the raw TraceResult
+});
 analysis.addEventListener("arcgisTraceResultFeaturesReady", () => {
   console.log(analysis.traceResultFeatures.length);
+});
+analysis.addEventListener("arcgisError", () => {
+  console.error("Trace failed:", analysis.traceError); // 5.2
 });
 ```
 
@@ -71,3 +77,29 @@ analysis.addEventListener("arcgisTraceResultFeaturesReady", () => {
 
 - The map must come from a web map that stores the network and its configurations.
 - The component does not support proxied services, stored credentials, or the `circuit` trace type.
+- Use `arcgisPropertyChange` (`detail.name === "hideGraphics"`), not the deprecated `arcgisHideGraphicsChange`.
+
+---
+
+## Example 4: Walk the containers of a feature (5.2)
+
+**Use case:** find the first container (a cabinet, a vault) of a device.
+
+```typescript
+import { traverseAssociations } from "@arcgis/core/rest/networks/traverseAssociations.js";
+import TraverseAssociationsParameters from "@arcgis/core/rest/networks/support/TraverseAssociationsParameters.js";
+import NetworkElement from "@arcgis/core/rest/networks/support/NetworkElement.js";
+
+const params = new TraverseAssociationsParameters({
+  elements: [new NetworkElement({ networkSourceId: deviceSourceId, globalId: deviceGlobalId })],
+  type: ["first-containers"],
+});
+const result = await traverseAssociations(un.networkServiceUrl, params);
+console.log(result.associations.length, result.objects.length);
+```
+
+**Notes:**
+
+- `type` and `direction` are arrays in the types (`["ascending"]`), even though the reference example writes a string;
+  measured, both serialize the same.
+- Measured only against a service that does not exist (it rejects with `request:server`); no traversal ran.

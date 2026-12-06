@@ -66,8 +66,8 @@ document.querySelector("arcgis-feature-table")!.layer = layer; // la tabla carga
 ```
 
 No hace falta `await layer.load()` antes: medido en 5.2.12, una tabla que recibe una capa sin cargar la carga y
-muestra las 12 columnas y las 862 filas (un servicio público vivo: en octubre eran 420). También sirve una tabla con solo la URL:
-`<arcgis-feature-table layer-url="...">`.
+muestra las 12 columnas y las 862 filas (un servicio público vivo: en octubre eran 420). También sirve una tabla
+con solo la URL: `<arcgis-feature-table layer-url="...">`.
 
 ## Árbol de Decisión
 

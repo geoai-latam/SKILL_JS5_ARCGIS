@@ -49,6 +49,12 @@ function pixeles(raiz: Element | ShadowRoot): string {
   return `${n} px en ${lienzos} canvas (${conDibujo} con dibujo) · ${svg} nodos svg`;
 }
 
+/** offsetHeight of the chart's internal wrapper (0 = the chart has no room to draw). */
+function altoInterno(el: HTMLElement): string {
+  const w = (el.shadowRoot ?? el).querySelector(".chart-wrapper") as HTMLElement | null ?? el.querySelector(".chart-wrapper") as HTMLElement | null;
+  return `alto del .chart-wrapper=${w ? w.offsetHeight : "sin wrapper"} de ${el.offsetHeight}`;
+}
+
 /** console.error/warn lines while fn runs. */
 async function consola<T>(fn: () => Promise<T>): Promise<{ valor: T; lineas: string[] }> {
   const lineas: string[] = [];
@@ -80,7 +86,7 @@ export async function run(container: HTMLElement) {
         el.layer = layer; el.model = model;
         const r = [await datos, await dibujo, await viejo];
         await espera(1500);
-        return `${r.join(" · ")} · píxeles pintados=${pixeles(el)} · series=${model.config.series?.length} (${model.config.series?.[0]?.type})`;
+        return `${r.join(" · ")} · píxeles pintados=${pixeles(el)} · ${altoInterno(el)} · series=${model.config.series?.length} (${model.config.series?.[0]?.type})`;
       });
       const color = lineas.filter((l) => /color syntax|light-dark/i.test(l));
       return `${valor} · errores de color=${color.length}${color[0] ? ` («${color[0]}»)` : ""}`;
@@ -132,7 +138,7 @@ export async function run(container: HTMLElement) {
       const r = await dibujo;
       await espera(1500);
       const m = el.model as unknown as { type?: string; titleText?: string } | undefined;
-      return `${r} · modelo=${m?.type ?? "-"} «${m?.titleText ?? ""}» · píxeles=${pixeles(el)} · view=${el.view ? "sí" : "no"} · avisos=${avisos.length}`;
+      return `${r} · modelo=${m?.type ?? "-"} «${m?.titleText ?? ""}» · píxeles=${pixeles(el)} · ${altoInterno(el)} · view=${el.view ? "sí" : "no"} · avisos=${avisos.length}`;
     }),
     await intento("map-layer-id que no existe y chart-index fuera de rango", async () => {
       const mapa = document.querySelector("#mapaCharts")!;

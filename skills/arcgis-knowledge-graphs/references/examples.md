@@ -69,3 +69,34 @@ view.map?.add(layer);
 **Notes:**
 
 - For the whole graph with per-type symbology, prefer `KnowledgeGraphLayer` scoped with `inclusionModeDefinition`.
+
+---
+
+## Example 4: Focus region on a link chart (5.2)
+
+**Use case:** let keyboard users pick nodes in an area of the link chart.
+
+```html
+<arcgis-link-chart focus-region-visible focus-region-shortcut-enabled></arcgis-link-chart>
+```
+
+```typescript
+import "@arcgis/map-components/components/arcgis-link-chart";
+
+const linkChartEl = document.querySelector("arcgis-link-chart")!;
+linkChartEl.addEventListener("arcgisViewFocusRegionSelect", async (event) => {
+  event.detail.preventDefault(); // skip the default popup
+  const region = linkChartEl.focusRegion;
+  if (!region) return;
+  const generator = await linkChartEl.fetchPopupFeatures(region);
+  let count = 0;
+  for await (const _graphic of generator) count++; // one Graphic per feature in the region
+  console.log(count);
+});
+```
+
+**Notes:**
+
+- The focus region shows only with `focus-region-visible` or the shortcut; `focusRegion` is `null` otherwise
+  (measured).
+- Follows the 5.2 reference example; not run against a graph (all public graphs need a token).

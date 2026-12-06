@@ -139,9 +139,9 @@ trace UI without it.
 | `arcgis-utility-network-trace-functions-result-item` | Function results | `heading` |
 | `arcgis-utility-network-trace-aggregated-geometry-result-item` | Aggregated geometry as graphics | `graphicsColor`, `selectionSize`, `hideGraphics` |
 
-Removed in 5.2 (they were `@internal` in 5.1; their imports no longer resolve): `arcgis-utility-network-aggregated-geometry`,
-`arcgis-utility-network-subnetwork-info`, `arcgis-utility-network-trace-location`,
-`arcgis-utility-network-trace-location-list`.
+Removed in 5.2 (they were `@internal` in 5.1; their imports no longer resolve):
+`arcgis-utility-network-aggregated-geometry`, `arcgis-utility-network-subnetwork-info`,
+`arcgis-utility-network-trace-location`, `arcgis-utility-network-trace-location-list`.
 
 ---
 

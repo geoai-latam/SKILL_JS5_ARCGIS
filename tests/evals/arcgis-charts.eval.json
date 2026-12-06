@@ -7,7 +7,12 @@
     "Link chart selection to map features",
     "Use the arcgis-chart component with a layer",
     "¿Cómo agrego un chart de barras desde un FeatureLayer?",
-    "Necesito una serie de tiempo de los datos de una capa"
+    "Necesito una serie de tiempo de los datos de una capa",
+    "Show the chart saved in my web map next to arcgis-map with map-layer-id and chart-index",
+    "arcgisUpdateComplete stopped firing after upgrading charts to 5.2",
+    "How do I make a radar chart with the 5.2 charts components?",
+    "¿Cómo muestro en arcgis-chart un chart guardado en el web map con reference-element?",
+    "¿Qué reemplaza a setSortOrder y a legendToggle en los charts 5.2?"
   ],
   "should_not_trigger": [
     "Style a layer with a renderer on the map",

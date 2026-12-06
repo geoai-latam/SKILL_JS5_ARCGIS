@@ -4,6 +4,8 @@ import SceneView from "@arcgis/core/views/SceneView.js";
 import ParquetLayer from "@arcgis/core/layers/ParquetLayer.js";
 import ParquetFilesData from "@arcgis/core/layers/support/ParquetFilesData.js";
 import ParquetPortalItemData from "@arcgis/core/layers/support/ParquetPortalItemData.js";
+import PortalItemData from "@arcgis/core/layers/support/PortalItemData.js";
+import Layer from "@arcgis/core/layers/Layer.js";
 import GeometryEncodingWkb from "@arcgis/core/layers/support/GeometryEncodingWkb.js";
 import GeometryEncodingLocation from "@arcgis/core/layers/support/GeometryEncodingLocation.js";
 import * as parquetUtils from "@arcgis/core/layers/support/parquetUtils.js";
@@ -21,6 +23,7 @@ const tick = (ms = 50) => new Promise((ok) => setTimeout(ok, ms));
 const ITEM = "6ab6f959c1684eb5a54db91644a89747";
 const KANSAS = `https://jsapi.maps.arcgis.com/sharing/rest/content/items/${ITEM}/data`;
 const url = (ruta: string) => new URL(ruta, location.href).href;
+const a52 = (...f: string[]) => new ParquetFilesData({ urls: f.map((x) => url(`/arcgis-parquet/${x}`)) });
 const archivos = (...f: string[]) => new ParquetFilesData({ urls: f.map((x) => url(`/parquet/${x}`)) });
 const kansas = (extra: Partial<ConstructorParameters<typeof ParquetLayer>[0]> = {}) => new ParquetLayer({ data: new ParquetFilesData({ urls: [KANSAS] }), ...extra });
 const ROJO = { type: "simple-fill", color: "#ff0000", outline: { color: "#ff0000", width: 0 } } as const;
@@ -62,8 +65,8 @@ export async function run(container: HTMLElement) {
   contenedor = container;
   const k = kansas();
   return [
-    await intento("Sample de Esri: ParquetPortalItemData público, sin sesión, detecta lng/lat", async () => {
-      const l = new ParquetLayer({ data: new ParquetPortalItemData({ portalItem: { id: ITEM } }) });
+    await intento("Sample de Esri: PortalItemData (5.2) público, sin sesión, detecta lng/lat", async () => {
+      const l = new ParquetLayer({ data: new PortalItemData({ portalItem: { id: ITEM } }) });
       await l.load();
       const d = `isTable=${l.isTable} · geometryType=${l.geometryType} · encoding=${codificacion(l)} · SR=${l.spatialReference.wkid} · ${l.fields.length} campos · objectIdField=${l.objectIdField}`;
       return esperar(!l.isTable && l.geometryType === "point" && codificacion(l) === "location(lng,lat)" && l.objectIdField === "__OBJECTID", d);
@@ -211,13 +214,13 @@ export async function run(container: HTMLElement) {
       view.destroy();
       return esperar(g?.x === -74.08 && p.centro === "255,0,0", `geometry=${g?.x},${g?.y} · píxel del centro=${p.centro}`);
     }),
-    await intento("Sin metadato geo: fullExtent según la codificación, y un mapa sin basemap que no arranca", async () => {
+    await intento("Sin metadato geo: fullExtent según la codificación, queryExtent sin SR (en 5.1 lanzaba) y un mapa sin basemap que no arranca", async () => {
       const xy = new ParquetLayer({ data: archivos("coord-xy.parquet"), geometryEncoding: new GeometryEncodingLocation({ xField: "coord_x", yField: "coord_y" }), geometryType: "point", spatialReference: { wkid: 4326 } });
       const wkb = new ParquetLayer({ data: archivos("wkb-puntos.parquet"), geometryEncoding: new GeometryEncodingWkb({ field: "geom" }), geometryType: "point", spatialReference: { wkid: 4326 } });
       const xySinSR = new ParquetLayer({ data: archivos("coord-xy.parquet"), geometryEncoding: new GeometryEncodingLocation({ xField: "coord_x", yField: "coord_y" }), geometryType: "point" });
       await Promise.all([xy.load(), wkb.load(), xySinSR.load()]);
       const qe = await wkb.queryExtent();
-      const qeSinSR = await rechazo(xySinSR.queryExtent());
+      const qeSinSR = await xySinSR.queryExtent().then((r) => `resuelve: count=${r.count} · extent=${r.extent ? `${r.extent.xmin},${r.extent.ymin} (wkid ${r.extent.spatialReference?.wkid})` : "null"}`, (e: Error) => `rechaza: ${e.message}`);
       contenedor.innerHTML = "";
       const div = document.createElement("div");
       div.style.cssText = "width:300px;height:300px";
@@ -226,7 +229,7 @@ export async function run(container: HTMLElement) {
       const arranca = await Promise.race([view.when().then(() => "resolvió"), tick(8000).then(() => "pendiente a los 8 s")]);
       view.destroy();
       const d = `location+SR: fullExtent=${xy.fullExtent ? "sí" : "null"} · WKB+SR: fullExtent=${wkb.fullExtent ? "sí" : "null"}, queryExtent()=${qe.count} con extent ${qe.extent ? "sí" : "no"} · location sin SR: queryExtent() ${qeSinSR} · MapView sin basemap con solo la capa WKB: view.when() ${arranca}`;
-      return esperar(!!xy.fullExtent && wkb.fullExtent == null && !!qe.extent && qeSinSR.startsWith("rechaza") && arranca.startsWith("pendiente"), d);
+      return esperar(!!xy.fullExtent && wkb.fullExtent == null && !!qe.extent && qeSinSR.startsWith("resuelve") && arranca.startsWith("pendiente"), d);
     }),
     await intento("ZSTD: load() rechaza con un mensaje claro", async () => {
       const r = await rechazo(new ParquetLayer({ data: archivos("lonlat-zstd.parquet") }).load());
@@ -298,6 +301,61 @@ export async function run(container: HTMLElement) {
       const r = await Promise.race([rechazo(view.whenLayerView(l)), tick(15000).then(() => "pendiente a los 15 s")]);
       view.destroy();
       return esperar(r.startsWith("rechaza"), `whenLayerView ${r}`);
+    }),
+    await intento("5.2 ParquetPortalItemData (deprecado) sigue cargando; data.type", async () => {
+      const l = new ParquetLayer({ data: new ParquetPortalItemData({ portalItem: { id: ITEM } }) });
+      await l.load();
+      const n = new PortalItemData({ portalItem: { id: ITEM } });
+      return `deprecado carga: ${l.loaded} · data.type=${l.data?.type} · PortalItemData.type=${n.type}`;
+    }),
+    await intento("5.2 Layer.fromPortalItem sobre el ítem Parquet y portalItem en la capa", async () => {
+      const l = await Layer.fromPortalItem({ portalItem: { id: ITEM } });
+      await l.load();
+      const pl = l as ParquetLayer;
+      const directa = new ParquetLayer({ portalItem: { id: ITEM } } as never);
+      const r = await directa.load().then(() => `carga · data=${directa.data?.type} · count=${"queryFeatureCount" in directa ? "" : ""}`, (e: Error) => `rechaza: ${e.message}`);
+      return `fromPortalItem: type=${l.type} · portalItem.id=${pl.portalItem?.id} · data=${pl.data?.type} · title=${pl.title} · new ParquetLayer({ portalItem }) sin data: ${r}`;
+    }),
+    await intento("5.2 refreshInterval, refresh() y el evento refresh", async () => {
+      const l = new ParquetLayer({ data: a52("geoparquet-2d.parquet") });
+      await l.load();
+      const ev: unknown[] = [];
+      l.on("refresh", (e) => ev.push(e));
+      const def = l.refreshInterval;
+      l.refresh();
+      for (let i = 0; i < 40 && !ev.length; i++) await tick(100);
+      return `refreshInterval por defecto=${def} · tras refresh(): eventos=${ev.length} ${JSON.stringify(ev[0])} · count=${await l.queryFeatureCount()}`;
+    }),
+    await intento("5.2 date-only, time-only y timestamps (archivo escrito con minipq)", async () => {
+      const l = new ParquetLayer({ data: a52("fechas-52.parquet") });
+      await l.load();
+      const campos = ["dia", "hora_ms", "hora_us", "ts_ms", "ts_us"].map((f) => `${f}:${l.getField(f)?.type}`).join(",");
+      const a = (await l.queryFeatures({ where: "1=1", outFields: ["*"], num: 1, returnGeometry: false })).features[0]?.attributes ?? {};
+      const vals = ["dia", "hora_ms", "hora_us", "ts_ms", "ts_us"].map((f) => `${f}=${JSON.stringify(a[f])}`).join(" · ");
+      const w1 = await l.queryFeatureCount({ where: "dia > DATE '2020-01-01'" }).catch((e: Error) => `rechaza: ${e.message}`);
+      const w2 = await l.queryFeatureCount({ where: "hora_ms > TIME '09:00:00'" }).catch((e: Error) => `rechaza: ${e.message}`);
+      const w3 = await l.queryFeatureCount({ where: "ts_ms > TIMESTAMP '2020-01-02 00:00:00'" }).catch((e: Error) => `rechaza: ${e.message}`);
+      return `${campos} · ${vals} · where dia > DATE '2020-01-01'=${w1} · hora_ms > TIME '09:00:00'=${w2} · ts_ms > TIMESTAMP=${w3}`;
+    }),
+    await intento("5.2 hasZ / hasM: GeoParquet Point Z, Point M, Point ZM y 2D", async () => {
+      const r: string[] = [];
+      for (const f of ["geoparquet-2d", "geoparquet-z", "geoparquet-m", "geoparquet-zm"]) {
+        const l = new ParquetLayer({ data: a52(`${f}.parquet`) });
+        try {
+          await l.load();
+          const g = (await l.queryFeatures({ where: "1=1", returnGeometry: true, num: 1 })).features[0]?.geometry as Point | null;
+          r.push(`${f}: hasZ=${l.hasZ} hasM=${l.hasM} · z=${g?.z} m=${g?.m} hasZ(geom)=${g?.hasZ}`);
+        } catch (e) { r.push(`${f}: rechaza ${(e as Error).message}`); }
+      }
+      return r.join(" | ");
+    }),
+    await intento("5.2 WKB Point Z sin metadato geo: con y sin hasZ declarado", async () => {
+      const base = { geometryEncoding: new GeometryEncodingWkb({ field: "geom" }), geometryType: "point" as const, spatialReference: { wkid: 4326 } };
+      const sin = new ParquetLayer({ data: a52("wkb-z.parquet"), ...base });
+      const con = new ParquetLayer({ data: a52("wkb-z.parquet"), ...base, hasZ: true } as never);
+      const g1 = (await sin.queryFeatures({ where: "1=1", returnGeometry: true, num: 1 })).features[0]?.geometry as Point | null;
+      const g2 = (await con.queryFeatures({ where: "1=1", returnGeometry: true, num: 1 })).features[0]?.geometry as Point | null;
+      return `sin hasZ: layer.hasZ=${sin.hasZ} · geom=${g1 ? `${g1.x},${g1.y},z=${g1.z}` : String(g1)} · con hasZ: layer.hasZ=${con.hasZ} · geom=${g2 ? `${g2.x},${g2.y},z=${g2.z}` : String(g2)}`;
     }),
     await intento("urls (deprecado en 5.1) sigue cargando", async () => {
       const l = new ParquetLayer({ urls: [url("/parquet/geoparquet-puntos.parquet")] });

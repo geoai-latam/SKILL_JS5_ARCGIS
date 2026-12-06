@@ -7,7 +7,13 @@
     "Visualize a knowledge graph with a link chart",
     "Use fetchKnowledgeGraph to load the data model",
     "¿Cómo consulto un knowledge graph con openCypher?",
-    "Necesito explorar entidades y relaciones de un grafo"
+    "Necesito explorar entidades y relaciones de un grafo",
+    "Enable the keyboard focus region on arcgis-link-chart",
+    "Take a screenshot of a link chart of my knowledge graph",
+    "arcgis-link-chart popup is deprecated in 5.2, what do I use instead?",
+    "¿Cómo uso focusRegion en arcgis-link-chart en la 5.2?",
+    "Quiero una captura de pantalla del link chart de mi knowledge graph",
+    "¿Qué cambió en knowledge graphs con la 5.2?"
   ],
   "should_not_trigger": [
     "Add a FeatureLayer and query it with SQL",

@@ -56,7 +56,7 @@ export async function run(container: HTMLElement) {
       const rf = rasterFunctionUtils.bandArithmeticNDVI({ redBandId: 2, nirBandId: 3 });
       return `functionName=${rf.functionName} · selva=${f(await valor(rf, SELVA))} · río=${f(await valor(rf, RIO))}`;
     }),
-    await intento("renderingRule (4.x) en 5.1", async () => {
+    await intento("renderingRule (4.x) en 5.2", async () => {
       const l = new ImageryLayer({ url: TORONTO, renderingRule: { functionName: "NDVI", functionArguments: { VisibleBandID: 2, InfraredBandID: 3 } } } as never);
       await l.load();
       const r = await l.identify({ geometry: SELVA });

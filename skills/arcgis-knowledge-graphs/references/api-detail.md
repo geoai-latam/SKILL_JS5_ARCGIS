@@ -6,12 +6,13 @@
 - [Query classes](#query-classes)
 - [Results](#results)
 - [Layers and link charts](#layers-and-link-charts)
+- [arcgis-link-chart in 5.2](#arcgis-link-chart-in-52)
 
 ---
 
 ## knowledgeGraphService
 
-`@arcgis/core/rest/knowledgeGraphService.js` (5.1)
+`@arcgis/core/rest/knowledgeGraphService.js` (unchanged in 5.2)
 
 | Function | Returns | Use |
 |---|---|---|
@@ -73,3 +74,18 @@ LIMIT 100
 | `LinkChartLayer` (`layers/LinkChartLayer.js`) | Graph in a link chart (`type: "link-chart"`) |
 | `WebLinkChart` (`WebLinkChart.js`) | The document a link chart view displays |
 | `arcgis-link-chart` | Component that renders a `WebLinkChart`; plus `arcgis-link-chart-layout-switcher` |
+
+---
+
+## arcgis-link-chart in 5.2
+
+| Member | Since | Description |
+|---|---|---|
+| `focusRegionVisible` / `focus-region-visible` | 5.2 | Show the focus region (default `false`) |
+| `focusRegionShortcutEnabled` / `focus-region-shortcut-enabled` | 5.2 | Shift + Alt/Option + O toggles it (default `false`) |
+| `focusRegion` | 5.2 | Read-only screen rectangle of the region, `null` when hidden (measured) |
+| `@arcgisViewFocusRegionSelect` | 5.2 | Enter/Space on the region; `event.detail.preventDefault()` skips the default popup |
+| `options` | 5.2 (beta) | View options |
+| `popupElement` / `popup-component-enabled` | 5.0 (beta) | The `arcgis-popup` component |
+| `popup` | deprecated 5.2 | Use `popupElement` |
+| `view.takeScreenshot()` | 5.2 on `LinkChartView` | Moved from `MapView` to the 2D view base; the component has no `takeScreenshot()` |

@@ -1,4 +1,4 @@
-// snippet-imagery.ts: ImageryLayer with an NDVI raster function (SDK 5.1). Smoke-tested.
+// snippet-imagery.ts: ImageryLayer with an NDVI raster function (SDK 5.2). Smoke-tested; values runtime-checked on 5.2.12.
 // rasterFunctionUtils returns real NDVI (-1..1); the classic server "NDVI" function returns 0-200.
 import ImageryLayer from "@arcgis/core/layers/ImageryLayer.js";
 import * as rasterFunctionUtils from "@arcgis/core/layers/support/rasterFunctionUtils.js";

@@ -5,6 +5,7 @@
 - [arcgis-feature-table](#arcgis-feature-table)
 - [arcgis-feature-form](#arcgis-feature-form)
 - [RelationshipQuery](#relationshipquery)
+- [Form inputs (5.2)](#form-inputs-52)
 
 ---
 
@@ -87,4 +88,3 @@ Import each class from its module; `form/elements.js` and `form/elements/inputs.
 | `MultipleChoiceInput`, `BarcodeScannerInput`, date/time pickers | see the `.d.ts` |
 
 `InputUnion` (`form/elements/inputs/types.js`) replaces the deprecated `Input` type.
-

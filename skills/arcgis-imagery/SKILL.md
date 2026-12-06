@@ -1,18 +1,20 @@
 ---
 name: arcgis-imagery
 description: >
-  Display and analyze raster imagery with the ArcGIS Maps SDK for JavaScript 5.1:
+  Display and analyze raster imagery with the ArcGIS Maps SDK for JavaScript 5.2:
   ImageryLayer (server-processed) and ImageryTileLayer (client-processed tiles and
   COGs), raster functions with rasterFunctionUtils (NDVI and other indices with
-  0-based band ids), mosaic rules and queryRasters. Use this skill whenever the
-  user adds satellite/elevation imagery, computes an index, applies a raster
-  function, or controls a mosaic dataset.
+  0-based band ids), mosaic rules, queryRasters, band statistics (with the 5.2
+  covariances) and the 5.2 oriented imagery viewer and video player changes. Use
+  this skill whenever the user adds satellite/elevation imagery, computes an
+  index or band statistics, applies a raster function, or controls a mosaic
+  dataset.
 lang: en
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: specialized
 tags:
   - imagery
@@ -23,7 +25,7 @@ tags:
 requires:
   - arcgis-layers
 packages:
-  - "@arcgis/core@^5.1"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -54,7 +56,7 @@ const layer = new ImageryLayer({
 });
 ```
 
-Measured with 5.1.27: `identify` returns `0.0148` over Queen's Park and `-0.263` over the harbour,
+Measured with 5.2.12: `identify` returns `0.0148` over Queen's Park and `-0.263` over the harbour,
 the same as `(NIR − R) / (NIR + R)` computed by hand from the raw pixels.
 
 ## Decision Tree
@@ -116,6 +118,16 @@ from `layer.serviceRasterInfo` before writing the ids. Chain functions by passin
 To list the scenes themselves, `layer.queryRasters({ geometry, outFields })` returns a `FeatureSet`
 of catalog items; pixel values come from `identify`, `getSamples` or `fetchPixels`.
 
+### Concept 4: Band statistics and what 5.2 adds
+
+`layer.computeStatisticsHistograms({ geometry, pixelSize })` returns per-band `statistics` (`min`, `max`, `avg`,
+`stddev`…) and `histograms`. 5.2 adds `covariances` to each band's statistics: one value per band of the raster.
+Measured with 5.2.12 on the Toronto service: the field came back for all 4 bands, but this service sends all zeros
+(the REST response itself is `"0.000000,0.000000,0.000000,0.000000"`), and `serviceRasterInfo.statistics` had no
+covariances. For oriented imagery, 5.2 gives `arcgis-oriented-imagery-viewer` `showImageByObjectId()`, `state`,
+`selectedFeatureObjectId`, `selectedPoint`, `reset()` and many `hide-*` toggles; `arcgis-video-player` still follows the
+frame and the sensor by default (`followingMode: "follow-both"`, measured), now typed as `VideoPlayerFollowingMode`.
+
 ## Common Pitfalls (Top 3)
 
 ### Pitfall 1: Reading the server NDVI function as -1..1
@@ -163,16 +175,16 @@ new ImageryLayer({ url, renderingRule: { functionName: "NDVI" } });
 new ImageryLayer({ url, rasterFunction: rasterFunctionUtils.bandArithmeticNDVI({ redBandId: 2, nirBandId: 3 }) });
 ```
 
-**Impact:** `renderingRule` is not in the 5.1 typings (TypeScript fails). Measured untyped: it does
+**Impact:** `renderingRule` is not in the 5.2 typings (TypeScript fails). Measured untyped with 5.2.12: it does
 not populate `rasterFunction` (it stays `null`).
 
 ## When to Read references/
 
 | If you need... | Read |
 |---|---|
-| ImageryLayer / RasterFunction signatures | `references/api-detail.md` |
+| ImageryLayer / RasterFunction signatures, band statistics, 5.2 viewer changes | `references/api-detail.md` |
 | NDVI / hillshade / mosaic examples | `references/examples.md` |
-| More pitfalls (5+ extended) | `references/pitfalls.md` |
+| More pitfalls (covariances, auth, chaining, pixels vs scenes) | `references/pitfalls.md` |
 
 ## Related Skills
 
@@ -187,6 +199,13 @@ not populate `rasterFunction` (it stays `null`).
 
 ## Changelog
 
+- **0.3.0** (2026-12-06): SDK 5.2. Re-ran `tests/runtime/casos/arcgis-imagery.ts` on 5.2.12 (12/12); the 5.1 values
+  held (server `"NDVI"` 101/74, `bandArithmeticNDVI` 0.0148/-0.263, wrong band 85, 2 scenes from `queryRasters`,
+  `renderingRule` ignored). Added `RasterBandStatistics.covariances` (5.2), measured: present for all 4 bands but all
+  zeros on the Toronto service, and absent from `serviceRasterInfo`. Added the 5.2 oriented imagery viewer members
+  (measured: `state: "ready"` with no layer, `showImageByObjectId(1)` resolves without a layer, the removed
+  `-image-viewer` subcomponent is not registered) and the video player's `followingMode` (`"follow-both"` by
+  default, measured; typed as `VideoPlayerFollowingMode` in 5.2). Replaced the comment-only extended pitfalls.
 - **0.2.0** (2026-10-27): SDK 5.1. Measured with identify on a public 4-band service: the classic `"NDVI"`
   raster function returns a scaled 0–200 value (101), not -1..1; `rasterFunctionUtils.bandArithmeticNDVI` returns
   real NDVI and is now the default. Band ids are 0-based (Landsat 8 red/NIR = 3/4). Pitfall 1 was false:

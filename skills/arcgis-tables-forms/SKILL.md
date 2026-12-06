@@ -66,7 +66,8 @@ document.querySelector("arcgis-feature-table")!.layer = layer; // the table load
 ```
 
 No `await layer.load()` is needed first: measured on 5.2.12, a table given an unloaded layer loads it and shows all
-12 columns and 862 rows (a live public service: 420 in October). A table with only a URL also works: `<arcgis-feature-table layer-url="...">`.
+12 columns and 862 rows (a live public service: 420 in October). A table with only a URL also works:
+`<arcgis-feature-table layer-url="...">`.
 
 ## Decision Tree
 

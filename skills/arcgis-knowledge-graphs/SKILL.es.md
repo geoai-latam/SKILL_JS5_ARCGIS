@@ -2,18 +2,19 @@
 name: arcgis-knowledge-graphs
 description: >
   Consulta grafos de conocimiento de ArcGIS con el ArcGIS Maps SDK for JavaScript
-  5.1: fetchKnowledgeGraph para el modelo de datos, executeQueryStreaming con
+  5.2: fetchKnowledgeGraph para el modelo de datos, executeQueryStreaming con
   instancias de GraphQuery y bindParameters (openCypher), leer las filas del
   stream, la geometría dentro de las propiedades de la entidad, y mostrar
-  resultados con KnowledgeGraphLayer, LinkChartLayer y arcgis-link-chart. Usa esta
-  skill cuando el usuario se conecte a un grafo de conocimiento, corra una consulta
-  de grafo, o explore entidades y sus relaciones.
+  resultados con KnowledgeGraphLayer, LinkChartLayer y arcgis-link-chart (5.2:
+  focus region, popupElement en vez del popup deprecado, capturas a través de su
+  vista). Usa esta skill cuando el usuario se conecte a un grafo de conocimiento,
+  corra una consulta de grafo, o explore entidades y sus relaciones.
 lang: es
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: specialized
 tags:
   - knowledge-graph
@@ -24,7 +25,7 @@ tags:
 requires:
   - arcgis-authentication
 packages:
-  - "@arcgis/core@^5.1"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -47,7 +48,8 @@ Un grafo de conocimiento guarda entidades y relaciones; se consulta con el openC
 
 > Nota de validación: todos los grafos públicos de ejemplo piden token, y la validación nunca inicia sesión, así que
 > las consultas **no** se corrieron contra un grafo vivo. Lo medido está marcado como medido; lo demás sale de los
-> tipos y la documentación de 5.1.
+> tipos y la documentación de 5.2. La 5.2 no cambia nada en la API del servicio de knowledge graph; los cambios están
+> en el componente de link chart.
 
 ## Inicio Rápido
 
@@ -103,7 +105,7 @@ const kg = await $arcgis.import("@arcgis/core/rest/knowledgeGraphService.js");
 
 ```typescript
 import "@arcgis/map-components/components/arcgis-map";
-import "@arcgis/map-components/components/arcgis-link-chart"; // registrado en 5.1 (medido)
+import "@arcgis/map-components/components/arcgis-link-chart"; // registrado en 5.2 (medido)
 ```
 
 ## Conceptos Clave
@@ -113,16 +115,16 @@ import "@arcgis/map-components/components/arcgis-link-chart"; // registrado en 5
 `fetchKnowledgeGraph(url)` devuelve un `KnowledgeGraph` con `url`, `dataModel` (tipos de entidad y de relación, sus
 propiedades, la referencia espacial) y `serviceDefinition` (con `maxRecordCount`). Los nombres de tipos y
 propiedades del openCypher tienen que coincidir exactamente con el modelo de datos. No tiene `id`: el ejemplo viejo
-que imprimía `graph.id` no compila en 5.1.
+que imprimía `graph.id` no compila en 5.2.
 
 ### Concepto 2: consultas streaming con parámetros
 
 `executeQueryStreaming` devuelve `resultRowsStream`, un `ReadableStream` cuyos bloques son arrays de filas. Según la
-documentación de 5.1 devuelve **todas** las coincidencias, más allá de `maxRecordCount`, mientras que
+documentación de 5.2 devuelve **todas** las coincidencias, más allá de `maxRecordCount`, mientras que
 `executeQuery` se detiene en ese tope. Los valores van en `bindParameters` (`$name` en la consulta): textos, listas
 de ids y geometrías (medido: un `Polygon` se conserva como geometría para
 `esri.graph.ST_Intersects($zona, s.shape)`), nunca concatenados en el texto de la consulta. Pasa una instancia de la
-clase: los tipos de 5.1 rechazan un objeto plano `{ openCypherQuery }` en `executeQuery`.
+clase: los tipos de 5.2 rechazan un objeto plano `{ openCypherQuery }` en `executeQuery`.
 
 ### Concepto 3: entidades, relaciones, geometría
 
@@ -130,6 +132,16 @@ Cada ítem de una fila es un `Entity`, `Relationship`, `Path` o un valor simple.
 `properties`; **la geometría es una de las propiedades** (medido: `"geometry" in entity === false`; el punto estaba
 en `entity.properties.shape`). El nombre de la propiedad sale del modelo de datos: la que tiene
 `fieldType` `"esriFieldTypeGeometry"`.
+
+### Concepto 4: El componente de link chart en 5.2
+
+`arcgis-link-chart` gana una focus region para usuarios de teclado: `focus-region-visible`,
+`focus-region-shortcut-enabled` (Shift + Alt/Option + O), el rectángulo de solo lectura `focusRegion` y el evento
+`arcgisViewFocusRegionSelect`. `popup` está deprecado en favor de `popupElement` (el `arcgis-popup` en beta, que se
+prende con `popup-component-enabled`), y `options` está en beta. `takeScreenshot()` pasó de `MapView` a su base 2D
+común en la 5.2, así que `LinkChartView` lo tiene; el componente no: llama `linkChartEl.view.takeScreenshot()`. Medido
+con 5.2.12: `LinkChartView.prototype.takeScreenshot` es una función, `typeof linkChartEl.takeScreenshot` es
+`"undefined"`, y por defecto `focusRegionVisible` es `false` y `focusRegion` `null`.
 
 ## Pitfalls Comunes (Top 3)
 
@@ -191,8 +203,8 @@ silencio como máximo `serviceDefinition.maxRecordCount` filas (no medido: no hu
 
 | Si necesitas... | Lee |
 |---|---|
-| Firmas de knowledgeGraphService | `references/api-detail.md` |
-| Ejemplos de query + visualización | `references/examples.md` |
+| Firmas de knowledgeGraphService, miembros de 5.2 del link chart | `references/api-detail.md` |
+| Ejemplos de query, visualización y focus region | `references/examples.md` |
 | Más pitfalls (5+ extendidos) | `references/pitfalls.md` |
 
 ## Skills Relacionadas
@@ -208,6 +220,14 @@ silencio como máximo `serviceDefinition.maxRecordCount` filas (no medido: no hu
 
 ## Changelog
 
+- **0.3.0** (2026-12-06): SDK 5.2, todavía parcial: los grafos públicos piden token y la validación nunca inicia
+  sesión. Se volvió a correr `tests/runtime/casos/arcgis-knowledge-graphs.ts` con 5.2.12 (9/9); los valores de 5.1 se
+  mantuvieron (`fetchKnowledgeGraph` pendiente 15 s detrás del diálogo de inicio de sesión, `AbortError` con
+  `KnowledgeGraphLayer.load({ signal })`, geometría en `properties.shape`). La API del servicio de knowledge graph no
+  cambió en la 5.2. Se agregaron los cambios de 5.2 del link chart: focus region (valores por defecto medidos: no
+  visible, `focusRegion` `null`), `popup` deprecado a favor de `popupElement`, `options` en beta, y capturas con
+  `view.takeScreenshot()` (medido: está en `LinkChartView`, no en el componente). Un `WebLinkChart` vacío, sin grafo,
+  nunca resolvió `viewOnReady()` en 15 s (medido), así que no se tomó ninguna captura.
 - **0.2.0** (2026-10-27): SDK 5.1, validación parcial: los grafos públicos piden token y la validación nunca inicia
   sesión. Medido en `tests/runtime/casos/arcgis-knowledge-graphs.ts`: la geometría de una entidad vive en
   `properties`, no en `entity.geometry` (el código del viejo pitfall 2 no devolvía nada); un grafo protegido deja

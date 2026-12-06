@@ -24,8 +24,8 @@ chartEl.model = model;
 
 **Notes:**
 
-- Checked against SDK 5.1.27 with Calcite 5.1.2: `arcgisDataProcessComplete` fires
-  (`tests/runtime/casos/arcgis-charts.ts`).
+- Checked against SDK 5.2.12 with Calcite 5.2.2: `arcgisDataProcessComplete` and
+  `arcgisRenderingComplete` fire and the chart draws (`tests/runtime/casos/arcgis-charts.ts`).
 - Give the element a size in CSS; it does not size itself.
 
 ---
@@ -62,7 +62,7 @@ chartEl.model = model;
 ```typescript
 const chartEl = document.querySelector("arcgis-chart")!;
 chartEl.view = view;              // the view of <arcgis-map> (viewElement.view)
-chartEl.syncViewSelection = true; // 5.1
+chartEl.syncViewSelection = true;
 chartEl.addEventListener("arcgisSelectionComplete", (e) => {
   console.log("selected:", e.detail.selectionData);
 });
@@ -71,4 +71,29 @@ chartEl.addEventListener("arcgisSelectionComplete", (e) => {
 **Notes:**
 
 - `syncViewSelection` replaces `syncSelectionsBetweenChartAndLayerViewPolicy` (deprecated in 5.1).
-- Without `view` the chart cannot reach the map's layer view.
+- Without `view` (or `referenceElement`, 5.2) the chart cannot reach the map's layer view.
+
+---
+
+## Example 4: Radar chart (5.2)
+
+**Use case:** compare a few categories on several values at once.
+
+```typescript
+import { createModel } from "@arcgis/charts-components/model/shared/setup-utils";
+
+const chartEl = document.querySelector("arcgis-chart")!;
+const model = await createModel({ layer, chartType: "radarChart" });
+model.circularAxisField = "sub_region"; // 5.2 name; xAxisField is the deprecated alias
+model.numericFields = ["pop2000"];
+model.aggregationType = "sum";
+chartEl.layer = layer;
+chartEl.model = model;
+```
+
+**Notes:**
+
+- Measured with 5.2.12: the model builds a `radarSeries` and `arcgisRenderingComplete` fires. In the
+  test page its canvas stayed 600×0 px, so the drawing itself is not confirmed there.
+- The radar's x/y names became circular/radial in 5.2 (`circularAxisTitleText`,
+  `addRadialAxisGuide`…); `rotated` has no effect on radars.

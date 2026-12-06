@@ -7,7 +7,14 @@
     "Set up the utility network trace analysis component",
     "Upstream and downstream trace in an electric network",
     "¿Cómo ejecuto un trace en una utility network?",
-    "Necesito analizar conectividad de una red de agua"
+    "Necesito analizar conectividad de una red de agua",
+    "Create a trace starting point from a clicked utility network feature with createTraceLocation",
+    "Find the containers of a device with traverseAssociations",
+    "Build a custom trace UI with the utility network trace subcomponents in 5.2",
+    "aggregatedGeometryGraphicsColor is deprecated on the trace analysis component, what replaces it?",
+    "¿Cómo leo el traceResult y el traceError de arcgis-utility-network-trace-analysis?",
+    "El arcgis-utility-network-picker dice No map view found",
+    "¿Qué reemplaza a arcgis-utility-network-trace-location-list en la 5.2?"
   ],
   "should_not_trigger": [
     "Add a FeatureLayer and query it",

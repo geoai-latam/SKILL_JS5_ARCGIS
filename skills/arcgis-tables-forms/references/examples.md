@@ -91,3 +91,47 @@ if (rel) {
 
 - Results are keyed by parent objectId, and only parents with related rows are keys (4 of these 200, measured).
 - Read `layer.relationships` for the real `relationshipId`; a wrong one gives "Unable to complete operation.".
+
+---
+
+## Example 4: Choices from Arcade (DynamicChoiceInput, 5.2)
+
+**Use case:** a field whose options are computed by an expression instead of a coded-value domain.
+
+```typescript
+import "@arcgis/map-components/components/arcgis-feature-form";
+import FeatureLayer from "@arcgis/core/layers/FeatureLayer.js";
+import FormTemplate from "@arcgis/core/form/FormTemplate.js";
+import ExpressionInfo from "@arcgis/core/form/ExpressionInfo.js";
+import FieldElement from "@arcgis/core/form/elements/FieldElement.js";
+import DynamicChoiceInput from "@arcgis/core/form/elements/inputs/DynamicChoiceInput.js";
+
+const layer = new FeatureLayer({ url: "https://sampleserver6.arcgisonline.com/arcgis/rest/services/ServiceRequest/FeatureServer/0" });
+const { features } = await layer.queryFeatures({ where: "1=1", num: 1, outFields: ["*"] });
+
+const formEl = document.querySelector("arcgis-feature-form")!;
+formEl.referenceElement = "#map"; // 5.2: gives the form a view for expressions that read the map
+formEl.formTemplate = new FormTemplate({
+  expressionInfos: [
+    new ExpressionInfo({
+      name: "request-types",
+      returnType: "dictionary",
+      expression: `return { choices: [{ name: "Pothole", code: "pothole" }, { name: "Graffiti", code: "graffiti" }] };`,
+    }),
+  ],
+  elements: [
+    new FieldElement({
+      fieldName: "comments",
+      label: "Type",
+      input: new DynamicChoiceInput({ choiceExpression: "request-types" }),
+    }),
+  ],
+});
+formEl.layer = layer;
+formEl.feature = features[0];
+```
+
+**Notes:**
+
+- Measured on 5.2.12: the form built the field with `inputType: "dynamic-choice"` and no domain.
+- The expression must return a dictionary with a `choices` array of `{ name, code }`.

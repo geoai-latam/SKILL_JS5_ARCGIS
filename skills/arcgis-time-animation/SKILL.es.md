@@ -211,7 +211,8 @@ new TimeExtent({ start: new Date(Date.UTC(2020, 0, 1)), end: new Date(Date.UTC(2
 
 ## Samples de Referencia
 
-- [Time Bar component](https://developers.arcgis.com/javascript/latest/references/map-components/components/arcgis-time-bar/)
+- [Time Bar
+  component](https://developers.arcgis.com/javascript/latest/references/map-components/components/arcgis-time-bar/)
 - [Time visualization](https://developers.arcgis.com/javascript/latest/sample-code/visualization-update-data/)
 
 ## Changelog

@@ -35,5 +35,28 @@ export async function run(container: HTMLElement) {
     await intento("Perfil equivocado (labeling) con $map, que solo existe en popup", () =>
       diagnosticos(container, { id: "labeling", definitions: { $feature: layer } }, "Count(FeatureSetByName($map, \"x\"))")),
     await intento("Mismo script en perfil popup", () => diagnosticos(container, popup, "Count(FeatureSetByName($map, \"x\"))")),
+    // 5.2: a FieldsDefinition (fields only, no layer) accepts FieldsDefinitionMetadata.title for the variables panel.
+    await intento("5.2: $feature como { fields, title } sin capa: campo real y campo inexistente", async () => {
+      const def = { title: "Predios de prueba", fields: layer.fields.filter((f) => ["state_name", "pop2000"].includes(f.name)) };
+      const perfil = { id: "popup", definitions: { $feature: def } };
+      const bien = await diagnosticos(container, perfil, "$feature.pop2000", 8000);
+      const mal = await diagnosticos(container, perfil, "$feature.sub_region", 8000);
+      return `pop2000: ${bien} || sub_region (no está en fields): ${mal}`;
+    }),
+    await intento("5.2: ¿el title de FieldsDefinitionMetadata aparece en el editor?", async () => {
+      const def = { title: "Predios de prueba", fields: layer.fields.filter((f) => ["state_name", "pop2000"].includes(f.name)) };
+      await diagnosticos(container, { id: "popup", definitions: { $feature: def } }, "$feature.pop2000", 6000);
+      const textos: string[] = [];
+      const visitar = (n: Element | ShadowRoot) => {
+        for (const e of Array.from(n.querySelectorAll("*"))) {
+          if (e.shadowRoot) visitar(e.shadowRoot);
+          for (const a of ["text", "heading", "label", "description"]) { const v = e.getAttribute(a); if (v) textos.push(v); }
+        }
+        textos.push((n as Element).textContent ?? "");
+      };
+      visitar(container);
+      const todo = textos.join(" ");
+      return `"Predios de prueba" en el DOM del editor (variables panel cerrado por defecto): ${todo.includes("Predios de prueba")}`;
+    }),
   ];
 }

@@ -7,7 +7,12 @@
     "Display layer attributes in a spreadsheet view",
     "How do I use a FormTemplate for editing?",
     "¿Cómo muestro una tabla de atributos de una capa?",
-    "Necesito consultar registros relacionados de una feature"
+    "Necesito consultar registros relacionados de una feature",
+    "In ArcGIS JS 5.2, how do I make a feature form field whose dropdown options come from an Arcade expression?",
+    "Should I still import FieldElement from @arcgis/core/form/elements.js in 5.2?",
+    "How do I make arcgis-feature-table filter rows by the map's time slider in 5.2?",
+    "En ArcGIS JS 5.2, ¿cómo hago que las opciones de un campo del formulario salgan de una expresión Arcade (DynamicChoiceInput)?",
+    "¿Cómo filtro las filas de arcgis-feature-table por la extensión temporal de la vista en 5.2?"
   ],
   "should_not_trigger": [
     "Create a 3D scene with buildings",
