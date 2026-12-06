@@ -47,14 +47,18 @@ export async function run() {
     }),
     await intento("Orden de resolución: apiKeys.scopes vs apiKey global (token que sale en la petición)", async () => {
       const enviados: string[] = [];
-      esriConfig.request.interceptors = [{ urls: GEOCODE, before: (p) => { enviados.push(String((p.requestOptions.query as Record<string, unknown> | undefined)?.token ?? "sin token")); } }];
+      const ultimoToken = () => {
+        const e = performance.getEntriesByType("resource").filter((x) => x.name.startsWith(GEOCODE)).pop();
+        return e ? (new URL(e.name).searchParams.get("token") ?? "sin token en la URL") : "sin petición";
+      };
       esriConfig.apiKey = "GLOBAL_KEY";
       esriConfig.apiKeys.scopes = [{ token: "SCOPED_KEY", urls: [GEOCODE] }];
       const pedir = () => locator.addressToLocations(GEOCODE, { address: { SingleLine: "Bogotá" }, maxLocations: 1 }).then(() => "ok", (e: Error) => e.message);
       const r1 = await pedir();
+      enviados.push(ultimoToken());
       esriConfig.apiKeys.scopes = [{ token: "SCOPED_KEY", urls: ["https://otro.example.com/"] }];
       const r2 = await pedir();
-      esriConfig.request.interceptors = [];
+      enviados.push(ultimoToken());
       esriConfig.apiKeys.scopes = [];
       return `con scope para el geocoder: token=${enviados[0]} (${r1}) · con scope para otra URL: token=${enviados[1]} (${r2})`;
     }),

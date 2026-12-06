@@ -88,4 +88,6 @@ if __name__ == "__main__":
     write(f"{out}/geoparquet-zm.parquet", [("nombre", 6, nombres, STRING), ("geometry", 6, pzm, {})], geo(["Point ZM"]))
     write(f"{out}/geoparquet-2d.parquet", [("nombre", 6, nombres, STRING), ("geometry", 6, p2, {})], geo(["Point"]))
     write(f"{out}/wkb-z.parquet", [("nombre", 6, nombres, STRING), ("geom", 6, pz, {})])
+    pze = [struct.pack("<BI", 1, 0x80000001) + struct.pack("<ddd", x, y, z) for x, y, z in zip(lon, lat, alt)]
+    write(f"{out}/wkb-z-ewkb.parquet", [("nombre", 6, nombres, STRING), ("geom", 6, pze, {})])
     print("ok")

@@ -7,7 +7,12 @@
     "Configure IdentityManager for named-user login",
     "How do I handle ArcGIS authentication in the browser?",
     "¿Cómo configuro mi API key de ArcGIS?",
-    "Necesito iniciar sesión de usuario con OAuth2"
+    "Necesito iniciar sesión de usuario con OAuth2",
+    "Which authentication should I use with ArcGIS Location Platform vs ArcGIS Online vs Enterprise?",
+    "How do I set an API key for ArcGIS Enterprise with esriConfig.apiKeys scopes?",
+    "What is ServerInfo.owningSystemUrl in the 5.2 SDK?",
+    "¿Qué autenticación uso en una app pública con ArcGIS Location Platform?",
+    "¿Cómo registro un token de autenticación de app con IdentityManager.registerToken?"
   ],
   "should_not_trigger": [
     "Add a public basemap to a map",

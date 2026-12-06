@@ -20,7 +20,7 @@ layer.outFields = executor.fieldsUsed; // or the query's outFields
 
 ### Impact
 
-Measured with SDK 5.1.27: the missing field is `null` and the result is 0, with no error. Field
+Measured with SDK 5.2.12: the missing field is `null` and the result is 0, with no error. Field
 **case** is not the problem: `$feature.pop` reads `POP`.
 
 ### Diagnosis
@@ -94,7 +94,7 @@ const { features } = await layer.queryFeatures({ where: "1=1", returnGeometry: e
 
 ### Impact
 
-Measured with SDK 5.1.27: `Area()` without geometry returns 0, it does not throw.
+Measured with SDK 5.2.12: `Area()` without geometry returns 0, it does not throw.
 
 ### Diagnosis
 
@@ -167,7 +167,7 @@ const result = e.isAsync ? await e.executeAsync({ $feature: graphic, $map: map }
 
 ### Impact
 
-"Cannot execute the script in synchronous mode" (measured with SDK 5.1.27).
+"Cannot execute the script in synchronous mode" (measured with SDK 5.2.12).
 
 ### Diagnosis
 

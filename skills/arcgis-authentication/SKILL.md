@@ -1,16 +1,18 @@
 ---
 name: arcgis-authentication
 description: >
-  Authenticate ArcGIS apps with the ArcGIS Maps SDK for JavaScript 5.1: API keys
-  via esriConfig.apiKey for location services, and user sign-in via OAuth2 with
-  OAuthInfo and IdentityManager. Use this skill whenever the user accesses secured
+  Authenticate ArcGIS apps with the ArcGIS Maps SDK for JavaScript 5.2: which
+  authentication fits ArcGIS Location Platform, ArcGIS Online or ArcGIS Enterprise
+  (API key, user or app authentication), API keys via esriConfig.apiKey or the
+  URL-scoped esriConfig.apiKeys, user sign-in via OAuth2 with OAuthInfo and
+  IdentityManager, and the 5.2 ServerInfo.owningSystemUrl. Use this skill whenever the user accesses secured
   content, configures an API key, or sets up OAuth2 / named-user sign-in.
 lang: en
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: services
 tags:
   - authentication
@@ -19,7 +21,7 @@ tags:
   - identitymanager
   - security
 packages:
-  - "@arcgis/core@^5.1"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -55,8 +57,13 @@ esriConfig.apiKey = import.meta.env.VITE_ARCGIS_API_KEY as string;
    - Yes → **OAuth2** with `OAuthInfo` + `IdentityManager` (default `flowType: "auto"`: two-step
      with PKCE where the server supports it; `"implicit"` only for servers older than 10.9).
 
-3. **Enterprise / app login (not per-user)?**
-   - Consider app-credential / token flows server-side; never ship secrets to the browser.
+3. **App login without users (public app with a server, or scripts)?**
+   - **App authentication**: your server exchanges the OAuth client id + secret for a short-lived
+     token and the browser registers it with `IdentityManager.registerToken`. Never ship the secret.
+
+4. **Which product?** Location Platform has no "private app" row: user sign-in is for ArcGIS Online
+   and Enterprise. API keys on Enterprise need a recent release and go in `esriConfig.apiKeys.scopes`
+   with the portal and server URLs (Concept 4).
 
 **Default:** API key for public services; OAuth2 for named-user access.
 
@@ -110,6 +117,30 @@ The SDK then prompts when a request hits secured content; `IdentityManager.check
 The OAuth `appId` (client id) is a public identifier — safe in the browser. There is no client
 secret in the implicit/PKCE browser flow; never embed secrets client-side.
 
+### Concept 4: Product × authentication (from the SDK's "Authentication and access tokens" guide)
+
+| Product | Public app (no sign-in) | Private app (members sign in) | Personal scripts |
+|---|---|---|---|
+| ArcGIS Location Platform | API key or app authentication | — (not offered) | user, app or API key |
+| ArcGIS Online | API key or app authentication | user authentication (OAuth2) | user, app or API key |
+| ArcGIS Enterprise | API key (Enterprise > 11.4) or app authentication | user authentication (OAuth2) | user, app or API key |
+
+- Public items shared with Everyone need no authentication at all; an Enterprise behind web-tier
+  authentication (SAML SSO included) usually needs none of these in the app either.
+- **Where the key goes:** Online and Location Platform use `esriConfig.apiKey`; Enterprise uses
+  `esriConfig.apiKeys.scopes = [{ token, urls: [portalUrl, serverUrl] }]`, so the token is sent
+  only to those URLs. Resolution order: a class or component `apiKey` → `apiKeys.scopes` →
+  `apiKeys.basemapStyles` → `apiKey`. Measured with 5.2.12: with a scope for the geocoder, the
+  request carried the scoped token; with the scope on another URL, it carried the global one.
+- **An API key wins over user sign-in:** when a key applies to a request, the SDK uses it and does
+  not prompt the user. Mixing both, the user's own permissions never come into play there.
+- **No authentication implemented** → the SDK's own dialog (`generateToken`, no SAML or OIDC);
+  not for production (Pitfall 3).
+- 5.2 adds `ServerInfo.owningSystemUrl`, the portal that manages identity for a server, for
+  `IdentityManager.registerServers` with a non-standard Enterprise setup. Measured with 5.2.12:
+  `ServerInfo.fromJSON` of a server's `rest/info` gives `https://www.arcgis.com` for an ArcGIS
+  Online hosted server and `null` for a standalone 10.9.1 server.
+
 ## Common Pitfalls (Top 3)
 
 ### Pitfall 1: Hardcoding the API key
@@ -155,7 +186,7 @@ IdentityManager.registerOAuthInfos([info]);  // register first
 await layer.load();
 ```
 
-**Impact:** the request does not fail: measured with SDK 5.1.27, a secured layer (or a geocode
+**Impact:** the request does not fail: measured with SDK 5.2.12 (same as 5.1.27), a secured layer (or a geocode
 call with no key) opens the SDK's own **username/password dialog** (`.esri-identity-modal`) and the
 promise waits on it. Your OAuth flow never runs for that request.
 
@@ -180,6 +211,12 @@ promise waits on it. Your OAuth flow never runs for that request.
 
 ## Changelog
 
+- **0.3.0** (2026-12-06): SDK 5.2. New Concept 4: product × authentication table (Location Platform, Online,
+  Enterprise; API key, user, app authentication) taken from the SDK guide, `esriConfig.apiKeys.scopes` for
+  Enterprise and the key resolution order (measured: the scoped token wins for its URL, the global one elsewhere),
+  API keys taking precedence over sign-in, and the 5.2 `ServerInfo.owningSystemUrl` (measured on Online vs. a
+  standalone server). App authentication (`registerToken`) in the tree. Re-measured with 5.2.12, unchanged:
+  `flowType` `auto`, the SDK dialog instead of a failure, `AAPK` → "Invalid Token".
 - **0.2.0** (2026-10-27): SDK 5.1. Env variables do not hide a key (it ships in the bundle); referrer
   restrictions, expiration and rotation; legacy `AAPK` keys retired on 2026-06-27; OAuth registered late opens
   the SDK's username/password dialog instead of failing (measured); `flowType` default `auto`; API key

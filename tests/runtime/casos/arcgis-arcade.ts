@@ -96,7 +96,14 @@ export async function run(container: HTMLElement) {
       const a = plan.execute({ $feature: g({}, poly) }) as number, b = geod.execute({ $feature: g({}, poly) }) as number;
       return `planar=${a.toFixed(3)} km² · geodésica=${b.toFixed(3)} km² · factor ${(a / b).toFixed(2)}`;
     }),
-      await intento("5.2: versión de Arcade que reporta GetEnvironment()", async () => {
+      await intento("5.2: perfil 'form-dynamic-choice' (DynamicChoiceInput)", async () => {
+      const p = createArcadeProfile("form-dynamic-choice");
+      const e = await createArcadeExecutor("return { choices: [{ name: 'Bache', code: 'bache' }] }", p);
+      const r = e.execute({ $feature: g({}) } as never) as object;
+      const t = await createArcadeExecutor("return Text({ choices: [{ name: 'Bache', code: 'bache' }] })", p);
+      return `${p.variables.map((v) => `${v.name}:${v.type}`).join(", ")} · execute() devuelve ${r?.constructor?.name ?? typeof r} · Text() = ${String(t.execute({ $feature: g({}) } as never))}`;
+    }),
+    await intento("5.2: versión de Arcade que reporta GetEnvironment()", async () => {
       const e = await createArcadeExecutor("var env = GetEnvironment(); return env.version + ' · engine ' + env.engine + ' ' + env.engineVersion", { variables: [] });
       return String(e.execute({}));
     }),

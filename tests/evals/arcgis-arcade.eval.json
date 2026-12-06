@@ -7,7 +7,12 @@
     "Compute a label from feature attributes with Arcade",
     "What profile do I need for an Arcade expression?",
     "¿Cómo uso una expresión Arcade en un popup?",
-    "Necesito un valueExpression de Arcade para el renderer"
+    "Necesito un valueExpression de Arcade para el renderer",
+    "In ArcGIS JS 5.2, how do I make part of a label bold and red with an Arcade label expression?",
+    "Which Arcade profile and variables does a DynamicChoiceInput expression use in SDK 5.2?",
+    "What Arcade version does the ArcGIS Maps SDK 5.2 report with GetEnvironment()?",
+    "En el SDK 5.2, ¿cómo pongo en negrita y en rojo solo una parte de un label con una expresión Arcade?",
+    "¿Qué profile de Arcade uso para las opciones de un DynamicChoiceInput en 5.2?"
   ],
   "should_not_trigger": [
     "Add a FeatureLayer to the map",

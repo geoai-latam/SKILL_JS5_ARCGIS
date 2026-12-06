@@ -50,6 +50,10 @@ A `Profile` lists `variables`, each `{ name, type }`:
 | `$layer` | `featureSet` | Layer-scoped aggregates |
 | `$map` | `featureSetCollection` | Map-scoped data |
 
+`createArcadeProfile(name)` builds the full list. 5.2 adds `"form-dynamic-choice"` (measured variables: `$feature`,
+`$originalFeature`, `$layer`, `$featureSet`, `$datastore`, `$map`, `$editContext`), used by `DynamicChoiceInput`; the
+script returns a dictionary `{ choices: [{ name, code }] }`.
+
 ---
 
 ## Where expressions are declared
@@ -58,4 +62,5 @@ A `Profile` lists `variables`, each `{ name, type }`:
 |---|---|
 | PopupTemplate | `expressionInfos` + `{expression/...}` in content |
 | Renderer / VisualVariable | `valueExpression` |
-| Labeling | `labelExpressionInfo.expression` |
+| Labeling | `labelExpressionInfo.expression` (5.2: may return formatting tags such as `<BOL>`, `<CLR>`) |
+| Form (5.2) | `ExpressionInfo` named by `DynamicChoiceInput.choiceExpression` (`form-dynamic-choice`) |

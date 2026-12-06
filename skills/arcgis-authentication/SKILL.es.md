@@ -1,16 +1,18 @@
 ---
 name: arcgis-authentication
 description: >
-  Autentica apps de ArcGIS con el ArcGIS Maps SDK for JavaScript 5.1: API keys vía
-  esriConfig.apiKey para location services, y sign-in de usuario vía OAuth2 con
-  OAuthInfo e IdentityManager. Usa esta skill cuando el usuario acceda a contenido
+  Autentica apps de ArcGIS con el ArcGIS Maps SDK for JavaScript 5.2: qué
+  autenticación corresponde a ArcGIS Location Platform, ArcGIS Online o ArcGIS
+  Enterprise (API key, autenticación de usuario o de app), API keys vía
+  esriConfig.apiKey o los esriConfig.apiKeys acotados por URL, sign-in de usuario
+  vía OAuth2 con OAuthInfo e IdentityManager, y el ServerInfo.owningSystemUrl de 5.2. Usa esta skill cuando el usuario acceda a contenido
   seguro, configure un API key, o monte OAuth2 / sign-in de usuario nombrado.
 lang: es
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: services
 tags:
   - authentication
@@ -19,7 +21,7 @@ tags:
   - identitymanager
   - security
 packages:
-  - "@arcgis/core@^5.1"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -55,8 +57,13 @@ esriConfig.apiKey = import.meta.env.VITE_ARCGIS_API_KEY as string;
    - Sí → **OAuth2** con `OAuthInfo` + `IdentityManager` (por defecto `flowType: "auto"`: dos pasos
      con PKCE donde el servidor lo soporta; `"implicit"` solo para servidores anteriores a 10.9).
 
-3. **¿Login de Enterprise / app (no por usuario)?**
-   - Considera flujos de app-credential / token del lado servidor; nunca envíes secretos al navegador.
+3. **¿Login de la app sin usuarios (app pública con servidor, o scripts)?**
+   - **Autenticación de app**: tu servidor cambia el client id + secret de OAuth por un token de vida
+     corta y el navegador lo registra con `IdentityManager.registerToken`. Nunca envíes el secreto.
+
+4. **¿Qué producto?** Location Platform no tiene la fila de "app privada": el sign-in de usuario es
+   para ArcGIS Online y Enterprise. Las API keys en Enterprise piden una versión reciente y van en
+   `esriConfig.apiKeys.scopes` con las URLs del portal y del servidor (Concepto 4).
 
 **Default:** API key para servicios públicos; OAuth2 para acceso de usuario nombrado.
 
@@ -111,6 +118,30 @@ El SDK entonces solicita login cuando una petición toca contenido seguro; `Iden
 El `appId` de OAuth (client id) es un identificador público — seguro en el navegador. No hay client
 secret en el flujo implicit/PKCE del navegador; nunca embebas secretos en el cliente.
 
+### Concepto 4: Producto × autenticación (de la guía "Authentication and access tokens" del SDK)
+
+| Producto | App pública (sin sign-in) | App privada (los miembros inician sesión) | Scripts personales |
+|---|---|---|---|
+| ArcGIS Location Platform | API key o autenticación de app | — (no se ofrece) | usuario, app o API key |
+| ArcGIS Online | API key o autenticación de app | autenticación de usuario (OAuth2) | usuario, app o API key |
+| ArcGIS Enterprise | API key (Enterprise > 11.4) o autenticación de app | autenticación de usuario (OAuth2) | usuario, app o API key |
+
+- Los ítems compartidos con Todos no necesitan autenticación; un Enterprise detrás de autenticación
+  en el web tier (SSO con SAML incluido) por lo general tampoco necesita ninguna de estas en la app.
+- **Dónde va la key:** Online y Location Platform usan `esriConfig.apiKey`; Enterprise usa
+  `esriConfig.apiKeys.scopes = [{ token, urls: [portalUrl, serverUrl] }]`, así el token solo viaja
+  a esas URLs. Orden de resolución: el `apiKey` de una clase o componente → `apiKeys.scopes` →
+  `apiKeys.basemapStyles` → `apiKey`. Medido con 5.2.12: con un scope para el geocodificador, la
+  petición llevó el token del scope; con el scope en otra URL, llevó el global.
+- **Una API key le gana al sign-in:** cuando una key aplica a una petición, el SDK la usa y no le
+  pide sesión al usuario. Si mezclas las dos, ahí nunca entran en juego los permisos del usuario.
+- **Sin autenticación implementada** → el diálogo propio del SDK (`generateToken`, sin SAML ni
+  OIDC); no es para producción (Pitfall 3).
+- 5.2 agrega `ServerInfo.owningSystemUrl`, el portal que maneja la identidad de un servidor, para
+  `IdentityManager.registerServers` en un Enterprise con una configuración no estándar. Medido con
+  5.2.12: `ServerInfo.fromJSON` del `rest/info` de un servidor da `https://www.arcgis.com` para un
+  servidor hospedado de ArcGIS Online y `null` para un servidor 10.9.1 suelto.
+
 ## Pitfalls Comunes (Top 3)
 
 ### Pitfall 1: Hardcodear el API key
@@ -156,7 +187,7 @@ IdentityManager.registerOAuthInfos([info]);  // registra primero
 await layer.load();
 ```
 
-**Impacto:** la petición no falla: medido con el SDK 5.1.27, una capa segura (o un geocode sin
+**Impacto:** la petición no falla: medido con el SDK 5.2.12 (igual que 5.1.27), una capa segura (o un geocode sin
 key) abre el **diálogo propio de usuario y contraseña** del SDK (`.esri-identity-modal`) y la
 promesa queda esperando. Tu flujo OAuth nunca corre para esa petición.
 
@@ -181,6 +212,12 @@ promesa queda esperando. Tu flujo OAuth nunca corre para esa petición.
 
 ## Changelog
 
+- **0.3.0** (2026-12-06): SDK 5.2. Nuevo Concepto 4: tabla producto × autenticación (Location Platform, Online,
+  Enterprise; API key, de usuario, de app) tomada de la guía del SDK, `esriConfig.apiKeys.scopes` para Enterprise y
+  el orden de resolución de las keys (medido: el token del scope gana para su URL, el global en las demás), la API
+  key por encima del sign-in, y el `ServerInfo.owningSystemUrl` de 5.2 (medido en Online contra un servidor suelto).
+  La autenticación de app (`registerToken`) en el árbol. Medido de nuevo con 5.2.12, sin cambios: `flowType`
+  `auto`, el diálogo del SDK en vez de un fallo, `AAPK` → "Invalid Token".
 - **0.2.0** (2026-10-27): SDK 5.1. La variable de entorno no esconde la key (viaja en el bundle);
   restricción de referrers, expiración y rotación; las keys legacy `AAPK` se retiraron el 2026-06-27; OAuth
   registrado tarde abre el diálogo de usuario y contraseña del SDK en vez de fallar (medido); `flowType` por

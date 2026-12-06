@@ -20,7 +20,7 @@ const text = executor.isAsync
 
 - Declare `$feature` in the profile, or use `createArcadeProfile(...)`.
 - Compile once; reuse the executor per feature.
-- Checked against SDK 5.1.27 (`tests/runtime/casos/arcgis-arcade.ts`).
+- Checked against SDK 5.2.12 (`tests/runtime/casos/arcgis-arcade.ts`).
 
 ---
 

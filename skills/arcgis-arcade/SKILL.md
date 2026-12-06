@@ -1,18 +1,19 @@
 ---
 name: arcgis-arcade
 description: >
-  Write and run Arcade expressions with the ArcGIS Maps SDK for JavaScript 5.1:
+  Write and run Arcade expressions with the ArcGIS Maps SDK for JavaScript 5.2:
   createArcadeProfile and createArcadeExecutor for popups, labels and renderers,
   execute vs executeAsync, fieldsUsed/geometryUsed (missing ones return 0 silently),
-  and geodetic vs planar measures. Use this skill whenever the user
+  geodetic vs planar measures, and 5.2 label formatting tags (<BOL>, <CLR>…)
+  returned from a label expression. Use this skill whenever the user
   writes an Arcade expression for a popup, label, renderer, or computes a value
   from feature attributes/geometry.
 lang: en
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: specialized
 tags:
   - arcade
@@ -23,7 +24,7 @@ tags:
 requires:
   - arcgis-visualization
 packages:
-  - "@arcgis/core@^5.1"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -62,7 +63,7 @@ const value = executor.execute({ $feature: graphic }); // the graphic must carry
 2. **Compiling manually?**
    - Yes → `createArcadeExecutor(script, createArcadeProfile("popup"))`. The profile names are
      `"popup"`, `"labeling"`, `"visualization"` (renderers), `"field-calculation"`,
-     `"form-calculation"`, `"form-constraint"`, `"aggregate-field"`, among others; the helper
+     `"form-calculation"`, `"form-constraint"`, `"form-dynamic-choice"` (5.2), `"aggregate-field"`, among others; the helper
      declares every variable the context has (`$feature`, `$layer`, `$map`, `$view`, …).
 
 **Default:** declare the expression on the consuming object (popup/label/renderer) and let the SDK compile it.
@@ -100,7 +101,7 @@ Use the profile that matches the context so the right globals exist.
 `createArcadeExecutor(script, profile, options?)` returns an `ArcadeExecutor` you call with the
 runtime context (the feature). Compile once, execute many times.
 
-What the executor tells you, and what goes wrong if you ignore it (measured with SDK 5.1.27):
+What the executor tells you, and what goes wrong if you ignore it (measured with SDK 5.2.12):
 
 - `isAsync`: `true` when the script uses a FeatureSet function. Then only `executeAsync()` works;
   `execute()` throws "Cannot execute the script in synchronous mode". For many features,
@@ -125,6 +126,35 @@ from the equator: a 0.01° cell at 50° S measures 1.928 km² with `Area` and 0.
 
 Most of the time you don't call the executor yourself — you set `expressionInfos` on a popup,
 `valueExpression` on a renderer, or an Arcade label expression, and the SDK runs it.
+
+### Concept 4: Formatting tags in label expressions (5.2)
+
+In 5.2 a label expression can return ArcGIS Pro text formatting tags (`<BOL>`, `<ITA>`, `<UND>`, `<CLR>`, `<FNT>`…),
+so one label can mix styles. The font family must support the style (bold, italic).
+
+```typescript
+import FeatureLayer from "@arcgis/core/layers/FeatureLayer.js";
+
+const layer = new FeatureLayer({ url: "https://sampleserver6.arcgisonline.com/arcgis/rest/services/USA/MapServer/2" });
+layer.labelingInfo = [{
+  labelExpressionInfo: {
+    expression: "return `${$feature.state_name} <CLR red='255' green='0' blue='0'><BOL>${$feature.state_abbr}</BOL></CLR>`",
+  },
+  symbol: { type: "text", color: "black", font: { size: 12 } },
+}] as never;
+```
+
+Measured with 5.2.12 (one 2D label, 14 px): plain text 105 px wide and 494 dark pixels; `<BOL>` 112 px and 673;
+`<CLR>` red 475 red pixels; the mixed label painted only the tagged word red (276 of 541); `[BOL]` written as plain
+text was 201 px wide. So the tags are parsed, not printed. The executor itself returns the string with the tags
+(`<BOL>Bogota</BOL>`): the renderer interprets them.
+
+The `form-dynamic-choice` profile (5.2) feeds `DynamicChoiceInput` in forms (see `arcgis-tables-forms`): it declares
+`$feature`, `$originalFeature`, `$layer`, `$featureSet`, `$datastore`, `$map` and `$editContext`, and the script returns
+`{ choices: [{ name, code }] }`.
+
+Language version: `GetEnvironment().version` reports `"1.36"` on 5.2.12 (engine `web` `5.2`), the same constant as in
+5.1.27. Don't gate code on a version number: test the function you need.
 
 ## Common Pitfalls (Top 3)
 
@@ -199,6 +229,10 @@ returns 0.
 - [Arcade renderer](https://developers.arcgis.com/javascript/latest/sample-code/visualization-arcade/)
 
 ## Changelog
+
+- **0.3.0** (2026-12-06): SDK 5.2. Re-measured with 5.2.12 (18 checks in `tests/runtime/casos/arcgis-arcade.ts`):
+  every 5.1 value holds. Added: label formatting tags (`<BOL>`, `<CLR>`, mixed styles), measured in pixels; the
+  `form-dynamic-choice` profile and its variables; `GetEnvironment().version` measured as `"1.36"`.
 
 - **0.2.0** (2026-10-27): SDK 5.1. Removed the false "field name case" pitfall (Arcade field names
   are case-insensitive, measured); missing fields or geometry return 0 silently; `isAsync` /

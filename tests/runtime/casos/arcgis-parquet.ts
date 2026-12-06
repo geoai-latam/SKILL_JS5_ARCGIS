@@ -349,7 +349,12 @@ export async function run(container: HTMLElement) {
       const con = new ParquetLayer({ data: a52("wkb-z.parquet"), ...base, hasZ: true } as never);
       const g1 = (await sin.queryFeatures({ where: "1=1", returnGeometry: true, num: 1 })).features[0]?.geometry as Point | null;
       const g2 = (await con.queryFeatures({ where: "1=1", returnGeometry: true, returnZ: true, num: 1 })).features[0]?.geometry as Point | null;
-      return `sin hasZ: layer.hasZ=${sin.hasZ} · geom=${g1 ? `${g1.x},${g1.y},z=${g1.z}` : String(g1)} · con hasZ y returnZ: layer.hasZ=${con.hasZ} · geom=${g2 ? `${g2.x},${g2.y},z=${g2.z}` : String(g2)}`;
+      const ew = new ParquetLayer({ data: a52("wkb-z-ewkb.parquet"), ...base, hasZ: true } as never);
+      const g3 = (await ew.queryFeatures({ where: "1=1", returnGeometry: true, returnZ: true, num: 1 })).features[0]?.geometry;
+      const zl = new ParquetLayer({ data: a52("geoparquet-z.parquet") });
+      const g4 = (await zl.queryFeatures({ where: "1=1", returnGeometry: true, returnZ: true, num: 1 })).features[0]?.geometry;
+      const z4 = await zl.queryFeatures({ where: "1=1", outStatistics: [{ statisticType: "count", onStatisticField: "nombre", outStatisticFieldName: "n" }] }).then((r) => r.features[0]?.attributes.n);
+      return `GeoParquet Point Z → JSON=${JSON.stringify(g4?.toJSON())} (n=${z4}) · EWKB 0x80000001 → JSON=${JSON.stringify(g3?.toJSON())} · sin hasZ: layer.hasZ=${sin.hasZ} · geom=${g1 ? `${g1.x},${g1.y},z=${g1.z}` : String(g1)} · con hasZ y returnZ: layer.hasZ=${con.hasZ} · geom=${g2 ? `${g2.x},${g2.y},z=${g2.z}` : String(g2)}`;
     }),
     await intento("urls (deprecado en 5.1) sigue cargando", async () => {
       const l = new ParquetLayer({ urls: [url("/parquet/geoparquet-puntos.parquet")] });
