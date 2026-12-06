@@ -8,6 +8,9 @@ import Point from "@arcgis/core/geometry/Point.js";
 import SketchViewModel from "@arcgis/core/widgets/Sketch/SketchViewModel.js";
 import "@arcgis/map-components/components/arcgis-map";
 import "@arcgis/map-components/components/arcgis-sketch";
+import "@arcgis/map-components/components/arcgis-selection-toolbar";
+import "@arcgis/map-components/components/arcgis-selection-list";
+import FeatureFilter from "@arcgis/core/layers/support/FeatureFilter.js";
 import * as promiseUtils from "@arcgis/core/core/promiseUtils.js";
 import { intento } from "./_util.ts";
 
@@ -16,10 +19,10 @@ const BOG = { longitude: -74.08, latitude: 4.6 };
 // Public sample: US states (MapServer/2).
 const ESTADOS = "https://sampleserver6.arcgisonline.com/arcgis/rest/services/USA/MapServer/2";
 
-function cuadros(etiquetas = false) {
+function cuadros(etiquetas = false, extra: Graphic[] = []) {
   return new FeatureLayer({
     title: "cuadros",
-    source: [new Graphic({ geometry: new Point(BOG), attributes: { OBJECTID: 1, NOMBRE: "Bogotá", POP: 7900000 } })],
+    source: [new Graphic({ geometry: new Point(BOG), attributes: { OBJECTID: 1, NOMBRE: "Bogotá", POP: 7900000 } }), ...extra],
     objectIdField: "OBJECTID",
     fields: [{ name: "OBJECTID", type: "oid" }, { name: "NOMBRE", type: "string" }, { name: "POP", type: "integer" }],
     geometryType: "point", spatialReference: { wkid: 4326 },
@@ -202,6 +205,116 @@ export async function run(container: HTMLElement) {
       await map.viewOnReady();
       await sk.componentOnReady(); await tick(800);
       return `arcgisReady=${listo} · layer=${sk.layer ? `${sk.layer.type} en el mapa=${map.view.map?.layers.includes(sk.layer as never)}` : "null"} · creationMode=${sk.creationMode} · herramientas=${sk.availableCreateTools?.join(",")}`;
+    }),
+    // ---- 5.2 ----
+    await intento("5.2: hitTest con ScreenRect (5.1) y ScreenPolygon (5.2)", async () => {
+      const otro = new Graphic({ geometry: new Point({ longitude: -74.0, latitude: 4.6 }), attributes: { OBJECTID: 2, NOMBRE: "Este", POP: 1 } });
+      const fl = cuadros(false, [otro]);
+      const view = await vista(container, [fl] as never);
+      const a = view.toScreen(new Point(BOG))!, b = view.toScreen(otro.geometry as Point)!;
+      const rect = { x: a.x - 20, y: a.y - 20, width: b.x - a.x + 40, height: 40 };
+      const poly = [{ x: a.x - 20, y: a.y - 20 }, { x: b.x + 20, y: b.y - 20 }, { x: b.x + 20, y: b.y + 20 }, { x: a.x - 20, y: a.y + 20 }];
+      const tri = [{ x: a.x - 20, y: a.y - 20 }, { x: a.x + 20, y: a.y - 20 }, { x: a.x, y: a.y + 20 }];
+      const nr = (await view.hitTest(rect, { include: [fl] })).results.length;
+      const np = (await view.hitTest(poly, { include: [fl] })).results.length;
+      const nt = (await view.hitTest(tri, { include: [fl] })).results.length;
+      const n1 = (await view.hitTest(a, { include: [fl] })).results.length;
+      view.destroy();
+      return `punto=${n1} · ScreenRect que cubre los dos=${nr} · ScreenPolygon que cubre los dos=${np} · triángulo sobre uno=${nt}`;
+    }),
+    await intento("5.2: excludeLabels sobre la etiqueta", async () => {
+      const fl = cuadros(true);
+      const view = await vista(container, [fl] as never);
+      const sp = view.toScreen(new Point(BOG))!;
+      const sobre = { x: sp.x + 40, y: sp.y };
+      const con = await view.hitTest(sobre);
+      const sin = await view.hitTest(sobre, { excludeLabels: true });
+      const sim = await view.hitTest(sp, { excludeLabels: true });
+      view.destroy();
+      return `sobre la etiqueta: por defecto [${resumen(con.results)}] · excludeLabels [${resumen(sin.results)}] · sobre el símbolo con excludeLabels [${resumen(sim.results)}]`;
+    }),
+    await intento("5.2: ClickEvent.pointerType", async () => {
+      const view = await vista(container, [new GraphicsLayer()] as never);
+      let tipo = "-";
+      const h = view.on("click", (e) => { tipo = String(e.pointerType); });
+      clic(view, 120, 80); await tick(500);
+      h.remove(); view.destroy();
+      return `pointerType=${tipo}`;
+    }),
+    await intento("5.2: layerView.highlight(FeatureFilter) en 2D (píxeles que cambian)", async () => {
+      const otro = new Graphic({ geometry: new Point({ longitude: -74.0, latitude: 4.6 }), attributes: { OBJECTID: 2, NOMBRE: "Este", POP: 1 } });
+      const fl = cuadros(false, [otro]);
+      const view = await vista(container, [fl] as never);
+      const lv = await view.whenLayerView(fl);
+      const shot = async () => (await view.takeScreenshot({ format: "png" })).data.data;
+      const base = await shot();
+      const dif = (x: Uint8ClampedArray) => { let n = 0; for (let i = 0; i < x.length; i += 4) if (Math.abs(x[i] - base[i]) + Math.abs(x[i + 1] - base[i + 1]) + Math.abs(x[i + 2] - base[i + 2]) > 30) n++; return n; };
+      const h1 = lv.highlight(new FeatureFilter({ where: "POP > 1000" }));
+      await tick(800); const d1 = dif(await shot());
+      h1.remove(); await tick(500);
+      const h2 = lv.highlight(new FeatureFilter({ where: "POP > 0" }));
+      await tick(800); const d2 = dif(await shot());
+      h2.remove(); await tick(500);
+      const d0 = dif(await shot());
+      view.destroy();
+      return `píxeles cambiados: filtro que toca 1 feature=${d1} · filtro que toca 2=${d2} · tras remove()=${d0}`;
+    }),
+    await intento("5.2: arcgis-sketch addGraphic/removeGraphic/canUndo/useViewOptions", async () => {
+      container.innerHTML = "";
+      const map = document.createElement("arcgis-map") as HTMLElement & { viewOnReady(): Promise<void>; view: MapView; center: unknown; zoom: number; basemap: string };
+      map.style.cssText = "display:block;width:400px;height:300px";
+      map.basemap = "osm"; map.center = [BOG.longitude, BOG.latitude] as never; map.zoom = 10;
+      type Sk = HTMLElement & Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+      const sk = document.createElement("arcgis-sketch") as Sk;
+      map.appendChild(sk); container.appendChild(map);
+      await map.viewOnReady(); await sk.componentOnReady(); await tick(800);
+      const g = new Graphic({ geometry: new Point(BOG), symbol: { type: "simple-marker", color: [255, 0, 0] } as never });
+      const deshacer0 = await sk.canUndo();
+      await sk.addGraphic(g);
+      const n1 = sk.layer?.graphics.length;
+      const tiene = await sk.hasGraphic(g);
+      const deshacer1 = await sk.canUndo();
+      await sk.removeGraphic(g);
+      const n2 = sk.layer?.graphics.length;
+      const out = `useViewOptions=${sk.useViewOptions} · useLegacyCreateTools=${sk.useLegacyCreateTools} · activeFillSymbol=${sk.activeFillSymbol ? sk.activeFillSymbol.type : sk.activeFillSymbol} · canUndo antes=${deshacer0} · addGraphic → ${n1} gráficos, hasGraphic=${tiene}, canUndo=${deshacer1} · removeGraphic → ${n2} · view.options.snapping.enabled=${map.view.options?.snapping?.enabled} · tooltips.enabled=${map.view.options?.tooltips?.enabled}`;
+      return out;
+    }),
+    await intento("5.2: arcgis-selection-toolbar + arcgis-selection-list (selectionManager compartido)", async () => {
+      container.innerHTML = "";
+      const fl = cuadros();
+      const map = document.createElement("arcgis-map") as HTMLElement & { viewOnReady(): Promise<void>; view: MapView; center: unknown; zoom: number; basemap: string };
+      map.style.cssText = "display:block;width:500px;height:400px";
+      map.basemap = "osm"; map.center = [BOG.longitude, BOG.latitude] as never; map.zoom = 11;
+      type El = HTMLElement & Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
+      const tb = document.createElement("arcgis-selection-toolbar") as El; tb.slot = "top-right";
+      const li = document.createElement("arcgis-selection-list") as El; li.slot = "bottom-left";
+      const eventos: string[] = [];
+      tb.addEventListener("arcgisComplete", (e) => eventos.push(`complete:${(e as CustomEvent).detail?.toolName}/${(e as CustomEvent).detail?.aborted}`));
+      map.appendChild(tb); map.appendChild(li); container.appendChild(map);
+      await map.viewOnReady();
+      map.view.map?.add(fl);
+      await map.view.whenLayerView(fl);
+      await tb.componentOnReady(); await li.componentOnReady(); await tick(1500);
+      const vm = map.view.selectionManager;
+      const mismo = tb.effectiveSelectionManager === vm && li.effectiveSelectionManager === vm;
+      const fuentes = (tb.effectiveSources ?? []).length;
+      const est0 = `toolbar.state=${tb.state} · list.state=${li.state}`;
+      vm.replace(fl, [1]);
+      await tick(1200);
+      const c1 = `tras view.selectionManager.replace(fl,[1]): manager.count=${vm.count} · list.count=${li.count}`;
+      vm.clear(); await tick(500);
+      // Rectangle drawn with synthetic pointer events over the feature.
+      const op = await tb.activateTool("rectangle");
+      await tick(500);
+      const s = map.view.surface as HTMLElement, r = s.getBoundingClientRect();
+      const p = map.view.toScreen(new Point(BOG))!;
+      const ev = (t: string, x: number, y: number, b: number) => s.dispatchEvent(new PointerEvent(t, { clientX: r.left + x, clientY: r.top + y, bubbles: true, pointerId: 1, pointerType: "mouse", button: 0, buttons: b, isPrimary: true }));
+      ev("pointerdown", p.x - 40, p.y - 40, 1);
+      for (let i = 1; i <= 10; i++) { ev("pointermove", p.x - 40 + i * 8, p.y - 40 + i * 8, 1); await tick(30); }
+      ev("pointerup", p.x + 40, p.y + 40, 0);
+      await tick(2500);
+      const c2 = `activateTool('rectangle') → ${op ? op.declaredClass?.split(".").pop() : op} · tras arrastrar un rectángulo: manager.count=${vm.count} · list.count=${li.count} · eventos=[${eventos.join(",")}]`;
+      return `mismo selectionManager que la vista=${mismo} · effectiveSources=${fuentes} · ${est0} · ${c1} · ${c2}`;
     }),
   ];
 }
