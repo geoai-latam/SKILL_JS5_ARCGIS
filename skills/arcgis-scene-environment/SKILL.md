@@ -2,17 +2,17 @@
 name: arcgis-scene-environment
 description: >
   Control the 3D environment of a SceneView in the ArcGIS Maps SDK for JavaScript
-  5.1: sun/virtual lighting and shadows (off by default), the sun date and
+  5.2: sun/virtual lighting and shadows (off by default), the sun date and
   cameraTrackingEnabled (which moves the date when the camera moves), atmosphere
   and stars, and weather (only available in global scenes at low altitude). Use
   this skill whenever the user adjusts lighting, shadows, a shadow study at a
   fixed time, atmosphere, or weather in a 3D scene.
 lang: en
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: specialized
 tags:
   - sceneview
@@ -23,7 +23,7 @@ tags:
 requires:
   - arcgis-3d-layers
 packages:
-  - "@arcgis/core@^5.1"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---

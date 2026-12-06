@@ -1,7 +1,7 @@
 ---
 name: arcgis-visualization
 description: >
-  Simboliza capas con renderers en el ArcGIS Maps SDK for JavaScript 5.1:
+  Simboliza capas con renderers en el ArcGIS Maps SDK for JavaScript 5.2:
   SimpleRenderer, UniqueValueRenderer, ClassBreaksRenderer, HeatmapRenderer y
   DotDensityRenderer, más variables visuales (color, tamaño, opacidad, rotación).
   Cubre lo que en silencio no dibuja nada: valores sin clase y sin defaultSymbol,
@@ -10,11 +10,11 @@ description: >
   skill cuando el usuario estilice una capa, aplique un renderer, arme un mapa
   temático o maneje la simbología con atributos.
 lang: es
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: visualization
 tags:
   - renderer
@@ -25,7 +25,7 @@ tags:
 requires:
   - arcgis-layers
 packages:
-  - "@arcgis/core@^5.1"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---

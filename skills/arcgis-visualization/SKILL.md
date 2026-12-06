@@ -1,7 +1,7 @@
 ---
 name: arcgis-visualization
 description: >
-  Symbolize layers with renderers in the ArcGIS Maps SDK for JavaScript 5.1:
+  Symbolize layers with renderers in the ArcGIS Maps SDK for JavaScript 5.2:
   SimpleRenderer, UniqueValueRenderer, ClassBreaksRenderer, HeatmapRenderer, and
   DotDensityRenderer, plus visual variables (color, size, opacity, rotation).
   Covers what silently draws nothing: values with no class and no defaultSymbol,
@@ -10,11 +10,11 @@ description: >
   styles a layer, applies a renderer, builds a thematic map, or drives
   symbology from data attributes.
 lang: en
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: visualization
 tags:
   - renderer
@@ -25,7 +25,7 @@ tags:
 requires:
   - arcgis-layers
 packages:
-  - "@arcgis/core@^5.1"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---

@@ -1,7 +1,7 @@
 ---
 name: arcgis-smart-mapping
 description: >
-  Auto-generate data-driven renderers with the ArcGIS Maps SDK for JavaScript 5.1
+  Auto-generate data-driven renderers with the ArcGIS Maps SDK for JavaScript 5.2
   Smart Mapping modules: color, size, and type renderer creators. Covers
   createContinuousRenderer, createClassBreaksRenderer (equal-interval by default,
   which crowds skewed data into one class), createRenderer (top 10 categories plus
@@ -9,11 +9,11 @@ description: >
   the wrong field type. Use this skill whenever the user wants the SDK to choose
   symbology automatically from the data.
 lang: en
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: visualization
 tags:
   - smart-mapping
@@ -24,7 +24,7 @@ tags:
 requires:
   - arcgis-visualization
 packages:
-  - "@arcgis/core@^5.1"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---

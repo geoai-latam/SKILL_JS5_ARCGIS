@@ -2,18 +2,18 @@
 name: arcgis-smart-mapping
 description: >
   Genera renderers a partir de los datos con los módulos de Smart Mapping del
-  ArcGIS Maps SDK for JavaScript 5.1: los creadores de color, tamaño y tipo. Cubre
+  ArcGIS Maps SDK for JavaScript 5.2: los creadores de color, tamaño y tipo. Cubre
   createContinuousRenderer, createClassBreaksRenderer (intervalos iguales por
   defecto, que amontonan datos sesgados en una clase), createRenderer (las 10
   categorías principales más "Otro" por defecto), de dónde salen las estadísticas
   y los resultados silenciosos con el tipo de campo equivocado. Usa esta skill
   cuando el usuario quiera que el SDK elija la simbología a partir de los datos.
 lang: es
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: visualization
 tags:
   - smart-mapping
@@ -24,7 +24,7 @@ tags:
 requires:
   - arcgis-visualization
 packages:
-  - "@arcgis/core@^5.1"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---

@@ -2,17 +2,17 @@
 name: arcgis-custom-rendering
 description: >
   Add custom WebGL2 rendering to a SceneView with the ArcGIS Maps SDK for
-  JavaScript 5.1 RenderNode API (externalRenderers no longer exists in 5.x):
+  JavaScript 5.2 RenderNode API (externalRenderers no longer exists in 5.x):
   RenderNode.createSubclass with consumes/produces, bindRenderTarget, the render
   camera, toRenderCoordinates, and BaseLayerViewGL2D for custom WebGL in a 2D
   MapView. Use this skill whenever the user needs bespoke WebGL visuals, custom
   shaders, or to integrate a rendering library into a map or scene.
 lang: en
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: specialized
 tags:
   - rendernode
@@ -23,7 +23,7 @@ tags:
 requires:
   - arcgis-3d-layers
 packages:
-  - "@arcgis/core@^5.1"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---

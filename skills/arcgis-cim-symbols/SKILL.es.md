@@ -2,16 +2,16 @@
 name: arcgis-cim-symbols
 description: >
   Construye símbolos avanzados multi-capa con CIMSymbol en el ArcGIS Maps SDK for
-  JavaScript 5.1. Cubre la estructura CIM JSON (CIMSymbolReference, símbolos de
+  JavaScript 5.2. Cubre la estructura CIM JSON (CIMSymbolReference, símbolos de
   punto/línea/polígono, symbol layers, vector markers) y cuándo CIM supera a los
   símbolos simples. Usa esta skill cuando el usuario necesite íconos en capas,
   patrones de línea complejos, overrides por dato, o símbolos cartográficos precisos.
 lang: es
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: visualization
 tags:
   - cim
@@ -22,7 +22,7 @@ tags:
 requires:
   - arcgis-visualization
 packages:
-  - "@arcgis/core@^5.1"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---

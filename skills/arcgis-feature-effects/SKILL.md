@@ -1,17 +1,17 @@
 ---
 name: arcgis-feature-effects
 description: >
-  Apply visual effects in the ArcGIS Maps SDK for JavaScript 5.1: layer-wide
+  Apply visual effects in the ArcGIS Maps SDK for JavaScript 5.2: layer-wide
   effects (bloom, blur, drop-shadow, brightness, grayscale) via layer.effect, and
   filtered emphasis via layer.featureEffect with a FeatureFilter and included/
   excluded effects. Use this skill whenever the user wants to highlight, dim, glow,
   or filter-emphasize features visually.
 lang: en
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: visualization
 tags:
   - effects
@@ -22,7 +22,7 @@ tags:
 requires:
   - arcgis-layers
 packages:
-  - "@arcgis/core@^5.1"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
