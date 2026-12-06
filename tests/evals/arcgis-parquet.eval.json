@@ -8,7 +8,12 @@
     "How do I use ParquetFilesData with several parquet files?",
     "¿Cómo cargo un archivo GeoParquet en el mapa con el SDK de ArcGIS?",
     "Tengo un parquet con una columna WKB, ¿cómo lo muestro?",
-    "queryFeatures de mi ParquetLayer solo devuelve 8000 registros"
+    "queryFeatures de mi ParquetLayer solo devuelve 8000 registros",
+    "My GeoParquet has Z values but the features come back without z",
+    "Refresh a ParquetLayer every 5 minutes when the file is regenerated",
+    "ParquetPortalItemData is deprecated in 5.2, what do I use to load a Parquet portal item?",
+    "Mi GeoParquet carga pero todas las geometrías salen null y no hay error",
+    "¿Cómo lee ParquetLayer las columnas date32 y time64 en 5.2?"
   ],
   "should_not_trigger": [
     "Add a GeoJSON file to the map",

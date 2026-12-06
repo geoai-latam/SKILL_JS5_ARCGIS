@@ -1,7 +1,7 @@
 # Extended Pitfalls: Portal Content
 
 > Extends the Top 3 in SKILL.md. Format: Anti-pattern / Correct / Impact / Diagnosis.
-> Measured with 5.1.27 against ArcGIS Online in `tests/runtime/casos/arcgis-portal-content.ts`.
+> Measured with 5.2.12 against ArcGIS Online in `tests/runtime/casos/arcgis-portal-content.ts`.
 
 ## Pitfall 1: Asking for more than 100 per page
 
@@ -19,7 +19,7 @@ new PortalQueryParams({ query, num: 100 }); // then page with nextQueryParams
 
 ### Impact
 
-Measured: asked for 250, got 100, with no error or warning.
+Measured: asked for 250 of a 10000-hit search (`"water"`), got 100, with no error or warning.
 
 ### Diagnosis
 
@@ -126,3 +126,69 @@ a sign-in prompt. The server uses that one message for both cases.
 ### Diagnosis
 
 Users who swear the item exists; check whether they are signed in.
+
+---
+
+## Pitfall 6: `Layer.fromPortalItem` on a file item (Parquet, PDF)
+
+### Anti-pattern
+
+```typescript
+import Layer from "@arcgis/core/layers/Layer.js";
+
+const layer = await Layer.fromPortalItem({ portalItem: { id: parquetItemId } }); // rejects
+```
+
+### Correct
+
+```typescript
+import ParquetLayer from "@arcgis/core/layers/ParquetLayer.js";
+import PortalItemData from "@arcgis/core/layers/support/PortalItemData.js";
+
+// PortalItemData is beta, new in 5.2; for a georeferenced PDF use GeospatialPDFLayer (beta) the same way
+const layer = new ParquetLayer({ data: new PortalItemData({ portalItem: { id: parquetItemId } }) });
+```
+
+### Impact
+
+Measured with 5.2.12: `Unknown item type 'Apache Parquet'` for a Parquet item and `Unknown item type 'PDF'` for a
+georeferenced PDF item. The item's data is a file, not a service, so the generic loader has nothing to map it to.
+
+### Diagnosis
+
+Check `item.type` after `load()`; `Apache Parquet` and `PDF` go through the layer's `data`.
+
+---
+
+## Pitfall 7: Building a home page from the deprecated Portal properties
+
+### Anti-pattern
+
+```typescript
+await portal.load();
+const featured = portal.homePageFeaturedContent; // deprecated since 5.2
+```
+
+### Correct
+
+```typescript
+import Portal from "@arcgis/core/portal/Portal.js";
+import PortalQueryParams from "@arcgis/core/portal/PortalQueryParams.js";
+
+// Pick the content yourself, for example from the portal's featured-items group
+const portal = new Portal();
+await portal.load();
+const groups = await portal.queryGroups(new PortalQueryParams({ query: portal.featuredItemsGroupQuery ?? "" }));
+const featured = groups.results[0] ? await groups.results[0].queryItems(new PortalQueryParams({ num: 10 })) : null;
+```
+
+### Impact
+
+Measured with 5.2.12 on ArcGIS Online: `homePageFeaturedContent`, `homePageFeaturedContentCount` and `rotatorPanels`
+were `null`, `showHomePageDescription` was `false`, and the console showed no deprecation warning. The SDK gives no
+replacement. `featuredItemsGroupQuery` still works: it returned `title:"Featured Maps and Apps for United States"
+AND owner:Esri_cy_US`, one group with 694 items.
+
+### Diagnosis
+
+An empty "featured" section with no error.

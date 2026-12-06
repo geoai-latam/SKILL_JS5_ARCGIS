@@ -11,6 +11,8 @@ import Graphic from "@arcgis/core/Graphic.js";
 import Point from "@arcgis/core/geometry/Point.js";
 import Map from "@arcgis/core/Map.js";
 import MapView from "@arcgis/core/views/MapView.js";
+import esriRequest from "@arcgis/core/request.js";
+import esriConfig from "@arcgis/core/config.js";
 import esriId from "@arcgis/core/identity/IdentityManager.js";
 import { intento } from "./_util.ts";
 
@@ -99,6 +101,32 @@ export async function run(container: HTMLElement) {
       const n = await query.executeForCount(`${USA}/0`, { where: "1=1" });
       const todos = await query.executeQueryJSON(`${USA}/0`, { where: "1=1", outFields: ["objectid"] });
       return `geometría del 1.º=${f.features[0]?.geometry?.type ?? "null"} · count=${n} · where 1=1 trajo ${todos.features.length} · exceededTransferLimit=${todos.exceededTransferLimit}`;
+    }),
+    await intento("5.2 RequestOptions.maxUrlLength: where largo por GET o POST", async () => {
+      performance.setResourceTimingBufferSize(10000); performance.clearResourceTimings();
+      const ids = Array.from({ length: 600 }, (_, i) => i + 1).join(",");
+      const where = `objectid IN (${ids})`;
+      const largo = (marca: string) => performance.getEntriesByType("resource").filter((e) => e.name.includes("/USA/MapServer/0/query") && e.name.includes(marca)).length;
+      const corre = async (marca: string, opciones?: object) => {
+        const fs = await query.executeQueryJSON(`${USA}/0`, { where: `${where} AND '${marca}' = '${marca}'`, outFields: ["objectid"], returnGeometry: false }, opciones as never);
+        await new Promise((ok) => setTimeout(ok, 300));
+        return `${fs.features.length} filas · por GET=${largo(marca) > 0 ? "sí" : "no (POST)"}`;
+      };
+      const def = await corre("pordefecto");
+      const sinTope = await corre("tope0", { maxUrlLength: 0 });
+      const tope = await corre("tope99999", { maxUrlLength: 99999 });
+      const corto = await corre("tope100", { maxUrlLength: 100 });
+      const corto0 = await corre("corta", { maxUrlLength: 99999 }).then(() => "");
+      const cortaGet = await query.executeQueryJSON(`${USA}/0`, { where: "objectid < 3 AND 'cortita' = 'cortita'", outFields: ["objectid"] }).then(async () => { await new Promise((ok) => setTimeout(ok, 300)); return largo("cortita") > 0 ? "GET" : "POST"; });
+      const req = async (marca: string, extra: object) => {
+        const r = await esriRequest(`${USA}/0/query`, { query: { where: `${where} AND '${marca}' = '${marca}'`, outFields: "objectid", returnGeometry: false, f: "json" }, ...extra });
+        await new Promise((ok) => setTimeout(ok, 300));
+        return `${(r.data as { features: unknown[] }).features.length} filas · GET=${largo(marca) > 0 ? "sí" : "no (POST)"}`;
+      };
+      const rDef = await req("reqdef", {});
+      const r0 = await req("req0", { maxUrlLength: 0 });
+      const r9 = await req("req99999", { maxUrlLength: 99999 });
+      return `${corto0}control: where corto por executeQueryJSON → ${cortaGet} · esriRequest por defecto: ${rDef} · esriRequest maxUrlLength 0: ${r0} · 99999: ${r9} · URL de ~${where.length + 200} caracteres · esriConfig.request.maxUrlLength=${esriConfig.request.maxUrlLength} · por defecto: ${def} · maxUrlLength 0: ${sinTope} · 99999: ${tope} · 100: ${corto}`;
     }),
     await intento("places sin API key", async () => {
       return aTiempo(places.queryPlacesNearPoint(new PlacesQueryParameters({ point: new Point({ longitude: -74.08, latitude: 4.6 }), searchText: "café" })).then((r) => `${r.results.length} lugares`));

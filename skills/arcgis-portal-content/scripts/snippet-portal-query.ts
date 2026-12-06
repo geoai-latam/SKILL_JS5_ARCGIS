@@ -1,4 +1,4 @@
-// snippet-portal-query.ts — query and page items from a portal. Smoke-tested (SDK 5.1).
+// snippet-portal-query.ts — query and page items from a portal. Smoke-tested (SDK 5.2).
 import Portal from "@arcgis/core/portal/Portal.js";
 import PortalQueryParams from "@arcgis/core/portal/PortalQueryParams.js";
 

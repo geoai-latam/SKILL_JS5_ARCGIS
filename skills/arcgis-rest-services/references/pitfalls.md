@@ -1,7 +1,7 @@
 # Extended Pitfalls: REST Services
 
 > Extends the Top 3 in SKILL.md. Format: Anti-pattern / Correct / Impact / Diagnosis.
-> Measured with 5.1.27 in `tests/runtime/casos/arcgis-rest-services.ts` (public services, no API key).
+> Measured with 5.2.12 in `tests/runtime/casos/arcgis-rest-services.ts` (public services, no API key).
 
 ## Pitfall 1: Using the first candidate without checking
 

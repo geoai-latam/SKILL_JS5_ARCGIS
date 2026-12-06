@@ -2,20 +2,21 @@
 name: arcgis-rest-services
 description: >
   Llama los location services de ArcGIS con los módulos rest del ArcGIS Maps SDK
-  for JavaScript 5.1: route (direcciones), locator (geocodificación), places
+  for JavaScript 5.2: route (direcciones), locator (geocodificación), places
   (búsqueda de lugares) y queries sueltas contra feature services. Cubre qué pasa
   sin API key (un diálogo de inicio de sesión y una promesa que nunca se resuelve,
   no un 401), las paradas de una ruta como FeatureSet o Collection<Stop> y los
   resultados silenciosos de una query (0 features en la raíz del servicio, tope de
   1000 filas, sin geometría por defecto). Usa esta skill cuando el usuario
   geocodifique una dirección, calcule una ruta, busque lugares o haga una query
-  suelta contra un endpoint REST.
+  suelta contra un endpoint REST, incluido el maxUrlLength por pedido de 5.2
+  (GET o POST).
 lang: es
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: services
 tags:
   - route
@@ -26,7 +27,7 @@ tags:
 requires:
   - arcgis-authentication
 packages:
-  - "@arcgis/core@^5.1"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -119,6 +120,20 @@ Los resultados del geocoder llegaron con `wkid` 4326. Agregado a una vista Web M
 de una vista de 400×300 centrada en él: la vista reproyecta WGS84 al vuelo. Pide `outSpatialReference` solo cuando
 vayas a hacer cuentas en las coordenadas de la vista.
 
+### Concepto 4: GET o POST lo decide el largo de la URL; 5.2 deja fijarlo por pedido
+
+Cada función rest (y `esriRequest`) recibe `RequestOptions` como último argumento. Desde 5.2 incluyen
+`maxUrlLength`: por encima de ese largo un `GET` pasa a `POST` (`esriConfig.request.maxUrlLength` vale 2000 por
+defecto); `0` salta la revisión. Medido con 5.2.12 con un `where` de 600 ids (~2500 caracteres): por defecto salió
+como `POST`; con `maxUrlLength: 0` o `99999`, como `GET`, y el servidor devolvió las 600 filas en los dos casos.
+
+```typescript
+// Keep a long but cacheable query as GET (CDN/browser cache), only for servers that accept long URLs:
+const fs = await query.executeQueryJSON(layerUrl, q, { maxUrlLength: 8000 });
+```
+
+Subirlo no ayuda con un proxy o un servidor que responde `414 URI Too Long`; ahí conviene el valor por defecto.
+
 ## Pitfalls Comunes (Top 3)
 
 ### Pitfall 1: Llamar un servicio mundial sin API key
@@ -152,7 +167,8 @@ route.solve(url, params);
 ```
 
 **Impacto:** medido: tanto un array de coordenadas en `stops` como un objeto plano en vez de `RouteParameters`
-fallaron antes de cualquier pedido con `TypeError: t.toJSON is not a function`, un error que no dice qué está mal.
+fallaron antes de cualquier pedido con `TypeError: e.toJSON is not a function` (el nombre minificado cambia entre
+builds), un error que no dice qué está mal.
 
 ### Pitfall 3: Consultar la raíz del servicio en vez de una capa
 
@@ -190,6 +206,12 @@ trajo 1000 de 3557 filas (`exceededTransferLimit: true`), y los features no tra�
 - [Geocoding](https://developers.arcgis.com/javascript/latest/sample-code/widgets-search-3d/)
 
 ## Changelog
+
+- **0.3.0** (2026-12-06): SDK 5.2. Nuevo Concepto 4: `RequestOptions.maxUrlLength` (5.2), medido: una query de
+  ~2500 caracteres salió como `POST` por defecto y como `GET` con `0` o `99999`, por `executeQueryJSON` y por
+  `esriRequest`. Todas las medidas de 5.1 se repitieron en 5.2.12 con los mismos resultados (diálogo de inicio de
+  sesión y promesa pendiente sin key, 0 features en la raíz del servicio, 1000 de 3557, 14,79 min, 12 maniobras);
+  solo cambió el nombre minificado del `TypeError` de las paradas crudas (`t.toJSON` → `e.toJSON`).
 
 - **0.2.0** (2026-10-27): SDK 5.1. Medido en `tests/runtime/casos/arcgis-rest-services.ts` (servicios públicos, sin
   API key). El "401 sin key" de antes era falso: el SDK abre un diálogo de inicio de sesión y la promesa nunca se

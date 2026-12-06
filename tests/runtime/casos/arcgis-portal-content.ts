@@ -30,8 +30,8 @@ export async function run() {
       return `results=${r.results.length} · total=${r.total} · nextQueryParams.start=${r.nextQueryParams?.start}`;
     }),
     await intento("num por encima de 100", async () => {
-      const r = await buscar({ query: 'type:"Web Map" AND owner:esri', num: 250 }).catch((e: Error) => ({ error: e.message }));
-      return "error" in r ? `error: ${r.error}` : `pidió 250 → llegaron ${r.results.length}`;
+      const r = await buscar({ query: "water", num: 250 }).catch((e: Error) => ({ error: e.message }));
+      return "error" in r ? `error: ${r.error}` : `"water" (total=${r.total}) pidió 250 → llegaron ${r.results.length}`;
     }),
     await intento("Recorrer páginas con nextQueryParams hasta el final", async () => {
       let r = await buscar({ query: 'type:"Web Map" AND owner:esri', num: 100 });
@@ -88,6 +88,26 @@ export async function run() {
       let n = r.results.length; let paginas = 1;
       while (r.nextQueryParams && paginas < 6) { r = await portal.queryItems(r.nextQueryParams); n += r.results.length; paginas++; }
       return `total=${r.total} · tras ${paginas} páginas (tope del test 6) llevaba ${n} resultados · último start=${r.nextQueryParams?.start}`;
+    }),
+    await intento("5.2 Portal: propiedades de la página de inicio deprecadas, ¿qué traen y avisan?", async () => {
+      const avisos: string[] = []; const w = console.warn;
+      console.warn = (...a: unknown[]) => { avisos.push(String(a[0]).slice(0, 80)); w(...a); };
+      const v = `homePageFeaturedContent=${JSON.stringify(portal.homePageFeaturedContent)} · homePageFeaturedContentCount=${portal.homePageFeaturedContentCount} · rotatorPanels=${portal.rotatorPanels?.length ?? String(portal.rotatorPanels)} · showHomePageDescription=${portal.showHomePageDescription}`;
+      console.warn = w;
+      const src = portal.sourceJSON as Record<string, unknown> | undefined;
+      const fq = portal.featuredItemsGroupQuery;
+      const g = fq ? await portal.queryGroups(new PortalQueryParams({ query: fq })) : null;
+      const gi = g?.results[0] ? await g.results[0].queryItems(new PortalQueryParams({ num: 1 })) : null;
+      return `${v} · avisos de deprecación=${avisos.filter((x) => /DEPRECATED/i.test(x)).length} · en sourceJSON: homePageFeaturedContent=${JSON.stringify(src?.homePageFeaturedContent)} · featuredItemsGroupQuery=${fq} → grupos=${g?.total} · items del 1.º=${gi?.total}`;
+    }),
+    await intento("5.2 Layer.fromPortalItem con ítems cuyo dato es un archivo (Parquet, PDF georreferenciado)", async () => {
+      const r: string[] = [];
+      for (const [nombre, id] of [["Apache Parquet", "6ab6f959c1684eb5a54db91644a89747"], ["PDF", "0d8613492b1e4598a5edb111f05be7fd"]]) {
+        const it = new PortalItem({ id }); await it.load();
+        const l = await Layer.fromPortalItem({ portalItem: { id } }).then((x) => `resuelve ${x.type}`, (e: Error) => `rechaza: ${e.message}`);
+        r.push(`${nombre} (type="${it.type}"): ${l}`);
+      }
+      return r.join(" · ");
     }),
     await intento("queryGroups público", async () => {
       const g = await portal.queryGroups(new PortalQueryParams({ query: "owner:esri", num: 3 }));

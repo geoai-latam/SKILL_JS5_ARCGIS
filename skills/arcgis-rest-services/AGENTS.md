@@ -1,6 +1,6 @@
 # Agent Guide: arcgis-rest-services
 
-Quick-reference for location services (SDK 5.1). Read before calling REST endpoints.
+Quick-reference for location services (SDK 5.2). Read before calling REST endpoints.
 
 ## Quick Decision Tree
 
@@ -19,7 +19,7 @@ Quick-reference for location services (SDK 5.1). Read before calling REST endpoi
 ## Anti-patterns (one-liner reminders)
 
 - ❌ World service without a key: a sign-in dialog and a promise that never settles (not a 401).
-- ❌ Raw stops: `TypeError: t.toJSON is not a function`.
+- ❌ Raw stops: `TypeError: e.toJSON is not a function`.
 - ❌ Querying the service root: 0 features, no error.
 - ❌ Expecting directions without `returnDirections: true`.
 

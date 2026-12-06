@@ -7,7 +7,12 @@
     "Read metadata of a PortalItem",
     "How do I work with portal groups?",
     "¿Cómo cargo un item de ArcGIS por su id?",
-    "Necesito consultar contenido del portal con una query"
+    "Necesito consultar contenido del portal con una query",
+    "Layer.fromPortalItem fails with Unknown item type 'Apache Parquet' for my portal item",
+    "Is portal.homePageFeaturedContent deprecated in 5.2?",
+    "How do I load a PDF portal item with PortalItemData in SDK 5.2?",
+    "Layer.fromPortalItem rechaza mi item PDF con Unknown item type",
+    "¿Qué reemplaza a rotatorPanels del Portal en la 5.2?"
   ],
   "should_not_trigger": [
     "Render a basemap on a 2D map",

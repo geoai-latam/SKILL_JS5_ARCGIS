@@ -128,7 +128,8 @@ import "@arcgis/map-components/components/arcgis-map";
 
 ### Concept 1: `data` replaced `urls` in 5.1
 
-`data` takes a `ParquetFilesData` (one or more URLs) or a `PortalItemData` (`ParquetPortalItemData` until 5.1). The old `urls` still works but
+`data` takes a `ParquetFilesData` (one or more URLs) or a `PortalItemData` (`ParquetPortalItemData` until
+5.1). The old `urls` still works but
 is `@deprecated` since 5.1 and logs a warning. Several files are read as one layer; the fields come from the
 **first** file, so they must share a schema (see pitfalls). `getParquetLayerInfo(data)` returns the fields,
 encoding, geometry type and SR it infers from the first file, ready to pass to `new ParquetLayer(info)`.

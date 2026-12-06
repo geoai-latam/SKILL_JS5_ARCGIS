@@ -1,4 +1,4 @@
-// snippet-locator.ts — geocode an address with the locator service. Smoke-tested (SDK 5.1).
+// snippet-locator.ts — geocode an address with the locator service. Smoke-tested (SDK 5.2).
 // Needs esriConfig.apiKey: without it the SDK opens a sign-in dialog and this promise waits.
 import * as locator from "@arcgis/core/rest/locator.js";
 

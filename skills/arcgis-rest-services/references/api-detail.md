@@ -43,5 +43,8 @@ Result: `routeResults[0].route` (polyline graphic with `Total_*` attributes) and
 | `rest/query.js` | `executeQueryJSON(layerUrl, query)` | Standalone query; a service root gives 0 features |
 | `rest/query.js` | `executeForCount(url, query)` | Count only |
 
+Every function takes `RequestOptions` last (`signal`, `headers`, `query`, `timeout`…). 5.2 added `maxUrlLength`
+(GET → POST above it; `0` disables the check; global default `esriConfig.request.maxUrlLength = 2000`).
+
 World route/geocode/places services require `esriConfig.apiKey`; without it the SDK opens a sign-in dialog and the
 promise stays pending (measured).

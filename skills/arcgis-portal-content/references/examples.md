@@ -37,7 +37,7 @@ const titles = result.results.map((i) => i.title);
 
 **Notes:**
 
-- Without `sortOrder: "desc"`, `modified` sorts oldest first (measured).
+- Without `sortOrder: "desc"`, `modified` sorts oldest first (measured with 5.2.12).
 - Sign in to include private items.
 
 ---

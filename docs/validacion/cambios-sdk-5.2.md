@@ -264,3 +264,27 @@ La CDN `https://js.arcgis.com/5.2/` sirve la 5.2.12.
   etiquetas con formato (`<BOL>`, `<CLR>`) sí se dibujan: medido por píxel.
 - En un mapa sin basemap y sin capas, `viewOnReady()` seguía pendiente a los 15 s y la herramienta de medición quedaba
   deshabilitada.
+- `Query.outDistance`:
+  - un servidor que no lo admite (10.91) lo ignora en silencio: resultados sin ordenar y `distance` en `null`;
+  - un servicio en WGS84 rechaza `outDistanceUnit`;
+  - en Web Mercator la distancia es planar: 1,231 × la geodésica a 35,6°;
+  - una consulta sin geometría se rechaza.
+- Sobreescribir `timeInfo` después de cargar filtra las consultas, pero `fullTimeExtent` sigue en `null`.
+- Poner `sketch-layer-enabled` en tiempo de ejecución no hace nada: un ítem de Map Notes sigue cargando como
+  `map-notes`.
+- `CatalogLayer.reload()` devuelve `false` antes de cargar y también cuando no cambió nada.
+- `GeospatialPDFLayer`:
+  - un PDF sin georreferencia se rechaza con "pdf does not contain supported LGIDict or VP/Measure";
+  - la URL de un ítem sin `/data` se rechaza con "Invalid PDF structure".
+- `IntegratedMeshLayer.queryElevation` fuera de la malla devuelve z = `Number.MAX_VALUE` en vez de rechazar.
+- `ParquetLayer` 5.2:
+  - `timestamp[us]` llega como fecha en ms (antes era un big integer en µs);
+  - date32 llega como solo fecha;
+  - GeoParquet sin `crs` da geometrías `null`;
+  - Z y M solo vuelven con `returnZ`/`returnM`;
+  - EWKB da geometrías `null`;
+  - `queryExtent` sin SR ahora resuelve con count 0 y un extent infinito (en 5.1 lanzaba).
+- Con `data` = `PortalItemData`, `layer.portalItem` queda `undefined`. `Layer.fromPortalItem` rechaza los ítems
+  "Apache Parquet" y "PDF" ("Unknown item type").
+- Las propiedades deprecadas del home del Portal devuelven `null`/`false` sin ningún aviso.
+- `maxUrlLength`: por defecto pasa a POST por encima de 2000 caracteres; con `0` fuerza GET.

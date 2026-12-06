@@ -5,6 +5,7 @@
 - [Portal](#portal)
 - [PortalItem](#portalitem)
 - [PortalQueryParams](#portalqueryparams)
+- [PortalItemData (5.2, beta)](#portalitemdata-52-beta)
 
 ---
 
@@ -19,6 +20,7 @@
 | `queryItems(params)` | Returns `{ results, nextQueryParams, total }`; `total` caps at 10000 |
 | `queryGroups(params)` | Query portal groups |
 | `user` | The signed-in `PortalUser`, `null` without sign-in |
+| `homePageFeaturedContent`, `homePageFeaturedContentCount`, `rotatorPanels`, `showHomePageDescription` | Deprecated since 5.2, no replacement; measured with 5.2.12: `null`/`false` on ArcGIS Online |
 
 ---
 
@@ -46,4 +48,18 @@
 | `sortField` / `sortOrder` | `string` | Sorting; `sortOrder` defaults to `"asc"` |
 
 A query result's `nextQueryParams` drives the next page. It is always present: `start === -1` means there are no
-more pages (measured).
+more pages (measured with 5.2.12).
+
+---
+
+## PortalItemData (5.2, beta)
+
+`@arcgis/core/layers/support/PortalItemData.js`
+
+| Member | Description |
+|---|---|
+| `new PortalItemData({ portalItem: { id } })` | Data source for a layer whose item holds a file: `ParquetLayer` or `GeospatialPDFLayer` (beta) `data` |
+| `portalItem` | The item that holds the file |
+
+`Layer.fromPortalItem` rejects these items (measured with 5.2.12: `Unknown item type 'Apache Parquet'`,
+`Unknown item type 'PDF'`).

@@ -1,4 +1,4 @@
-// snippet-geoparquet.ts — ParquetLayer (beta) from a URL with `data` (5.1). Smoke-tested; also run against
+// snippet-geoparquet.ts — ParquetLayer (beta) from a URL with `data` (5.1+). Smoke-tested; also run against
 // SDK 5.2.12 (tests/runtime/casos/arcgis-parquet.ts). Esri's public sample file: 310 702 points, lng/lat
 // columns detected on load. Add it to a MapView: a SceneView rejects the layer view.
 import ParquetLayer from "@arcgis/core/layers/ParquetLayer.js";

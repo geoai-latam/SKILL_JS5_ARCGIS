@@ -1,20 +1,21 @@
 ---
 name: arcgis-rest-services
 description: >
-  Call ArcGIS location services with the ArcGIS Maps SDK for JavaScript 5.1 rest
+  Call ArcGIS location services with the ArcGIS Maps SDK for JavaScript 5.2 rest
   modules: route (directions), locator (geocoding), places (POI search), and
   standalone queries against feature services. Covers what happens without an API
   key (a sign-in dialog and a promise that never settles, not a 401), route stops
   as FeatureSet or Collection<Stop>, and the silent query results (0 features on
   a service root, 1000-row cap, no geometry by default). Use this skill whenever
   the user geocodes an address, solves a route, searches places, or runs a
-  standalone query against a REST endpoint.
+  standalone query against a REST endpoint, including 5.2's per-request
+  maxUrlLength (GET vs POST).
 lang: en
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: services
 tags:
   - route
@@ -25,7 +26,7 @@ tags:
 requires:
   - arcgis-authentication
 packages:
-  - "@arcgis/core@^5.1"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -116,6 +117,20 @@ Geocoder results came back with `wkid` 4326. Added to a Web Mercator view, the p
 400×300 view centered on it: the view reprojects WGS84 on the fly. Ask for `outSpatialReference` only when you will
 do math in the view's coordinates.
 
+### Concept 4: GET or POST is decided by URL length; 5.2 lets you set it per request
+
+Every rest function (and `esriRequest`) takes `RequestOptions` as its last argument. Since 5.2 they include
+`maxUrlLength`: above it a `GET` becomes a `POST` (`esriConfig.request.maxUrlLength` defaults to 2000); `0` skips
+the check. Measured with 5.2.12 on a 600-id `where` (~2500 characters): by default it went as `POST`; with
+`maxUrlLength: 0` or `99999` as `GET`, and the server answered the 600 rows either way.
+
+```typescript
+// Keep a long but cacheable query as GET (CDN/browser cache), only for servers that accept long URLs:
+const fs = await query.executeQueryJSON(layerUrl, q, { maxUrlLength: 8000 });
+```
+
+Raising it does not help a proxy or server that answers `414 URI Too Long`; that case wants the default.
+
 ## Common Pitfalls (Top 3)
 
 ### Pitfall 1: Calling a world service without an API key
@@ -148,7 +163,8 @@ route.solve(url, params);
 ```
 
 **Impact:** measured: both a raw coordinate array in `stops` and a plain object instead of `RouteParameters` failed
-before any request, with `TypeError: t.toJSON is not a function`, an error that does not say what is wrong.
+before any request, with `TypeError: e.toJSON is not a function` (the minified name changes between
+builds), an error that does not say what is wrong.
 
 ### Pitfall 3: Querying the service root instead of a layer
 
@@ -186,6 +202,12 @@ returned 1000 of 3557 rows (`exceededTransferLimit: true`), and the features had
 - [Geocoding](https://developers.arcgis.com/javascript/latest/sample-code/widgets-search-3d/)
 
 ## Changelog
+
+- **0.3.0** (2026-12-06): SDK 5.2. New Concept 4: `RequestOptions.maxUrlLength` (5.2), measured: a ~2500-character
+  query went as `POST` by default and as `GET` with `0` or `99999`, through `executeQueryJSON` and `esriRequest`.
+  Every 5.1 measurement re-run on 5.2.12 with the same results (sign-in dialog and pending promise without a key,
+  0 features on the service root, 1000 of 3557, 14.79 min, 12 maneuvers); only the minified name in the raw-stops
+  `TypeError` changed (`t.toJSON` → `e.toJSON`).
 
 - **0.2.0** (2026-10-27): SDK 5.1. Measured in `tests/runtime/casos/arcgis-rest-services.ts` (public services, no
   API key). The old "401 without a key" was wrong: the SDK opens a sign-in dialog and the promise never settles. A

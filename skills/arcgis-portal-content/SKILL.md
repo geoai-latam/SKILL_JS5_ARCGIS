@@ -2,17 +2,17 @@
 name: arcgis-portal-content
 description: >
   Work with ArcGIS Online / Enterprise content using the ArcGIS Maps SDK for
-  JavaScript 5.1 portal classes: Portal, PortalItem, PortalQueryParams, and
+  JavaScript 5.2 portal classes: Portal, PortalItem, PortalQueryParams, and
   PortalGroup. Covers searching items and paging correctly (nextQueryParams.start
   is -1 at the end; num is capped at 100; start + num at 10000), sort order,
   loading items by id, and which loader fits which item type. Use this skill
   whenever the user searches portal content, loads a saved item, or lists groups.
 lang: en
-version: 0.2.0
+version: 0.3.0
 status: stable
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: services
 tags:
   - portal
@@ -23,7 +23,7 @@ tags:
 requires:
   - arcgis-authentication
 packages:
-  - "@arcgis/core@^5.1"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -61,13 +61,14 @@ while (page.nextQueryParams && page.nextQueryParams.start !== -1) { // -1 means 
 }
 ```
 
-Measured with 5.1.27 against ArcGIS Online: 223 public Esri web maps in 3 pages.
+Measured with 5.2.12 against ArcGIS Online: 75 public Esri web maps, all in 1 page; the loop stopped at `start` `-1`.
 
 ## Decision Tree
 
 1. **Have an item id already?**
    - Web map → `<arcgis-map item-id="...">` or `new WebMap({ portalItem: { id } })`.
    - Layer item (Feature Service, Map Service, …) → `Layer.fromPortalItem({ portalItem: { id } })`.
+   - File item (Apache Parquet, PDF) → `new ParquetLayer({ data: new PortalItemData({ portalItem: { id } }) })` (5.2).
    - Just the metadata → `new PortalItem({ id })` and `await item.load()`.
 
 2. **Need to search content?**
@@ -106,21 +107,31 @@ import "@arcgis/map-components/components/arcgis-map";
 
 `new Portal()` points to `https://www.arcgis.com`; set `url` for Enterprise. Without sign-in, `portal.user` is
 `null` and searches return only public items. A load of an id that does not exist, or that you cannot see, rejects
-fast with `Item does not exist or is inaccessible.` (measured: `loadStatus` `"failed"`, no sign-in dialog).
+fast with `Item does not exist or is inaccessible.` (measured with 5.2.12: `loadStatus` `"failed"`, no sign-in dialog).
 
 ### Concept 2: PortalQueryParams and its limits
 
-`query` uses the ArcGIS search syntax (`type:"Web Map" AND owner:esri`). Measured limits on ArcGIS Online:
+`query` uses the ArcGIS search syntax (`type:"Web Map" AND owner:esri`). Limits measured with 5.2.12 on ArcGIS Online:
 
-- The default page is 10 results; `num` above 100 is silently capped (asked 250, got 100).
+- The default page is 10 results; `num` above 100 is silently capped (asked 250 of a 10000-hit search, got 100).
 - `start` is 1-based (the first `nextQueryParams.start` is 11), and `start + num` above 10000 throws
   `Result window is too large`.
 - `total` also stops at 10000: a bare `"water"` query reported exactly `10000`.
 
 ### Concept 3: PortalItem.load()
 
-`PortalItem` is lazy: measured, `title` and `type` are `null` until `await item.load()`. `fetchData()` returns the
-item's JSON (for a web map: `operationalLayers`, `baseMap`, `spatialReference`, …).
+`PortalItem` is lazy: measured with 5.2.12, `title` and `type` are `null` until `await item.load()`.
+`fetchData()` returns the item's JSON (for a web map: `operationalLayers`, `baseMap`, `spatialReference`, …).
+
+### Concept 4: What 5.2 changes for portal content
+
+- `Portal.homePageFeaturedContent`, `homePageFeaturedContentCount`, `rotatorPanels` and `showHomePageDescription`
+  are deprecated since 5.2 with no replacement. Measured with 5.2.12 on ArcGIS Online: `null`, `null`, `null` and
+  `false`, with no deprecation warning in the console. Do not build a home page from them.
+- Items whose data is a file, such as `Apache Parquet` and `PDF`, are not layer items: measured with 5.2.12,
+  `Layer.fromPortalItem` rejects with `Unknown item type 'Apache Parquet'` and `Unknown item type 'PDF'`. Load them
+  with the layer class and `data: new PortalItemData({ portalItem: { id } })` (beta, new in 5.2): `ParquetLayer`,
+  or `GeospatialPDFLayer` (beta) for a georeferenced PDF. See `arcgis-parquet` and `arcgis-advanced-layers`.
 
 ## Common Pitfalls (Top 3)
 
@@ -138,8 +149,8 @@ let page = await portal.queryItems(params);
 while (page.nextQueryParams && page.nextQueryParams.start !== -1) page = await portal.queryItems(page.nextQueryParams);
 ```
 
-**Impact:** measured: `nextQueryParams` is always an object; after the last page its `start` is `-1`, and querying
-it restarts from the first page. The naive loop had 446 results after 6 pages of a 223-item search, and kept going.
+**Impact:** measured with 5.2.12: `nextQueryParams` is always an object; after the last page its `start` is `-1`, and querying
+it restarts from the first page. The naive loop had 450 results after 6 pages of a 75-item search, and kept going.
 
 ### Pitfall 2: Sorting by `modified` and getting the oldest items
 
@@ -153,7 +164,8 @@ new PortalQueryParams({ query, sortField: "modified" }); // "latest maps"
 new PortalQueryParams({ query, sortField: "modified", sortOrder: "desc" });
 ```
 
-**Impact:** measured: without `sortOrder` the first results were modified in 2020; with `"desc"`, in 2026.
+**Impact:** measured with 5.2.12: without `sortOrder` the first results were modified in 2020; with `"desc"`, in
+2026.
 
 ### Pitfall 3: `Layer.fromPortalItem` on a web map
 
@@ -167,8 +179,8 @@ const layer = await Layer.fromPortalItem({ portalItem: webMapItem });
 const map = new WebMap({ portalItem: webMapItem }); // or <arcgis-map item-id="...">
 ```
 
-**Impact:** measured: `Unknown item type 'Web Map'`. A web map item has no `url` either; `Layer.fromPortalItem` is for
-layer items (it returned a `feature` layer for a Feature Service item).
+**Impact:** measured with 5.2.12: `Unknown item type 'Web Map'`. A web map item has no `url` either;
+`Layer.fromPortalItem` is for layer items (it returned a `feature` layer for a Feature Service item).
 
 ## When to Read references/
 
@@ -191,6 +203,11 @@ layer items (it returned a `feature` layer for a Feature Service item).
 
 ## Changelog
 
+- **0.3.0** (2026-12-06): SDK 5.2. Re-measured with 5.2.12; every 5.1 check still holds. The public Esri web-map
+  search now returns 75 items (was 223), so the Quick Start and the naive-loop figures changed; the `num` cap is now
+  measured on a 10000-hit search. New Concept 4: the deprecated Portal home-page properties (they return `null`/
+  `false` with no warning) and file items (Parquet, PDF) that `Layer.fromPortalItem` rejects and that load with
+  `PortalItemData` (beta). New decision-tree branch and evals.
 - **0.2.0** (2026-10-27): SDK 5.1. Measured against ArcGIS Online in `tests/runtime/casos/arcgis-portal-content.ts`.
   The old pagination "fix" (`if (first.nextQueryParams)`) re-queried from page one: `nextQueryParams` always exists
   and ends with `start` `-1`. New top pitfalls, measured: that loop, `sortField` without `sortOrder` returning the

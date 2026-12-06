@@ -7,7 +7,10 @@
     "Search for places (POIs) near a point",
     "Run a standalone query against a feature service",
     "¿Cómo geocodifico una dirección con el SDK?",
-    "Necesito resolver una ruta entre paradas"
+    "Necesito resolver una ruta entre paradas",
+    "My query with a very long where clause is sent as POST; can I force GET for caching?",
+    "Set maxUrlLength for a single executeQueryJSON request",
+    "¿Cuándo usa el SDK POST en vez de GET en una query y cómo lo cambio por pedido?"
   ],
   "should_not_trigger": [
     "Buffer a geometry client-side",
