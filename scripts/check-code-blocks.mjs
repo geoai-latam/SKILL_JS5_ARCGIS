@@ -104,7 +104,7 @@ function exported(spec) {
 }
 
 function check(blocks) {
-  const tmp = path.join(REPO_ROOT, "node_modules", ".cache", "check-code-blocks");
+  const tmp = path.join(REPO_ROOT, "node_modules", ".cache", "check-code-blocks", String(process.pid)); // per run: parallel runs must not share it
   fs.rmSync(tmp, { recursive: true, force: true });
   fs.mkdirSync(tmp, { recursive: true });
   const fileFor = new Map();
