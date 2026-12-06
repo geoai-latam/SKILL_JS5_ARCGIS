@@ -1,6 +1,6 @@
 # `arcgis-custom-rendering` contra el SDK 5.2.12 — aporta con arreglos (v0.3.0)
 
-**Veredicto:** aporta con arreglos (importantes). Caso `tests/runtime/casos/arcgis-custom-rendering.ts`: **@CR@**.
+**Veredicto:** aporta con arreglos (importantes). Caso `tests/runtime/casos/arcgis-custom-rendering.ts`: **9/9 en verde**.
 
 ## Lo que estaba mal
 
@@ -27,7 +27,7 @@
 - `consumes` como array: escena negra `rgb(0,0,0)`, `render` 0 veces.
 - `class X extends RenderNode` lanza "Cannot read properties of null (reading 'stage')".
 - `SCISSOR_TEST` sin restaurar: variación 618, 13/619 (igual que en 5.1).
-- Cámara ECEF `[1744566, −6116243, 511728]`, |r| = 6380737 m. `BaseLayerViewGL2D`: 83 llamadas a `render` con WebGL2.
+- Cámara ECEF `[1744566, −6116243, 511728]`, |r| = 6380737 m. `BaseLayerViewGL2D`: 83–85 llamadas a `render` con WebGL2.
   `externalRenderers`: GET 200 pero no es un módulo.
 
 ## No medido

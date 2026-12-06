@@ -1,7 +1,7 @@
 # `arcgis-scene-environment` contra el SDK 5.2.12 — aporta (v0.3.0)
 
 **Veredicto:** aporta. Nada de lo que enseñaba quedó deprecado. Caso
-`tests/runtime/casos/arcgis-scene-environment.ts`: **@SE@**.
+`tests/runtime/casos/arcgis-scene-environment.ts`: **12/12 en verde**.
 
 ## Lo que estaba mal
 

@@ -1,7 +1,7 @@
 # `arcgis-cim-symbols` contra el SDK 5.2.12 — aporta (v0.3.0)
 
 **Veredicto:** aporta. Nada de lo que enseñaba quedó deprecado. Caso `tests/runtime/casos/arcgis-cim-symbols.ts`:
-**@CIM@**.
+**19/19 en verde**.
 
 ## Lo que estaba mal
 
@@ -17,7 +17,8 @@
 
 ## Medido (5.2.12)
 
-- `haloSize: 4` + `haloSymbol` azul: 796 píxeles azules; `haloSize` sin `haloSymbol`: nada, sin error.
+- `haloSize: 4` + `haloSymbol` azul: 796 píxeles azules
+  (798 en la corrida final); `haloSize` sin `haloSymbol`: nada, sin error.
 - Sector en el `CIMSolidFill` de un `markerGraphic` punto (`size: 40`, frame 16): 0–90° radio 20 → 3332 px; radio 40 →
   13230 px; **0–360° → 0 px**. El mismo efecto en el `CIMVectorMarker` se ignora (2809 px, el cuadrado normal).
 - Etiqueta con `CIMBalloonCallout`: 640 píxeles de fondo.

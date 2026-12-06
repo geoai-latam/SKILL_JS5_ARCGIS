@@ -304,3 +304,14 @@ La CDN `https://js.arcgis.com/5.2/` sirve la 5.2.12.
   está en la CDN.
 - Las plantillas de Esri para AI components usan `^5.2.1` en este paquete beta e importan tipos del `utils/index.js`
   deprecado.
+- **Regresión en 5.2.12:** un `consumes` declarado en `RenderNode.createSubclass({…})` se ignora:
+  `bindRenderTarget()` lanza en cada frame y no se dibuja nada. Con `new Node({ view, consumes, produces })` sí dibuja.
+  El ejemplo del propio `RenderNode.d.ts` todavía usa el patrón que falla.
+- `LabelClass.offsetDistance` solo funciona con un callout CIM.
+- Un `CIMGeometricEffectCircularSector` de 0 a 360° no dibuja nada.
+- Tipado: la unión `CIMSymbolAnimation` no incluye `MoveAlongLine`, y `CIMTextSymbol.callout` está tipado como el
+  `CIMCallout` base, así que un callout escrito en línea no compila.
+- Poner `type` en `dataSeriesInfos`, como hace el ejemplo de la documentación, da un error de solo lectura en consola
+  y TS2353. Los creadores guardan los nombres de serie solo en `authoringInfo.visualVariables`.
+- `highlight(FeatureFilter)` no lanza en una `SceneView`, aunque la documentación dice que es solo 2D.
+- `timeZone` de la escena no cambia la fecha del sol. `globalIllumination` viene en `false`.

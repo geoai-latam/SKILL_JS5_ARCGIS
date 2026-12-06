@@ -1,6 +1,6 @@
 # `arcgis-smart-mapping` contra el SDK 5.2.12 — aporta con arreglos (v0.3.0)
 
-**Veredicto:** aporta con arreglos. Caso `tests/runtime/casos/arcgis-smart-mapping.ts`: **@SM@**.
+**Veredicto:** aporta con arreglos. Caso `tests/runtime/casos/arcgis-smart-mapping.ts`: **16/16 en verde**.
 
 ## Lo que estaba mal
 

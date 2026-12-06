@@ -1,7 +1,7 @@
 # `arcgis-visualization` contra el SDK 5.2.12 — aporta (v0.3.0)
 
 **Veredicto:** aporta. Nada de lo que enseñaba quedó deprecado o eliminado en 5.2. Caso
-`tests/runtime/casos/arcgis-visualization.ts`: **@VIZ@**.
+`tests/runtime/casos/arcgis-visualization.ts`: **11/11 en verde**.
 
 ## Lo que estaba mal
 

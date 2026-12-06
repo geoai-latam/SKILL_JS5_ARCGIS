@@ -1,7 +1,7 @@
 # `arcgis-feature-effects` contra el SDK 5.2.12 — aporta (v0.3.0)
 
 **Veredicto:** aporta. Nada de lo que enseñaba quedó deprecado. Caso `tests/runtime/casos/arcgis-feature-effects.ts`:
-**@FE@**.
+**11/11 en verde**.
 
 ## Lo que estaba mal
 
