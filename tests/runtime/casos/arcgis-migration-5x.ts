@@ -119,7 +119,9 @@ export async function run(container: HTMLElement) {
       d.body.innerHTML = `<arcgis-measurement></arcgis-measurement><arcgis-time-bar></arcgis-time-bar>`;
       await tick(6000);
       const def = (t: string) => !!win().customElements.get(t);
-      return `typeof require=${tipoRequire}, require(["esri/Map"]) → ${r1}, ${dep(conRequire)} · $arcgis.import → ${r2}, ${dep(conImport)} · arcgis-measurement definido=${def("arcgis-measurement")} · arcgis-time-bar definido=${def("arcgis-time-bar")}`;
+      d.body.insertAdjacentHTML("beforeend", `<calcite-button>x</calcite-button>`);
+      await tick(4000);
+      return `typeof require=${tipoRequire}, require(["esri/Map"]) → ${r1}, ${dep(conRequire)} · $arcgis.import → ${r2}, ${dep(conImport)} · arcgis-measurement definido=${def("arcgis-measurement")} · arcgis-time-bar definido=${def("arcgis-time-bar")} · calcite-button definido (sin script de Calcite aparte)=${def("calcite-button")}`;
     }),
   ];
 }

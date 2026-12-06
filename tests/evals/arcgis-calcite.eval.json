@@ -1,15 +1,22 @@
 {
   "skill_name": "arcgis-calcite",
   "should_trigger": [
-    "TODO prompt 1 (EN) that should activate this skill",
-    "TODO prompt 2 (EN)",
-    "TODO prompt 3 (EN)",
-    "TODO prompt 4 (EN)",
-    "TODO prompt 5 (ES) que debería activar esta skill"
+    "Build a calcite-shell layout with an action bar and panels around arcgis-map",
+    "How do I switch my ArcGIS app to dark mode with Calcite 5.2?",
+    "calcite-accordion is deprecated, what should I use instead?",
+    "Which Calcite version goes with ArcGIS Maps SDK 5.2?",
+    "My calcite-icon shows nothing for i3dGlasses",
+    "Make my ArcGIS map keyboard accessible with the focus region",
+    "¿Cómo armo un calcite-shell con paneles alrededor del mapa?",
+    "¿Qué reemplaza a calcite-inline-editable y al collapsible de calcite-block?",
+    "Quiero que los componentes de Calcite salgan en español",
+    "¿Cómo uso color-scheme y light-dark() con Calcite en vez de calcite-mode-dark?"
   ],
   "should_not_trigger": [
-    "TODO unrelated prompt 1",
-    "TODO unrelated prompt 2",
-    "TODO unrelated prompt 3"
+    "Add a FeatureLayer and query it by attribute",
+    "Style a polygon layer with a class breaks renderer",
+    "Set up the Esri docs MCP server in Cursor",
+    "Configura un popup con un gráfico de barras",
+    "Create a React component library with Material UI"
   ]
 }

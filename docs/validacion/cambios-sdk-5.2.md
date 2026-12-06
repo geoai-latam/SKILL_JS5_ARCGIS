@@ -210,3 +210,18 @@ La CDN `https://js.arcgis.com/5.2/` sirve la 5.2.12.
 - El embeddable 5.2 (`js.arcgis.com/5.2/embeddable-components/`) suma los atributos `find-value` y
   `time-bar-enabled`, que las notas no nombran. El script unificado `/5.2/` sigue sin registrarlo y no hay paquete npm.
 - La CDN 5.2 todavía define `require` (deprecado; se quita en 6.0).
+- De 13 APIs deprecadas probadas, solo 4 avisan en consola: el widget Legend, `MapNotesLayer`,
+  `bufferOperator.execute` y `<arcgis-time-slider>`. Las demás callan: `popupEnabled`, `view.popup`, `openPopup`,
+  `el.popup`, `view.ui`, `widthBreakpoint`, `esriConfig.workers`, los bundles de `intl` y `require()` en la CDN.
+- `popup-component-enabled` tiene que estar en el marcado cuando se crea la vista. Si se pone como propiedad después
+  de `viewOnReady()`, `openPopup()` deja `open=false`.
+- El popup del propio SDK dispara el aviso de Calcite `[action-bar] expandDisabled` deprecado.
+- `@arcgis/codemod`:
+  - Tiene un comando no documentado, `deprecations audit-usages`.
+  - El ejemplo `bufferOperator.Options` del README no existe y produce un import roto (TS2305).
+  - El ícono `i3dGlasses` del README no carga.
+  - No normaliza íconos puestos desde código (`el.icon = …`, `setAttribute`).
+- El MCP de documentación de Esri (v3.3.1) toma `url` en `fetch_esri_developer_doc`. Con `page_url`, que es lo que
+  enseña la skill oficial de Esri, falla por validación. El servidor no tiene CORS. Las páginas `.md` del SDK sí
+  existen; las de Calcite dan 404.
+- Componentes deprecados en Calcite 5.2: todos dibujan y solo Block `collapsible` avisa.
