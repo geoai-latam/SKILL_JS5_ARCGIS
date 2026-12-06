@@ -40,7 +40,8 @@ export const STATUSES = ["stable", "beta", "deprecated"];
 
 /**
  * The canonical 35-skill catalog (Plan Maestro §34), the skills added after it
- * (arcgis-parquet, v1.2.0) and the reference skill.
+ * (arcgis-parquet, v1.2.0; arcgis-migration-5x, arcgis-ai-dev-tooling and
+ * arcgis-calcite, v2.0.0) and the reference skill.
  * Used by the cross-ref check so that a skill may reference a sibling that is
  * planned but not yet built (warning) versus a typo / unknown name (error).
  */
@@ -83,6 +84,10 @@ export const CATALOG = new Set([
   "arcgis-embeddable-maps",
   // Added after v1.1.0 (the original 35 above stay numbered as in the plan).
   "arcgis-parquet",
+  // Added in v2.0.0 (SDK 5.2).
+  "arcgis-migration-5x",
+  "arcgis-ai-dev-tooling",
+  "arcgis-calcite",
 ]);
 
 /** List skill directories under skills/ (any subdirectory, including hello-world). */

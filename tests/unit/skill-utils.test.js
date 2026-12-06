@@ -112,8 +112,11 @@ describe("enumerations", () => {
   it("has the 3 statuses", () => {
     expect(STATUSES).toEqual(["stable", "beta", "deprecated"]);
   });
-  it("catalog has 36 skills + hello-world", () => {
-    expect(CATALOG.size).toBe(37);
+  it("catalog has 39 skills + hello-world", () => {
+    expect(CATALOG.size).toBe(40);
+    expect(CATALOG.has("arcgis-migration-5x")).toBe(true);
+    expect(CATALOG.has("arcgis-ai-dev-tooling")).toBe(true);
+    expect(CATALOG.has("arcgis-calcite")).toBe(true);
     expect(CATALOG.has("arcgis-parquet")).toBe(true);
     expect(CATALOG.has("arcgis-embeddable-maps")).toBe(true);
   });

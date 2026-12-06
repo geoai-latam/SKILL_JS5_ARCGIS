@@ -1,0 +1,199 @@
+# Cambios del SDK 5.1 → 5.2 que tocan a las skills
+
+Fuentes:
+
+- Notas de versión de ArcGIS Maps SDK for JavaScript 5.2,
+  https://developers.arcgis.com/javascript/latest/release-notes/ (igual a `/v5-2/`), consultadas el 2026-12-06.
+- Diferencia de los `.d.ts` instalados: `@arcgis/core`, `@arcgis/map-components`, `@arcgis/ai-components`,
+  `@arcgis/charts-components` y `@arcgis/coding-components` 5.1.27 contra 5.2.12 (`@since 5.2`,
+  `@deprecated … 5.2`, `@beta`, archivos agregados y quitados).
+- `@arcgis/codemod` 5.2.12 (README del paquete).
+- Calcite 5.2: https://developers.arcgis.com/calcite-design-system/releases/v5-2/
+
+Paquetes contra los que se valida: `@arcgis/*` **5.2.12**, `@esri/calcite-components` **5.2.2**.
+La CDN `https://js.arcgis.com/5.2/` sirve la 5.2.12.
+
+## Lo que rompe
+
+- **`arcgis-measurement` ya no existe** en `@arcgis/map-components` 5.2 (sus `.d.ts` se quitaron y el import
+  `@arcgis/map-components/components/arcgis-measurement` no resuelve). No estaba marcado deprecado en 5.1.27.
+  Reemplazo: los componentes por tipo (`arcgis-distance-measurement-2d`, `arcgis-area-measurement-2d`,
+  `arcgis-direct-line-measurement-3d`, `arcgis-area-measurement-3d`, `arcgis-volume-measurement`) o el nuevo
+  `arcgis-exploratory-analysis` (beta), que muestra una herramienta a la vez.
+- **`arcgis-popup`**: se quitaron `promises` y `fetchFeatures()`. Usar `fetchPopupFeatures()` en
+  `arcgis-map`/`arcgis-scene`/`arcgis-link-chart`.
+- **`popup/Feature` y `popup/Features` de core** se quitaron (los reemplazan `popup/FeatureModel` y
+  `popup/FeaturesModel`).
+- **Componentes quitados de map-components:** `arcgis-oriented-imagery-viewer-image-viewer` (ahora
+  `-non-panoramic-viewer` y `-panoramic-viewer`), `arcgis-utility-network-aggregated-geometry`,
+  `-subnetwork-info`, `-trace-location`, `-trace-location-list`. `arcgis-value-picker*` pasó de
+  map-components a common components.
+- **AI components (beta)**:
+  - Las fábricas `createFunctionAgent`, `createLLMAgent`, `createWorkflowAgent`, `createFunctionTool` y los
+    `create*Workflow` se quitaron: ahora son clases (`new FunctionAgent(...)`, que devuelve la instancia, no una promesa)
+    en `agent-utils/<Clase>.js`, `agent-utils/tools/<Clase>.js` y `agent-utils/workflows/<Clase>.js`.
+  - `createSchema()` pasó a `agent-utils/createSchema.js` y usa formato JSON Schema (`type`, `properties`,
+    `required`, `items`).
+  - Imports movidos desde `utils/index.js`:
+    - `sendTraceMessage`, `sendUXSuggestion` → `orchestrator/signals.js`
+    - `invoke*Prompt` → `orchestrator/models/prompts.js`
+    - `getEmbeddings` → `orchestrator/embeddings/getEmbeddings.js`
+    - `ChatHistory`, `AgentRegistration`… → `orchestrator/types.js`
+    - `SharedState` → `orchestrator/state/types.js`
+  - Se quitaron `BaseAgent.middlewares`, `initialize()` y `getSchemas()`, y los hooks
+    `beforeAgent`/`afterAgent`/`wrapAgent` de la middleware de agente. También se quitó el componente
+    `arcgis-assistant-message-read-aloud`.
+  - Los modelos pasan a la familia GPT-6 (`ChatModelTier`). Navigation, Data Exploration y Help ahora son skill agents.
+- **Comportamiento**:
+  - Leyenda rediseñada (más compacta).
+  - El visor ya no suma 1,5 m al colocar un viewshed.
+  - Las capas 3D ya no necesitan `HeightModelInfo`.
+  - En los modelos de charts, un método con `seriesIndex` omitido se aplica a todas las series.
+
+## Deprecado en 5.2 (con reemplazo; se quita en 6.0)
+
+- **Operadores de geometría**: todos los `xOperator.execute/executeMany/isLoaded/load/supportsCurves/
+  accelerateGeometry` y los tipos genéricos `Options`/`ExecuteOptions`. Ahora son exports con nombre propio:
+  `bufferExecute`, `geodesicBufferLoad`, `geodesicBufferIsLoaded`, `projectExecute`, `projectLoad`,
+  `containsExecute`, `simplifyIsSimple`, `unionExecuteMany`, `BufferExecuteOptions`, etc. Ya no hace falta
+  `import * as`. Migración automática: `npx @arcgis/codemod run geometry-operator-renames`.
+- **Popup del view**: en `MapView`/`SceneView`/`LinkChartView`, `popup` → `popupElement` (beta) del componente con
+  `popupComponentEnabled`. Además `popupEnabled` → `popupDisabled`, y `openPopup()`/`closePopup()` → los métodos del componente.
+  `arcgis-map/scene/link-chart.popup` → `popupElement`.
+- **Breakpoints del view** (`breakpoints`, `widthBreakpoint`, `heightBreakpoint`, `orientation`) → `ResizeObserver`.
+- **Workers**: `esriConfig.workers` (`loaderUrl`, `workerPath`, `loaderConfig`) → módulos ESM con `workers.open()`
+  (`OpenOptions.isESM`, temporal hasta 6.0).
+- **`intl`**: `fetchMessageBundle`, `createJSONLoader`, `registerMessageBundleLoader` → `fetch()` o una librería de traducción.
+- **Capas**:
+  - `MapNotesLayer` → `SketchLayer` (beta).
+  - `MapNotesGraphicOrigin` → `SketchGraphicOrigin`.
+  - `ParquetPortalItemData` → `PortalItemData`.
+  - `WebScene.heightModelInfo` → `InitialViewProperties.spatialReference`.
+  - `LayerSearchSource.exactMatch` → `searchMode`.
+- **Imports por namespace**: `form/elements.js`, `form/elements/inputs.js` y `popup/content.js` como agregadores
+  (importar cada clase de su módulo); `Input` → `InputUnion`.
+- **Opciones interactivas**: `SketchLabelOptions`, `SketchTooltipOptions`, `SketchValueOptions`, sketch `Units` y
+  `snapping/SnappingOptions` → las clases de `views/interactive/options/*` y `views/interactive/support/Units`.
+- **Map components**:
+  - `arcgis-time-slider` → `arcgis-time-bar` (+ `arcgis-time-bar-slider`).
+  - `arcgis-utility-network-trace-analysis`: `aggregatedGeometryGraphicsColor` → `aggregatedGeometryResultsGraphicsColor`;
+    `label` ya no tiene efecto; `@arcgisHideGraphicsChange` → `@arcgisPropertyChange`.
+  - `arcgis-version-management.mode`.
+  - `useLegacyCreateTools` en editor y sketch.
+- **Widgets y view models** (último release con widgets): `BasemapGalleryViewModel` → `BasemapGalleryModel`;
+  `LayerListViewModel` → `LayerListModel`; `LegendViewModel` → `LegendModel`; `FeatureViewModel` y
+  `FeaturesViewModel` → `FeatureModel`/`FeaturesModel`; los sliders de smart mapping → sus componentes;
+  `HistogramRangeSlider` → `arcgis-slider-histogram-range`; `ValuePicker` → `arcgis-value-picker`;
+  `promises` → `featureStream`.
+- **Charts**:
+  - Acción: `*Toggle`/`*State` → `*Active`/`*Disabled`.
+  - `animationEnabled` → `animationsEnabled`.
+  - `@arcgisUpdateComplete` → `@arcgisRenderingComplete`.
+  - `SupportedLayer` → `ChartLayer`.
+  - Métodos del modelo renombrados: `setSortOrder` → `setDataSortOrder`,
+    `updateSeriesFromLayerFilter` → `rebuildSeries`, `setMarkerVisible` → `setMarkersVisible`.
+  - Radar con ejes circular/radial.
+  - `PieChartLegendModel` → `PieChartModel`.
+- **Portal**: `homePageFeaturedContent*`, `rotatorPanels`, `showHomePageDescription` sin reemplazo.
+
+## Nuevo en 5.2 que una skill puede enseñar
+
+- **Capas**:
+  - `SketchLayer` (beta; flag `sketch-layer-enabled`).
+  - `GeospatialPDFLayer` (beta).
+  - `ParquetLayer`: `hasM`, `hasZ`, `portalItem`, `refreshInterval`, `refresh()`, `save()`, `saveAs()`, fechas y horas.
+  - `AnnotationFeatureLayer`/`DimensionFeatureLayer`: `save`, `reload`, callouts.
+  - `reload()` en `CatalogLayer`/`SubtypeGroupLayer`.
+  - `timeInfo` sobreescribible en capas de features.
+  - Fuente `DynamicWorkspaceLayer` (`.lyrx`).
+  - Consultas con `Query.outDistance` (`OutDistance`) y `Graphic.distance`.
+  - `IntegratedMeshLayer.queryElevation()`.
+  - `RequestOptions.maxUrlLength`.
+- **Smart mapping de series de tiempo**: `histogramForTimeSeries`, `summaryStatisticsForTimeSeries`,
+  `TimeSeriesCalculationMethod`, `dataSeriesCalculationName`.
+- **3D**:
+  - `globalIllumination` (beta) en `SunLighting`/`VirtualLighting`.
+  - Vía Láctea.
+  - Viewshed y sombra sobre Gaussian splats.
+  - `LineSymbol3D.worldSized`, `LineTemplatePattern3D`.
+  - `timeZone` en `SceneView`, `arcgis-scene`, `InitialViewProperties` y `Slide`.
+  - `hitTest` con `ScreenRect`/`ScreenPolygon` en 3D (`ScreenPolygon` también en 2D) y `excludeLabels`.
+  - Modos de navegación 3D (`views/3d/navigation`: `GroundNavigationMode3D`).
+  - Basemap 3D fotorrealista de Google (preview).
+- **Análisis**:
+  - `arcgis-exploratory-analysis` (beta).
+  - `interactionDisabled`/`hideResetUnitsButton` en las mediciones.
+  - Elevation profile con ElevationLayer fuera del ground.
+  - `place()` con opciones en viewshed y line of sight.
+  - Expresiones `+1.5` en tooltips.
+- **CIM**:
+  - Callouts de texto en 2D (`CIMBalloonCallout`, `CIMPointSymbolCallout`, `CIMSimpleLineCallout`).
+  - `CIMPointSymbol.haloSize/haloSymbol/callout`.
+  - `CIMGeometricEffectCircularSector`.
+  - La animación a lo largo de línea sale de beta (solo 2D).
+  - Etiquetas con formato mixto.
+- **Popups/forms**:
+  - `DynamicChoiceInput` (Arcade).
+  - Slots `actions-start`/`actions-end`.
+  - `AttachmentsContent.displayType: "carousel"`.
+  - `diagnostics` y `hideEmptyRelationshipContent`.
+  - `featureStream`.
+  - `FetchPopupFeaturesOptions.hitTestResolver`.
+  - `arcgis-feature-form.view`.
+- **Edición/selección**:
+  - `arcgis-selection-toolbar` y `arcgis-selection-list` (nuevos).
+  - `arcgis-sketch`: `addGraphic(s)`, `removeGraphic(s)`, `canUndo`, `canRedo`, `place`, símbolos activos.
+  - `options` del view (`ViewOptions`, beta): snapping, tooltips y unidades compartidos.
+  - `highlight()` con `FeatureFilter` en 2D.
+  - `FeatureService.addEditOperation()`.
+- **Map components**:
+  - Nuevos `-next` (beta): `basemap-layer-list-next`, `catalog-layer-list-next`, `table-list-next`.
+  - `arcgis-time-bar`.
+  - `focusRegion` (accesibilidad, Shift+Alt+O).
+  - `attributionMode="auto"`.
+  - `arcgis-expand.modalDisabled` (beta).
+  - `arcgis-feature-table.viewTimeEnabled/layerId/tableId`.
+  - `arcgis-search.hideSourcesMenu`.
+  - `arcgis-view-popover`.
+  - `takeScreenshot()` en LinkChartView.
+  - `Accessor[Symbol.dispose]`.
+  - `Collection.findLast()`.
+- **Common components**: `arcgis-value-picker(-collection/-combobox/-label/-slider)`, `arcgis-slider-histogram-range`.
+- **Utility networks**:
+  - Subcomponentes de trace (`-trace-configuration-picker`, `-trace-inputs`, `-trace-locations`, `-trace-results`…).
+  - `arcgis-utility-network-picker`.
+  - `traverseAssociations()`.
+  - `UtilityNetwork.createTraceLocation()`.
+- **AI components (beta)**:
+  - `SkillAgent`: skills en markdown, herramientas bajo demanda, herramientas integradas por nombre.
+  - `MCPToolProvider` y `WebMCPToolProvider` (`agent-utils/tools/`).
+  - Componentes `arcgis-assistant-observation-*` (inspector, latencia, uso y costo de tokens).
+  - `allowedAgentIds`, `alwaysUseAgentId`, `slottableRequests`, `userAvatarEnabled`.
+  - Recursos compartidos (`SharedResource`).
+  - Middleware de ciclo de vida y de traza.
+  - `createChatModel` y `ChatModelTier`.
+  - Soporte de Enterprise 12.2.
+- **Charts**:
+  - `arcgis-chart` con `referenceElement`, `mapLayerId` y `chartIndex` (carga el chart del web map).
+  - Radar.
+  - Más capas (Parquet, GeoJSON, CSV).
+  - `roundCorners`.
+  - `ChartModelWrapper`.
+- **Geometría**: `GeographicTransformation.isUsable`, `isTransformationUsable()`.
+- **Herramientas**:
+  - `@arcgis/codemod`: `geometry-operator-renames`, `refactor-out-esri-namespace`, `normalize-calcite-icon-names`.
+  - La documentación ofrece cada página en Markdown (`.md`) y una guía «AI-assisted development».
+
+## 6.0 (Q1 2027)
+
+5.2 es el último release con widgets y con el popup/UI del view. En 6.0:
+
+- Se quitan los widgets, `require()`, `__esri`, la configuración AMD de workers y los nombres viejos de operadores.
+- Los `-next` pierden el sufijo.
+- `modalDisabled` pasa a ser el valor por defecto de `arcgis-expand`.
+
+## Hallazgos de la validación que las notas no dicen
+
+(Se completa a medida que se mide cada skill.)
+
+- `arcgis-measurement` desapareció sin pasar por deprecado: en 5.1.27 no tenía `@deprecated`.

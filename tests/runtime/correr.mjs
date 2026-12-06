@@ -16,6 +16,7 @@ const req = createRequire(path.resolve(process.env.PLAYWRIGHT ?? ".", "package.j
 const { chromium } = req("playwright");
 
 const casos = process.argv.slice(2);
+const PORT = Number(process.env.PORT ?? 5199);
 // Hosts that are not a plain static server, for the casos that need them (arcgis-parquet).
 // <f> is a file under public/:
 //   /sin-rango/<f>  answers every GET with 200 and the whole file (ignores Range);
@@ -38,7 +39,7 @@ const hostsRaros = {
     });
   },
 };
-const server = await createServer({ root: here, logLevel: "error", server: { port: 5199 }, plugins: [hostsRaros] });
+const server = await createServer({ root: here, logLevel: "error", server: { port: PORT, strictPort: true }, cacheDir: path.join(here, "..", "..", "node_modules", `.vite-runtime-${PORT}`), plugins: [hostsRaros] });
 await server.listen();
 const browser = await chromium.launch({ args: ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader"] });
 let fallos = 0;
@@ -47,7 +48,7 @@ for (const caso of casos) {
   const consola = [];
   page.on("console", (m) => { if (["error", "warning"].includes(m.type())) consola.push(`${m.type()}: ${m.text()}`); });
   page.on("pageerror", (e) => consola.push(`pageerror: ${e.message}`));
-  await page.goto(`http://localhost:5199/?caso=${caso}`);
+  await page.goto(`http://localhost:${PORT}/?caso=${caso}`);
   const res = await page.waitForFunction(() => window.__result, null, { timeout: 400000 }).then((h) => h.jsonValue()).catch((e) => ({ ok: false, error: String(e) }));
   console.log(`\n== ${caso}`);
   if (!res.ok) { fallos++; console.log(`✗ ${res.error}`); }

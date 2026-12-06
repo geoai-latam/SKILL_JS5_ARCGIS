@@ -9,26 +9,26 @@ importers:
   .:
     devDependencies:
       '@arcgis/ai-components':
-        specifier: ^5.1.27
-        version: 5.1.27(@arcgis/core@5.1.27)(@arcgis/map-components@5.1.27(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2))(@esri/calcite-components@5.1.2)(openai@6.39.1(zod@4.6.7))
+        specifier: ^5.2.12
+        version: 5.2.12(@arcgis/core@5.2.12)(@arcgis/map-components@5.2.12(@arcgis/core@5.2.12)(@esri/calcite-components@5.2.2(luxon@3.7.2)))(@esri/calcite-components@5.2.2(luxon@3.7.2))(openai@7.71.0(zod@4.6.7))
       '@arcgis/charts-components':
-        specifier: ^5.1.27
-        version: 5.1.27(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)
+        specifier: ^5.2.12
+        version: 5.2.12(@arcgis/core@5.2.12)(@esri/calcite-components@5.2.2(luxon@3.7.2))
       '@arcgis/coding-components':
-        specifier: ^5.1.27
-        version: 5.1.27(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)
+        specifier: ^5.2.12
+        version: 5.2.12(@arcgis/core@5.2.12)(@esri/calcite-components@5.2.2(luxon@3.7.2))
       '@arcgis/core':
-        specifier: ^5.1.27
-        version: 5.1.27
+        specifier: ^5.2.12
+        version: 5.2.12
       '@arcgis/map-components':
-        specifier: ^5.1.27
-        version: 5.1.27(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)
+        specifier: ^5.2.12
+        version: 5.2.12(@arcgis/core@5.2.12)(@esri/calcite-components@5.2.2(luxon@3.7.2))
       '@esri/calcite-components':
-        specifier: ~5.1.2
-        version: 5.1.2
+        specifier: ~5.2.2
+        version: 5.2.2(luxon@3.7.2)
       '@langchain/core':
         specifier: ^1.3.1
-        version: 1.3.1(openai@6.39.1(zod@4.6.7))
+        version: 1.3.1(openai@7.71.0(zod@4.6.7))
       gray-matter:
         specifier: ^4.0.3
         version: 4.0.3
@@ -53,48 +53,57 @@ packages:
   '@amcharts/amcharts4@4.10.40':
     resolution: {integrity: sha512-F5RrlWCg/fIRvTnnXenWZg7bTlEWJDvELyvXVAAi5GFvFVF4IegIP1vk5TatkgBzYO5v+SNGj2S3N1MkLwYA8w==}
 
-  '@amcharts/amcharts5@5.18.0':
-    resolution: {integrity: sha512-2pIka1IrHO0mnTI7A9haq8aaq8leZZhFDythxNA7qYNg/iyGWuNcuzoyzJkybJLlNSlR5crkeNqZQL5up+IF3A==}
+  '@amcharts/amcharts5@5.20.8':
+    resolution: {integrity: sha512-ZrShblnP6JV/B4806+roNrAOzl+GIWDZCetJq82MHRzPsL0TAIPpL7jhmizzN/WRpjl/YvWRs1qjvS2o0d4rng==}
 
-  '@arcgis/ai-components@5.1.27':
-    resolution: {integrity: sha512-CKozfXFL98o/6kHtKI2UxbRn+BC5RLgTOkTBGxoC4wy9mxWJz2mBxZFqL3x0S+s+ysRtzMzF14sX9ghBJANQrQ==}
+  '@arcgis/ai-components@5.2.12':
+    resolution: {integrity: sha512-i+GUsphAZQ8hK1HhWbjZCvOfKacwLaJQonerTZssixB4v8oh/aoJqsS8lWOhDTb8oXe+NT+upEnAFZbbQfxpew==}
     peerDependencies:
-      '@arcgis/core': ^5.1.0
-      '@arcgis/map-components': ~5.1.27
-      '@esri/calcite-components': ^5.1.1
+      '@arcgis/core': 5.2.12
+      '@arcgis/map-components': ~5.2.12
+      '@esri/calcite-components': ^5.2.2
 
-  '@arcgis/arcade-languageservice@5.1.27':
-    resolution: {integrity: sha512-i+A3chNFMnl1S6sSKIcjv5R7KlU0Lh2yH4BGZ5M5Q8W7JODaARdmvK3plUx+nr17Zz5p34+ruKNfM6IyJT5SLA==}
+  '@arcgis/arcade-languageservice@5.2.12':
+    resolution: {integrity: sha512-VWt+x5CXqCrqU0j/4esHk7edFbI3PNuH0ug963FgtRxkgt1Lvq0y2I5Efb172dhlIcHWHgkfwnGMVEqLcYV5/A==}
 
-  '@arcgis/charts-components@5.1.27':
-    resolution: {integrity: sha512-oongI/aTo890tK19MDESY2keDILF6fnVdmtLSDCnQ4tyzhRaAsdDTYSsxZS9VrpWQg9aq/jEzHzxR55HmMAlTA==}
+  '@arcgis/arcade-parser@5.2.12':
+    resolution: {integrity: sha512-miEKkRpnkIwKVqBad4N/VnbBs/plu/lqgh5AeOOjbWjEMOTvB8FzA4aw4M/5l+8RKTsVTw004RH2Lr/R1vpTrQ==}
+
+  '@arcgis/charts-components@5.2.12':
+    resolution: {integrity: sha512-7BfyGe2NUQSnWqg+YtH3Bfb2LiVs7bbvZIa0BCdWc+vAHF6XXpEU2a/tCCGWvhqyp2jmUVeknX1iHq88fnSPDg==}
     peerDependencies:
-      '@arcgis/core': ^5.1.0
-      '@esri/calcite-components': ^5.1.1
+      '@arcgis/core': 5.2.12
+      '@esri/calcite-components': ^5.2.2
 
-  '@arcgis/coding-components@5.1.27':
-    resolution: {integrity: sha512-uzohA33LJwr0DvrEfcSn1SC7LlYPnAAEC3wQDl6NfWI7uHS89E85jQeES3nS7hOLFVYWN7IwtGLRL0RyEj5WXg==}
+  '@arcgis/coding-components@5.2.12':
+    resolution: {integrity: sha512-OEIhxA7GkLfc97k5FcbWCrPl3rhm6tQ1cLfTmrFlnRLoweJThpB7cZX0XLg3OCmdjMo7b42RZfCFBDltHkQ47g==}
     peerDependencies:
-      '@arcgis/core': ^5.1.0
-      '@esri/calcite-components': ^5.1.1
+      '@arcgis/core': 5.2.12
+      '@esri/calcite-components': ^5.2.2
 
-  '@arcgis/common-components@5.1.27':
-    resolution: {integrity: sha512-nOsim0f4ykvx73zaBLXZon5NXDAStrj2HaHC4aPXOInzBlZpJOKkZCgrOKChTFecte4aTbomAqHHlUM8mn+4Yg==}
+  '@arcgis/common-components@5.2.12':
+    resolution: {integrity: sha512-XV2NWOCnFIDmd5RMIZknR1RKHaz+B0eirNbAuzFDhiXThs5CdiTCWi4fsjfE8hwHBPTG11JwJuzxYks6EpbgIw==}
     peerDependencies:
-      '@arcgis/core': ^5.1.0
-      '@esri/calcite-components': ^5.1.1
+      '@arcgis/core': 5.2.12
+      '@esri/calcite-components': ^5.2.2
 
-  '@arcgis/core@5.1.27':
-    resolution: {integrity: sha512-zW6FMy3Jg88b6+2gxnEv5N8sm7iYiNkmfqPaQMNgTE6A55p6o0KSWFxBM6M/TEfATD5DiHRb5nUylzElwV+Qfg==}
+  '@arcgis/core@5.2.12':
+    resolution: {integrity: sha512-MbvN6ksg14q/oSA5bGM9UTI+pTtOo6kTYydkwRwAENi7XqNhYzTA/3MaigkQPuNclDKIlCtXbdNT9guGTCd+lw==}
 
-  '@arcgis/languages-api-utils@5.1.27':
-    resolution: {integrity: sha512-amaKrh9tZa67io8fl+yw/i1pbTmRF5X1LXSKf3WJ4hDVAr7EC8DmJP7UHNgyfmCmB98ttO2uXkk2X70HPd+ynw==}
+  '@arcgis/languages-api-utils@5.2.12':
+    resolution: {integrity: sha512-GeKLGiUmW2X37qLqhYpV0FHksKDwHEmGB9YkCT9/GAMh1UY3KwtS8ZASb8G3A1R0FD3RoJnJz1/rgU5wZ7ILzA==}
 
-  '@arcgis/languages-sdk-spec@5.1.27':
-    resolution: {integrity: sha512-90LNRQL0MQJVSKF8Rm2TIwUbZzCcw6ETERBiedNd9zX7BLKvNP37qBwCUgQxjxdNqNRhAXbWpplrKdEs4QJqPA==}
+  '@arcgis/languages-sdk-spec@5.2.12':
+    resolution: {integrity: sha512-9KWM2htXlGY1kDVR0i1nENdVn5aO6Ay6a0TSBnu+eNsWWKsUlplS38RmBh18+mYg3jT36htPmY4gnYn/sGQ53A==}
 
-  '@arcgis/lumina@5.1.27':
-    resolution: {integrity: sha512-MLQQ91rwGnngRYU5bcVwnTrmb5xIzVG4MyH2cAYHT0lKyBPzkKA230vXzC8to9R1ikbkp6csutz57i/sFISlhA==}
+  '@arcgis/lumina-toolkit@5.2.12':
+    resolution: {integrity: sha512-YVfKFXXHL9dKv5IVdjrMPF9n6rZQ+WQK5rpGIKpJCm43qit5qTNXjNsvSb8YOtSvHhFEGIiKeKSOtPDmO5aWoA==}
+    peerDependencies:
+      '@arcgis/core': 5.2.12
+      '@arcgis/lumina': 5.2.12
+
+  '@arcgis/lumina@5.2.12':
+    resolution: {integrity: sha512-n2HW+ObFcXqK1F94ZK4b/DeLFh7dCYceJmguL0ZMwnIY2TtsAyZbjT78+XrXF8UEu0aRiHF2EMSd14+Udfd0sw==}
     peerDependencies:
       '@lit/context': ^1.1.6
       lit: ^3.3.0
@@ -102,14 +111,14 @@ packages:
       '@lit/context':
         optional: true
 
-  '@arcgis/map-components@5.1.27':
-    resolution: {integrity: sha512-LKC++IPtvMZDGD4CjXtFY3DNQdZZSQIyJtF3dgvA3bOQPFTXcWJHYjNMtax1LCMn58XmbF1hphnaOjKcV0g8eQ==}
+  '@arcgis/map-components@5.2.12':
+    resolution: {integrity: sha512-3p4UjeM2t1cf8vaW+Ni8JWN8czBeNvUZecpCD6f9LjsbpDf/h8/F4BEEdh1p5BHJOEaZI6fFt5OkNjeWBhmxtw==}
     peerDependencies:
-      '@arcgis/core': ^5.1.0
-      '@esri/calcite-components': ^5.1.1
+      '@arcgis/core': 5.2.12
+      '@esri/calcite-components': ^5.2.2
 
-  '@arcgis/toolkit@5.1.27':
-    resolution: {integrity: sha512-jhVQqUP9koMUgd/JWuvPzOyPrWmeAtBNJVacXzvT8KldvF2ksqZMA79VLxbE2jLV+QdqP3fk7ttnKIP4QYk7vA==}
+  '@arcgis/toolkit@5.2.12':
+    resolution: {integrity: sha512-a+nknnYJl3dKUElbcGd4IxcI1hV6Ko9440lL9Asv6JQEudZyshPIFo9xiexEF7twBKLDzzwfTORBWSuZFM6vBQ==}
 
   '@babel/runtime@7.29.7':
     resolution: {integrity: sha512-Nq8OhGWiZIZGV6hLHoyAKLLcJihP/xFeBMGJoUrxTX2psI8dCifzLhZISFb+VWS3wFMRDmCGw5R+dOySCqPLhw==}
@@ -274,15 +283,18 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@esri/arcgis-html-sanitizer@4.1.0':
-    resolution: {integrity: sha512-einEveDJ/k1180NOp78PB/4Hje9eBy3dyOGLLtLn6bSkizpUfCwuYBIXOA7Y3F/k/BsTQXgKqUVwQ0eiscWMdA==}
+  '@esri/arcgis-html-sanitizer@4.2.0':
+    resolution: {integrity: sha512-jaoh05C18aSWyEylZE/r+MQFIR+ZELCkLcGOqmgeaEfJI0lnRBUgEWxFKC06RoXYiP2iFqd4Lh7NhwmU7MaMEA==}
     engines: {node: '>=18.0.0'}
 
-  '@esri/calcite-components@5.1.2':
-    resolution: {integrity: sha512-KdCk68T+UzVeAMA+kHW5UZ8msedBAH10k1J9Vkhqc8DtpJ0L/j2rw0ve9pbq1sW+hAAbhnTj+0OyP3R5bp1dEg==}
+  '@esri/calcite-components@5.2.2':
+    resolution: {integrity: sha512-iZ1TfSANa0JuKIpUBCPhXNQdmuIirLA+dkvWZdPJzc/Eb4bOIWd0N/wDSN9NMVRizosKiTi/EeTJ7ryCYb6LOQ==}
 
-  '@esri/calcite-ui-icons@4.5.0':
-    resolution: {integrity: sha512-MuXK8o5qefXXV/vdDucQUm8zno+9Q0KjadCX82gYX1VgHMLPp0x2+pbQzG3c0MDbRqkidhTqL/zwq/eVq282qg==}
+  '@esri/calcite-design-tokens@4.2.0':
+    resolution: {integrity: sha512-TEdT1ptJ54Fogxr5MjuGQg5YVIjJWzll8hTgz14aSCiDsR02zsLBMDZONzl2UFghwP8f1zAtlRp86rHNnfAHmg==}
+
+  '@esri/calcite-ui-icons@4.6.0':
+    resolution: {integrity: sha512-wZEzmmTuXcwLSqPZZlbZnR60BeCIGWLd2Lhlmp95MU8BC9maYZ8GIHJB2M/qI5DekAcEu+1IiQ5mTsn9v/ReDA==}
     hasBin: true
 
   '@floating-ui/core@1.8.0':
@@ -323,12 +335,6 @@ packages:
     resolution: {integrity: sha512-jt0miXWxNi+rbZLeSeZkc7BBYKnWopksoJSpB+P3zaYgzMMNwkAPWqnd1zSClfYGwLZPXQbbTtaqv8ZFXmE3FA==}
     engines: {node: '>=20'}
 
-  '@langchain/langgraph-checkpoint@1.0.3':
-    resolution: {integrity: sha512-lzamDsWxD/25zIVeEO7Xv38Rq1BCZUQYWx0V6zewHf4LpjzzyxB5N9aZcwdsl+SvHRJASGCnvLleqD9dp3afxg==}
-    engines: {node: '>=18'}
-    peerDependencies:
-      '@langchain/core': ^1.1.44
-
   '@langchain/langgraph-checkpoint@1.2.1':
     resolution: {integrity: sha512-RD01mi9fYfpIq5fWrW/j2iY7MRUoqKvh1Nj6TMRDBoTGE18E2du75zKDugNxb57N8FWCojaiWGB9Enssnx9Hyg==}
     engines: {node: '>=18'}
@@ -347,35 +353,6 @@ packages:
       react-dom:
         optional: true
 
-  '@langchain/langgraph-sdk@1.9.10':
-    resolution: {integrity: sha512-hsvRVAUR2miafkLpl6HjwYkciKxMk4IZdCJz7fO7wzL344RvIBfbNLeXfcPCKF4VP/pR90723M8Am1olW5xvHQ==}
-    peerDependencies:
-      '@langchain/core': ^1.1.44
-      react: ^18 || ^19
-      react-dom: ^18 || ^19
-      svelte: ^4.0.0 || ^5.0.0
-      vue: ^3.0.0
-    peerDependenciesMeta:
-      react:
-        optional: true
-      react-dom:
-        optional: true
-      svelte:
-        optional: true
-      vue:
-        optional: true
-
-  '@langchain/langgraph@1.3.2':
-    resolution: {integrity: sha512-SL7Ktsr681R7da+1b2MVOWEbaCoFJOXEJPTGOjg4JIG4C7quWbTYC8DzxhcCxte6D/8cGp0rYDBnbKLXEpNqlA==}
-    engines: {node: '>=18'}
-    peerDependencies:
-      '@langchain/core': ^1.1.44
-      zod: ^3.25.32 || ^4.2.0
-      zod-to-json-schema: ^3.x
-    peerDependenciesMeta:
-      zod-to-json-schema:
-        optional: true
-
   '@langchain/langgraph@1.5.3':
     resolution: {integrity: sha512-cuqswNgfoF/J3/r9K5Qm7EnQc2f0mz7uWlAAs751KWhoK8sKfmuLABghF4b1LYq1NpK72XG1x8lWPyg45M8BOA==}
     engines: {node: '>=18'}
@@ -383,17 +360,11 @@ packages:
       '@langchain/core': ^1.1.48
       zod: ^3.25.32 || ^4.2.0
 
-  '@langchain/openai@1.4.7':
-    resolution: {integrity: sha512-i1YLV4pWbGC6W8m0ZNpLObJuf1nyU4o8aWyX4AF9fHn7eM67HfIJWQ5n5XzcCpuSa41otrxA9jvH5XRKwI1qDA==}
-    engines: {node: '>=20'}
+  '@langchain/openai@1.8.6':
+    resolution: {integrity: sha512-Z1/UuKzrTF4F2gSDSjembR0+LT+UtRF1wnaEf6w0cGyfNwhpcZs59lN8txHf76UcsVnvm7FAf0ym0KltmPy8mg==}
+    engines: {node: '>=22'}
     peerDependencies:
-      '@langchain/core': ^1.1.48
-
-  '@langchain/protocol@0.0.15':
-    resolution: {integrity: sha512-MllvbpMjqHevUm+v94M422mH7XKN+wGCvJRBVROTWBotEDOATYB4Ktk2UheYP859y9o2LlhtPek5t1T9eyfAbQ==}
-
-  '@langchain/protocol@0.0.16':
-    resolution: {integrity: sha512-ws+J7MaHyhO5dG7f0vdyHQiUn9hoCnki0f3crJPa4MCTGzcRC39jYSCghyrGtBPYQnZbUQiGyRVpW3z3M8IpJg==}
+      '@langchain/core': ^1.5.1
 
   '@langchain/protocol@0.0.20':
     resolution: {integrity: sha512-sxlkDG2/HGyjDFLTJ8B/o3oglRjOv8iLCFgrV0550/Vym3V6RZ0SUjAQFe8jrLQw8ZXjERy3swJp5OODBSrUYA==}
@@ -406,6 +377,14 @@ packages:
 
   '@lit/task@1.0.3':
     resolution: {integrity: sha512-1gJGJl8WON+2j0y9xfcD+XsS1rvcy3XDgsIhcdUW++yTR8ESjZW6o7dn8M8a4SZM8NnJe6ynS2cKWwsbfLOurg==}
+
+  '@modelcontextprotocol/client@2.4.0':
+    resolution: {integrity: sha512-LgrD2OphHuG12vfKFKz6SOnq7bKHQmhGJIAYdD+MZBn2npHEyry6uD8zvktodtl5CQM85MO0anUyD9JwmUmxww==}
+    engines: {node: '>=20'}
+
+  '@modelcontextprotocol/core@2.4.0':
+    resolution: {integrity: sha512-z8QBKqdfXLPzkLQuG4xp8hrVEMm1PZ1IgxMN2sMbJiFiAKOWXnAzogXn2W4aqIBlP1ea6U5yiqVquvUNM1Cj6Q==}
+    engines: {node: '>=20'}
 
   '@noble/ciphers@1.3.0':
     resolution: {integrity: sha512-2I0gnIVPtfnMw9ee9h1dJG7tp81+8Ob3OJb3Mv37rx5L40/b0i7djjCVvGOVqc9AEIQyvyu1i6ypKdFw8R8gQw==}
@@ -683,35 +662,35 @@ packages:
   '@types/unist@2.0.11':
     resolution: {integrity: sha512-CmBKiL6NNo/OqgmMn95Fk9Whlp2mtvIv+KNpQKN2F4SjvrEesubTRWGYSg+BnWZOnlCaSTU1sMpsBOzgbYhnsA==}
 
-  '@vaadin/a11y-base@25.1.14':
-    resolution: {integrity: sha512-YpS8DCJTziSuCVvEh7K7AWM4TVFxWKu1V/Q4lx8+cbTb3qLqGngR2w1i03bxsI+mPVk8r0h/qF1xuC6Kftv2cg==}
+  '@vaadin/a11y-base@25.3.8':
+    resolution: {integrity: sha512-10vY/r6bziZyRhRHQDXp188FnRXetxLUxUAX8IzUqMRWgLntlYh6SCMVTGDWq1pp1KjwRBMOI5b3x9mTtJWcsQ==}
 
-  '@vaadin/checkbox@25.1.14':
-    resolution: {integrity: sha512-V6JfYFue0bcZw6GGA7kHzQb1pf50mmx12wELzhCj0prh6QejhQqYhs3hbwEtdd8e+tnPTZSJW/VIZuoU/2YR6w==}
+  '@vaadin/checkbox@25.3.8':
+    resolution: {integrity: sha512-8J9V1nOORsD9Cj1YA2WsPBZ/Kc7MCJkTOqNdqM2UxISgvdqpNnNRuVxzudRgMrbknHPjKOfLfo3HquBoUoMV3Q==}
 
-  '@vaadin/component-base@25.1.14':
-    resolution: {integrity: sha512-HD1Ht33Kct2CK382Y+C+buOlLIWsPYsh6/QnAuWZBG1q4ckUgXPk8WmdRdbS+FrpfRAT/qfBiSPcbew/tj0P4g==}
+  '@vaadin/component-base@25.3.8':
+    resolution: {integrity: sha512-ZHgKhxhHpW6ZjYRtyRBzpC/4jiae5X6XmEA+rz7CQpBDF7jw464K3Do3/g5/d1c7tqukdfOdauwCEFVfkt8YSw==}
 
-  '@vaadin/field-base@25.1.14':
-    resolution: {integrity: sha512-wwBOVNWuGdDQnqjgZKZlESvQLPrfU+t8kfxEIGkYrh3Y1jvcwPD0OodmRedfpTtaspi6TrCVKb3eG7nkCU7vzg==}
+  '@vaadin/field-base@25.3.8':
+    resolution: {integrity: sha512-u3PUK8M9CMyLktqcAc4hmjmOACx27ab96kRAtDPtgGeMGAuZelz9tNHqsjsvWpJ34by4UsDNqf58nQYBw6hxCA==}
 
-  '@vaadin/grid@25.1.14':
-    resolution: {integrity: sha512-jmJdCbVGOh279VZW7n2S6jetYxN22jHqP7j5j4kqKTu/+6GfzvIG8AA7nqBwvPnXfpV7SOZ3UHNNDBXQRJ4CPQ==}
+  '@vaadin/grid@25.3.8':
+    resolution: {integrity: sha512-BjWa3K6lJxb7wZstJU+PGRje7oxIT6Tq122vETLs1ZUoXsCH/agPNBSJepNZAH/r72gwX8XxRhJlob0kvDQJHQ==}
 
-  '@vaadin/input-container@25.1.14':
-    resolution: {integrity: sha512-ltqz+TpumDHPP43k0F62MrFG4P6Uj9XqWijN6hILnBKPJQW3XNVTRBDpWbRMi0rJXDQggtAZDxtE8AEo7Z13BQ==}
+  '@vaadin/input-container@25.3.8':
+    resolution: {integrity: sha512-Pbgw3HC1EMNIFL+HfAatsSSIdgsoxShqdacRL95I1HXhs02Bus0AKyyq6CsNk61ltJAWgdAyWAHDFZM6xvpXjg==}
 
-  '@vaadin/lit-renderer@25.1.14':
-    resolution: {integrity: sha512-a59v3Ds3FUGvVgNsKYmWpbt2v/1E50PzWVInzExyb9/PpDpqLLcf0WJrT90M4wYy7JTLj+C7bhdsCcmN8GyNMQ==}
+  '@vaadin/lit-renderer@25.3.8':
+    resolution: {integrity: sha512-4fKJYuJNmpAXfBI/K3yRbyiLjDwWZkg9BKPqDE6LOjGL+nvuKC2b2JTerE8Sjn8DJk+KuxVmrM/V3iBT8QxX1w==}
 
-  '@vaadin/text-field@25.1.14':
-    resolution: {integrity: sha512-4HqGJakOuDcjqzlFHLoLbOagEYcZ+2/ujpz0j+ZDYFJCXIt1bskW2wY55Gln9nyCrkizBwxSMF05zw9zejesRw==}
+  '@vaadin/text-field@25.3.8':
+    resolution: {integrity: sha512-aHeMrCOWR6FJdK3NOcVJY3mk+7XPAHpqg9VfZmCYOg4CSpimhtS+vsC9HixhJdmSQhb7f0EG5+Puu86D5YVeEA==}
 
   '@vaadin/vaadin-development-mode-detector@2.0.7':
     resolution: {integrity: sha512-9FhVhr0ynSR3X2ao+vaIEttcNU5XfzCbxtmYOV8uIRnUCtNgbvMOIcyGBvntsX9I5kvIP2dV3cFAOG9SILJzEA==}
 
-  '@vaadin/vaadin-themable-mixin@25.1.14':
-    resolution: {integrity: sha512-11zBbcRqb5CXSDpeL2Srs/nFYjUD19vPuqYJjmH2W+gZx+jisL9g1S6vR9EpeQCO2HFTtxLVaWydvGvq8zaRRg==}
+  '@vaadin/vaadin-themable-mixin@25.3.8':
+    resolution: {integrity: sha512-/+cz1f4x+X62UqQ8rAEtfE463Pus3izrA0uZ6hjyehjwCnIVo2toMeM9bmfoOqpjJLbGayHE69VMYc8Co7YgTw==}
 
   '@vaadin/vaadin-usage-statistics@2.1.3':
     resolution: {integrity: sha512-8r4TNknD7OJQADe3VygeofFR7UNAXZ2/jjBFP5dgI8+2uMfnuGYgbuHivasKr9WSQ64sPej6m8rDoM1uSllXjQ==}
@@ -731,9 +710,12 @@ packages:
   '@vitest/spy@5.0.5':
     resolution: {integrity: sha512-lwJRExuH417257Q5wv9QYugN9IMJkoxcrKrYxGPQkBzl7wlNpTUxD/5yNX4ESKVUIShKPgkGchYPFMWOOk0wzw==}
 
-  '@zip.js/zip.js@2.8.26':
-    resolution: {integrity: sha512-RQ4h9F6DOiHxpdocUDrOl6xBM+yOtz+LkUol47AVWcfebGBDpZ7w7Xvz9PS24JgXvLGiXXzSAfdCdVy1tPlaFA==}
+  '@zip.js/zip.js@2.23.0':
+    resolution: {integrity: sha512-K5obAqfrO7zhycnCupM9aaoZ9kx0SA0kv7+Z2oOUsdpWquv4s/Z4zyD7AdTqxrK3pgPM+ozaUi8kdRQbCWaIrQ==}
     engines: {bun: '>=0.7.0', deno: '>=1.0.0', node: '>=18.0.0'}
+
+  '@zumer/snapdom@2.24.18':
+    resolution: {integrity: sha512-wMw8lNY5l0pyarAv8jbe5ayOmrR2OUnK5KLtCwuhcLhFv88d2Y38Sertb+d9pn5g20Cet4eLCRXd3yFHcWiDIQ==}
 
   ajv@6.12.6:
     resolution: {integrity: sha512-j3fVLgvTo527anyYyJOGTYJbG+vnnQYvE0m5mmkc1TK+nxAppkCLMIL0aZ4dblVCNoGShhm+kzE4ZUykBoMg4g==}
@@ -754,10 +736,6 @@ packages:
   assertion-error@2.0.1:
     resolution: {integrity: sha512-Izi8RQcffqCeNVgFigKli1ssklIbpHnCYc6AknXGYoB6grJqyeby7jv12JUQgmTAnIDnbck1uxksT4dzN3PWBA==}
     engines: {node: '>=12'}
-
-  base64-arraybuffer@1.0.2:
-    resolution: {integrity: sha512-I3yl4r9QB5ZRY3XuJVEPfc2XhZO6YweFPI+UovAzn+8/hb3oJ6lnysaFcjVpkCPfVWFUDvoZ8kmVDP7WyRtYtQ==}
-    engines: {node: '>= 0.6.0'}
 
   base64-js@0.0.8:
     resolution: {integrity: sha512-3XSA2cR/h/73EzlXXdU6YNycmYI7+kicTxks4eJg2g39biHR84slg2+des+p7iHYhbRg/udIS4TD53WabcOUkw==}
@@ -850,12 +828,17 @@ packages:
   core-util-is@1.0.3:
     resolution: {integrity: sha512-ZQBvi1DcpJ4GDqanjucZ2Hj3wEO5pZDS89BWbkcrvdxksJorwUDDZamX9ldFkp9aw2lmBDLgkObEA4DWNJ9FYQ==}
 
+  countries-and-timezones@3.11.0:
+    resolution: {integrity: sha512-amqnHZJyuaFol6Z9gmyDb/D5cS6OSZUMfT6Ovj2HMmEBykHfwfA6dih59rulQ2kWynW7XeCAOzJr60hWL64Anw==}
+    engines: {node: '>=8.x', npm: '>=5.x'}
+
+  cross-spawn@7.1.2:
+    resolution: {integrity: sha512-8BPK2r+sKWC8sDinRwLwrFMq2lXTBBwzYYEB9LiCznfMurOi4FOvQflq3XOLGG+HPdMSVpe+k/s96+AtDEOgPg==}
+    engines: {node: '>= 8'}
+
   crypto-js@4.2.0:
     resolution: {integrity: sha512-KALDyEYgpY+Rlob/iriUtjV6d5Eq+Y191A5g4UqLAi8CyGP9N1+FdVbkc1SxKc2r4YAYqG8JzO2KGL+AizD70Q==}
     deprecated: Active development of CryptoJS has been discontinued. This library is no longer maintained.
-
-  css-line-break@2.1.0:
-    resolution: {integrity: sha512-FHcKFCZcAha3LwfVBhCQbW2nCNbkZXn7KVUJcsT5/P8YmfsVja0FMPJr0B903j/E69HUphKiV9iQArX8SDYA4w==}
 
   cssfilter@0.0.10:
     resolution: {integrity: sha512-FAaLDaplstoRsDR8XGYH51znUN0UY7nMc6Z9/fvE8EXGwvJE9hu7W2vHwx1+bd6gCYnln9nLbzxFTrcO9YQDZw==}
@@ -1066,8 +1049,8 @@ packages:
   dfa@1.2.0:
     resolution: {integrity: sha512-ED3jP8saaweFTjeGX8HQPjeC1YYyZs98jGNZx6IiBvxW7JG5v492kamAQB3m2wop07CvU/RQmzcKr6bgcC5D/Q==}
 
-  dompurify@3.2.7:
-    resolution: {integrity: sha512-WhL/YuveyGXJaerVlMYGWhvQswa7myDG17P7Vu65EWC05o8vfeNbvNf4d/BOvH99+ZW+LlQsc1GDKMa1vNK6dw==}
+  dompurify@3.4.15:
+    resolution: {integrity: sha512-EUBjM+B+lkDE41iE82DDSCfkoPGfXx8IxFxPMjNzm/Uk4xDet77rTN9wqlxlVg71kK7XGuUMv6wUxJUwwv+Xyw==}
 
   dunder-proto@1.0.1:
     resolution: {integrity: sha512-KIN/nDJBQRcXw0MLVhZE9iQHmG68qAVIBg9CqmUYjmQIhgij9U5MFvrqkUL5FbtyyzZuOeOt0zdeRe4UY7ct+A==}
@@ -1095,6 +1078,9 @@ packages:
   es-toolkit@1.47.0:
     resolution: {integrity: sha512-n1GuoD0WEQZMBk5tttoZSqwgyLx01oqa5XsBmCHwPyNe1S9jPBEmtR2pSgp2kJuWE3ciFZ6yRHmY4pM4C3OOkw==}
 
+  es-toolkit@1.53.2:
+    resolution: {integrity: sha512-iUqZ+NlwH4jUgRmXZUxFBsV/9762TQEa1O4IXLFBmDEjVHScBytKuseX23I0+v9ShZ5MYxEx6WKNzm6IPnex8g==}
+
   esbuild@0.27.7:
     resolution: {integrity: sha512-IxpibTjyVnmrIQo5aqNpCgoACA/dTKLTlhMHihVHhdkxKyPO1uBBthumT0rdHmcsk9uMonIWS0m4FljWzILh3w==}
     engines: {node: '>=18'}
@@ -1114,6 +1100,14 @@ packages:
   eventemitter3@5.0.4:
     resolution: {integrity: sha512-mlsTRyGaPBjPedk6Bvw+aqbsXDtoAyAzm5MO7JgU+yVRyMQ5O8bD4Kcci7BS85f93veegeCPkL8R4GLClnjLFw==}
 
+  eventsource-parser@3.1.1:
+    resolution: {integrity: sha512-EKN1vKAMcZ8MlYMpaNuxN6R9yakzH6uajHcHVTqWJzvu5pWw9DyhbP35HH8MVBQ+dZjAfDxk+A8NiR9KWaXiyQ==}
+    engines: {node: '>=18.0.0'}
+
+  eventsource@3.0.7:
+    resolution: {integrity: sha512-CRT1WTyuQoD771GW56XEZFQ/ZoSfWid1alKGDYMmkt2yl8UXrVR4pspqWNEcqKvVIzg6PAltWjxcSSPrboA4iA==}
+    engines: {node: '>=18.0.0'}
+
   expect-type@1.4.0:
     resolution: {integrity: sha512-KfYbmpRm0VbLjEvVa9yGwCi9GI34xvi7A/HXYWQO65CSD2u3MczUJSuwXKFIxlGsgBQizV9q5J9NHj4VG0n+pA==}
     engines: {node: '>=12.0.0'}
@@ -1131,9 +1125,6 @@ packages:
 
   fast-json-stable-stringify@2.1.0:
     resolution: {integrity: sha512-lhd/wF+Lk98HZoTCtlVraHtfh5XYijIjalXck7saUtuanSDyLMxnHhSXEDJqHxD7msR8D0uCmqlkwjCV8xvwHw==}
-
-  fastq@1.13.0:
-    resolution: {integrity: sha512-YpkpUnK8od0o1hmeSc7UUs/eB/vIPWJYjKck2QKIzAf71Vm1AAQ3EbuZB3g2JIy+pg+ERD0vqI79KyZiB2e2Nw==}
 
   fastq@1.20.3:
     resolution: {integrity: sha512-XKv5nnLs6nLF71NgiKJLIZFLkPyIEuOselLG7ujZnGrRfQK8HpvY+WqKhAJUAdLomwVHErVS4LfxFlPq0/FTAw==}
@@ -1217,10 +1208,6 @@ packages:
     resolution: {integrity: sha512-T2UbfbBEF32wiepXIsMlTW9+dDYC6wMh/t/vYA4tuOMKqWz/n3vr1NFSxQiyP+zk2mXsoMA/i/7qV6LKut1t1A==}
     engines: {node: '>= 0.4'}
 
-  html2canvas@1.4.1:
-    resolution: {integrity: sha512-fPU6BHNpsyIhr8yyMpTLLxAbkaK8ArIBcmZIRiBLiDhjeqvXolaEmDGmELFuX9I4xDcaKKcJl+TKZLqruBbmWA==}
-    engines: {node: '>=8.0.0'}
-
   iconv-lite@0.6.3:
     resolution: {integrity: sha512-4fCk79wshMdzMp2rH06qWrJE4iolqLhCUH+OiuIgU++RB0+94NlDL81atO7GX55uUKueo0txHNtvEyI6D7WdMw==}
     engines: {node: '>=0.10.0'}
@@ -1299,6 +1286,12 @@ packages:
 
   isarray@1.0.0:
     resolution: {integrity: sha512-VLghIWNM6ELQzo7zwmcg0NmTVyWKYjvIeM83yjp0wRDTmUnrM678fQbcKBo6n2CJEF0szoG//ytg+TKla89ALQ==}
+
+  isexe@2.0.0:
+    resolution: {integrity: sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==}
+
+  jose@6.3.0:
+    resolution: {integrity: sha512-LlJZRLi7aBKfJWPFaikQ28HrxWWDU6a0j6zW0L/N+4rpZ5zdTWuf6QlBwGlsJufZuh/rajqt1Hx4JIZ6LaSqFg==}
 
   jpeg-exif@1.1.4:
     resolution: {integrity: sha512-a+bKEcCjtuW5WTdgeXFzswSrdqi0jk4XlEtZlx5A94wCoBpFjfFTbo/Tra5SpNCl/YFZPvcV1dJc+TAYeg6ROQ==}
@@ -1454,9 +1447,6 @@ packages:
   lit@3.3.3:
     resolution: {integrity: sha512-fycuvZg/hkpozL00lm1pEJH5nN/lr9ZXd6mJI2HSN4+Bzc+LDNdEApJ6HFbPkdFNHLvOplIIuJvxkS4XUxqirw==}
 
-  lodash-es@4.18.1:
-    resolution: {integrity: sha512-J8xewKD/Gk22OZbhpOVSwcs60zhd95ESDwezOFuA3/099925PdHJ7OFHNTGtajL3AlZkykD32HykiMo+BIBI8A==}
-
   luxon@3.7.2:
     resolution: {integrity: sha512-vtEhXh/gNjI9Yg1u4jX/0YVPMvxzHuGgCm6tC5kZyb08yjGWGnqAjGJvcXbqQR2P3MyMEFnRbpcdFS6PBcLqew==}
     engines: {node: '>=12'}
@@ -1487,8 +1477,8 @@ packages:
     engines: {node: '>= 18'}
     hasBin: true
 
-  marked@18.0.14:
-    resolution: {integrity: sha512-mBHK6FBHuBAlhgRe88w9F0O1AbwwXJUcQibUbC/QcdTbVGAD7aWza+xt3N6oT/jCZx3/OMeS+8rnuiHZcQ9s7A==}
+  marked@18.1.3:
+    resolution: {integrity: sha512-9ChMH8EVVgjgID49nsL6IWxWk5c6GtAsq/xw7U1ggkjkU5AGuv68oLTVlFRtvcUYZtpbNyjyvGo3YDu0fGapiw==}
     engines: {node: '>= 20'}
     hasBin: true
 
@@ -1588,8 +1578,8 @@ packages:
     resolution: {integrity: sha512-PXwfBhYu0hBCPw8Dn0E+WDYb7af3dSLVWKi3HGv84IdF4TyFoC0ysxFd0Goxw7nSv4T/PzEJQxsYsEiFCKo2BA==}
     engines: {node: '>=8.6'}
 
-  monaco-editor@0.55.1:
-    resolution: {integrity: sha512-jz4x+TJNFHwHtwuV9vA9rMujcZRb0CEilTEwG2rRSpe/A7Jdkuj8xPKttCgOh+v/lkHy7HsZ64oj+q3xoAFl9A==}
+  monaco-editor@0.57.0:
+    resolution: {integrity: sha512-5BkI9KGoqrNvBGUe15/QlZq3OooZ8WLg1AxTpaqHRCP3HNpzPPZKE2EDz8M7c+VRmCeUw1Brp4cx/PWm3kI/5A==}
 
   ms@2.1.3:
     resolution: {integrity: sha512-6FlzubTLZG3J2a/NVCAleEhjzq5oxgHyaCU9yYXvcLsvoVaHJq/s5xXI6/XXP6tz7R9xAOtHnSO/tXtF3WRTlA==}
@@ -1615,13 +1605,28 @@ packages:
     resolution: {integrity: sha512-5vvB5+W7ePv+p3uqxi+RcW1XAzLW0/hxt3/4X4Lc4qHudzOhmBiBwOY6DRob4WnanAEGvNcLjF+KNOufrUoEQw==}
     engines: {node: '>=12.20.0'}
 
-  openai@6.39.1:
-    resolution: {integrity: sha512-z3dO9fEWOXBzlXynVb/xZ/tujzUjFWQWn3C0n0mw6Vo0zJTbEkaN4b2cLWjhJ6haJQx8LlREoafHRl+Gu/Hl+A==}
-    hasBin: true
+  openai@7.71.0:
+    resolution: {integrity: sha512-kvKhj1q0VhpW+hL4ABELLvOrneaWuBQ16gtj+BvjMwz7vSWneZIwoR1Dhah/eEM7wtt9UuoiD6+BoV3tJbG8CA==}
+    engines: {node: '>=22.0.0'}
     peerDependencies:
-      ws: ^8.18.0
+      '@aws-sdk/credential-provider-node': '>=3.972.0 <4'
+      '@smithy/hash-node': '>=4.3.0 <5'
+      '@smithy/signature-v4': '>=5.4.0 <6'
+      google-auth-library: '>=9.15.1 <12'
+      undici: '>=5 <9'
+      ws: ^8.21.0
       zod: ^3.25 || ^4.0
     peerDependenciesMeta:
+      '@aws-sdk/credential-provider-node':
+        optional: true
+      '@smithy/hash-node':
+        optional: true
+      '@smithy/signature-v4':
+        optional: true
+      google-auth-library:
+        optional: true
+      undici:
+        optional: true
       ws:
         optional: true
       zod:
@@ -1660,6 +1665,10 @@ packages:
   parse-entities@4.0.2:
     resolution: {integrity: sha512-GG2AQYWoLgL877gQIKeRPGO1xF9+eG1ujIb5soS5gPvLQ1y2o8FL90w2QWNdf9I361Mpp7726c+lj3U0qK1uGw==}
 
+  path-key@3.1.1:
+    resolution: {integrity: sha512-ojmeN0qd+y0jszEtoY48r0Peq5dwMEkIlCOu6Q5f41lfkswXuKtYrhgoTpLnyIcHm24Uhqx+5Tqm2InSwLhE6Q==}
+    engines: {node: '>=8'}
+
   pdfkit@0.20.2:
     resolution: {integrity: sha512-Q/w03ICAQyXfHNfTsg1udp0ADerdBN0s7a6XSPL7J7Ro6ABnafoBOCDBstIO9U02mvzHEV8HrvFIw5iV5ejIRA==}
 
@@ -1684,6 +1693,10 @@ packages:
   picomatch@4.0.7:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
+
+  pkce-challenge@5.0.2:
+    resolution: {integrity: sha512-vCc54+qyIfKC5e2UN28AZKElwqjLINgiIV3RKI8pDu93TjaAJoB3QrgMzEBouy8yOKsXVXdAinO1QArJf9x5WA==}
+    engines: {node: '>=16.20.0'}
 
   png-js@1.1.0:
     resolution: {integrity: sha512-PM/uYGzGdNSzqeOgly68+6wKQDL1SY0a/N+OEa/+br6LnHWOAJB0Npiamnodfq3jd2LS/i2fMeOKSAILjA+m5Q==}
@@ -1787,6 +1800,14 @@ packages:
   setimmediate@1.0.5:
     resolution: {integrity: sha512-MATJdZp8sLqDl/68LfQmbP8zKPLQNV6BIZoIgrscFDQ+RsvK/BxeDQOgyxKKoh0y/8h3BqVFnCqQ/gd+reiIXA==}
 
+  shebang-command@2.0.0:
+    resolution: {integrity: sha512-kHxr2zZpYtdmrN1qDjrrX/Z1rR1kG8Dx+gkpK1G4eXmvXswmcE1hTWBWYUzlraYw1/yZp6YuDY77YtvbN0dmDA==}
+    engines: {node: '>=8'}
+
+  shebang-regex@3.0.0:
+    resolution: {integrity: sha512-7++dFhtcx3353uBaq8DDR4NuxBetBzC7ZQOhmTQInHEd6bSrXdiEyzCvG07Z44UYdLShWUyXt5M/yhz8ekcb1A==}
+    engines: {node: '>=8'}
+
   simple-statistics@7.8.9:
     resolution: {integrity: sha512-YT6MLqYsz7y1rQZOLFlOCCgSRpCi6bqY417yhoOLI7aVoBi29dD39EPrOE03W9DY25H0J0jizVsHZnkLzyGJFg==}
 
@@ -1836,12 +1857,25 @@ packages:
   tabbable@6.5.1:
     resolution: {integrity: sha512-dMCuwDUY6Noz3zVKLefBC4wq+aJV20yc7vWmM7uTNGwtQSFF5kX7OUIUsxuVajz/bdt5Xqdah3/0NLjth+cM5A==}
 
-  text-segmentation@1.0.3:
-    resolution: {integrity: sha512-iOiPUo/BGnZ6+54OsWxZidGCsdU8YbE4PSpdPinp7DeMtUJNJBoJ/ouUSTJjHkh1KntHaltHl/gDs2FC4i5+Nw==}
-
-  timezone-groups@0.10.4:
-    resolution: {integrity: sha512-AnkJYrbb7uPkDCEqGeVJiawZNiwVlSkkeX4jZg1gTEguClhyX+/Ezn07KB6DT29tG3UN418ldmS/W6KqGOTDjg==}
-    engines: {node: '>=18.12.0'}
+  timezone-groups@1.0.1:
+    resolution: {integrity: sha512-HKkJTup0GzYQfP5+dFv1GEhxgG/TMTzGHzbNs/jYJFDQRvD/xPdtVhTzkLXkkB9p0dVTWzJxw6EZTTSidi392g==}
+    peerDependencies:
+      date-fns: ^4.0.0
+      date-fns-tz: ^3.0.0
+      dayjs: ^1.11.0
+      luxon: ^3.0.0
+      moment-timezone: ^0.6.0
+    peerDependenciesMeta:
+      date-fns:
+        optional: true
+      date-fns-tz:
+        optional: true
+      dayjs:
+        optional: true
+      luxon:
+        optional: true
+      moment-timezone:
+        optional: true
 
   tiny-inflate@1.0.3:
     resolution: {integrity: sha512-pkY1fj1cKHb2seWDy0B16HeWyczlJA9/WW3u3c4z/NiWDsO3DOU5D7nhTLE9CF0yXv/QZFY7sEJmj24dK+Rrqw==}
@@ -1895,18 +1929,6 @@ packages:
 
   util-deprecate@1.0.2:
     resolution: {integrity: sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==}
-
-  utrie@1.0.2:
-    resolution: {integrity: sha512-1MLa5ouZiOmQzUbjbu9VmjLzn1QLXBhwpUa7kdLUQK+KQ5KA9I1vk5U4YHe/X2Ch7PYnJfWuWT+VbuxbGwljhw==}
-
-  uuid@10.0.0:
-    resolution: {integrity: sha512-8XkAphELsDnEGrDxUOHB3RGvXz6TeuYSGEZBOjtTtPm2lwhGBjLgOzLHB63IUWfBpNucQjND6d3AOudO+H3RWQ==}
-    deprecated: uuid@10 and below is no longer supported.  For ESM codebases, update to uuid@latest.  For CommonJS codebases, use uuid@11 (but be aware this version will likely be deprecated in 2028).
-    hasBin: true
-
-  uuid@13.0.2:
-    resolution: {integrity: sha512-vzi9uRZ926x4XV73S/4qQaTwPXM2JBj6/6lI/byHH1jOpCzb0zDbfytgA9LcN/hzb2l7WQSQnxITOVx5un/wGw==}
-    hasBin: true
 
   vite@8.3.5:
     resolution: {integrity: sha512-z1YpjieJ9g0ebTmQpLBv/oq9E3F9EIlOe+7LahW8SrE3LTiG3udBRUXQOlYXP9b+IC2q2phHeVxj9xGlw34OEQ==}
@@ -1998,6 +2020,11 @@ packages:
   vscode-languageserver-types@3.17.5:
     resolution: {integrity: sha512-Ld1VelNuX9pdF39h2Hgaeb5hEZM2Z3jUrrMgWQAu82jMtZp7p3vJT3BzToKtZI7NgQssZje5o0zryOrhQvzQAg==}
 
+  which@2.0.2:
+    resolution: {integrity: sha512-BLI3Tl1TW3Pvl70l3yq3Y64i+awpwXqsGBYWkkqMtnbXgrMD+yj7rhW0kuEDxzJaYXGjEW5ogapKNMEKNMjibA==}
+    engines: {node: '>= 8'}
+    hasBin: true
+
   why-is-node-running@3.2.1:
     resolution: {integrity: sha512-Tb2FUhB4vUsGQlfSquQLYkApkuPAFQXGFzxWKHHumVz2dK+X1RUm/HnID4+TfIGYJ1kTcwOaCk/buYCEJr6YjQ==}
     engines: {node: '>=20.11'}
@@ -2034,7 +2061,7 @@ snapshots:
       stackblur-canvas: 2.7.0
       tslib: 2.8.1
 
-  '@amcharts/amcharts5@5.18.0':
+  '@amcharts/amcharts5@5.20.8':
     dependencies:
       '@types/d3': 7.4.3
       '@types/d3-chord': 3.0.6
@@ -2062,142 +2089,162 @@ snapshots:
       svg-arc-to-cubic-bezier: 3.2.0
       tslib: 2.8.1
 
-  '@arcgis/ai-components@5.1.27(@arcgis/core@5.1.27)(@arcgis/map-components@5.1.27(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2))(@esri/calcite-components@5.1.2)(openai@6.39.1(zod@4.6.7))':
+  '@arcgis/ai-components@5.2.12(@arcgis/core@5.2.12)(@arcgis/map-components@5.2.12(@arcgis/core@5.2.12)(@esri/calcite-components@5.2.2(luxon@3.7.2)))(@esri/calcite-components@5.2.2(luxon@3.7.2))(openai@7.71.0(zod@4.6.7))':
     dependencies:
-      '@arcgis/core': 5.1.27
-      '@arcgis/lumina': 5.1.27(lit@3.3.3)
-      '@arcgis/map-components': 5.1.27(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)
-      '@arcgis/toolkit': 5.1.27
-      '@esri/arcgis-html-sanitizer': 4.1.0
-      '@esri/calcite-components': 5.1.2
-      '@langchain/core': 1.3.1(openai@6.39.1(zod@4.6.7))
-      '@langchain/langgraph': 1.3.2(@langchain/core@1.3.1(openai@6.39.1(zod@4.6.7)))(zod@4.6.7)
-      '@langchain/openai': 1.4.7(@langchain/core@1.3.1(openai@6.39.1(zod@4.6.7)))
-      langchain: 1.5.20(@langchain/core@1.3.1(openai@6.39.1(zod@4.6.7)))(openai@6.39.1(zod@4.6.7))
+      '@arcgis/core': 5.2.12
+      '@arcgis/lumina': 5.2.12(lit@3.3.3)
+      '@arcgis/map-components': 5.2.12(@arcgis/core@5.2.12)(@esri/calcite-components@5.2.2(luxon@3.7.2))
+      '@arcgis/toolkit': 5.2.12
+      '@esri/arcgis-html-sanitizer': 4.2.0
+      '@esri/calcite-components': 5.2.2(luxon@3.7.2)
+      '@langchain/core': 1.3.1(openai@7.71.0(zod@4.6.7))
+      '@langchain/langgraph': 1.5.3(@langchain/core@1.3.1(openai@7.71.0(zod@4.6.7)))(zod@4.6.7)
+      '@langchain/openai': 1.8.6(@langchain/core@1.3.1(openai@7.71.0(zod@4.6.7)))
+      '@modelcontextprotocol/client': 2.4.0
+      langchain: 1.5.20(@langchain/core@1.3.1(openai@7.71.0(zod@4.6.7)))(openai@7.71.0(zod@4.6.7))
       lit: 3.3.3
-      marked: 18.0.14
+      marked: 18.1.3
       tslib: 2.8.1
       zod: 4.6.7
     transitivePeerDependencies:
+      - '@aws-sdk/credential-provider-node'
       - '@lit/context'
       - '@opentelemetry/api'
       - '@opentelemetry/exporter-trace-otlp-proto'
       - '@opentelemetry/sdk-trace-base'
+      - '@smithy/hash-node'
+      - '@smithy/signature-v4'
+      - google-auth-library
       - openai
       - react
       - react-dom
-      - svelte
-      - vue
+      - undici
       - ws
-      - zod-to-json-schema
 
-  '@arcgis/arcade-languageservice@5.1.27':
+  '@arcgis/arcade-languageservice@5.2.12':
     dependencies:
-      '@arcgis/languages-api-utils': 5.1.27
+      '@arcgis/arcade-parser': 5.2.12
+      '@arcgis/languages-api-utils': 5.2.12
       tslib: 2.8.1
       vscode-languageserver-textdocument: 1.0.12
       vscode-languageserver-types: 3.17.5
 
-  '@arcgis/charts-components@5.1.27(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)':
+  '@arcgis/arcade-parser@5.2.12':
+    dependencies:
+      tslib: 2.8.1
+
+  '@arcgis/charts-components@5.2.12(@arcgis/core@5.2.12)(@esri/calcite-components@5.2.2(luxon@3.7.2))':
     dependencies:
       '@amcharts/amcharts4': 4.10.40
-      '@amcharts/amcharts5': 5.18.0
-      '@arcgis/core': 5.1.27
-      '@arcgis/lumina': 5.1.27(lit@3.3.3)
-      '@arcgis/toolkit': 5.1.27
-      '@esri/arcgis-html-sanitizer': 4.1.0
-      '@esri/calcite-components': 5.1.2
+      '@amcharts/amcharts5': 5.20.8
+      '@arcgis/core': 5.2.12
+      '@arcgis/lumina': 5.2.12(lit@3.3.3)
+      '@arcgis/toolkit': 5.2.12
+      '@esri/arcgis-html-sanitizer': 4.2.0
+      '@esri/calcite-components': 5.2.2(luxon@3.7.2)
       '@lit/task': 1.0.3
+      '@zumer/snapdom': 2.24.18
       ajv: 6.12.6
       d3-shape: 3.2.0
-      fastq: 1.13.0
-      html2canvas: 1.4.1
+      es-toolkit: 1.53.2
       jszip: 3.10.1
       lit: 3.3.3
-      lodash-es: 4.18.1
       luxon: 3.7.2
       simple-statistics: 7.8.9
       tslib: 2.8.1
     transitivePeerDependencies:
       - '@lit/context'
 
-  '@arcgis/coding-components@5.1.27(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)':
+  '@arcgis/coding-components@5.2.12(@arcgis/core@5.2.12)(@esri/calcite-components@5.2.2(luxon@3.7.2))':
     dependencies:
-      '@arcgis/arcade-languageservice': 5.1.27
-      '@arcgis/core': 5.1.27
-      '@arcgis/languages-api-utils': 5.1.27
-      '@arcgis/lumina': 5.1.27(lit@3.3.3)
-      '@arcgis/toolkit': 5.1.27
-      '@esri/calcite-components': 5.1.2
+      '@arcgis/arcade-languageservice': 5.2.12
+      '@arcgis/core': 5.2.12
+      '@arcgis/languages-api-utils': 5.2.12
+      '@arcgis/languages-sdk-spec': 5.2.12
+      '@arcgis/lumina': 5.2.12(lit@3.3.3)
+      '@arcgis/toolkit': 5.2.12
+      '@esri/calcite-components': 5.2.2(luxon@3.7.2)
       '@lit/task': 1.0.3
       lit: 3.3.3
-      marked: 18.0.14
-      monaco-editor: 0.55.1
+      marked: 18.1.3
+      monaco-editor: 0.57.0
       tslib: 2.8.1
       vscode-languageserver-types: 3.17.5
     transitivePeerDependencies:
       - '@lit/context'
 
-  '@arcgis/common-components@5.1.27(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)':
+  '@arcgis/common-components@5.2.12(@arcgis/core@5.2.12)(@esri/calcite-components@5.2.2(luxon@3.7.2))':
     dependencies:
-      '@arcgis/core': 5.1.27
-      '@arcgis/lumina': 5.1.27(lit@3.3.3)
-      '@arcgis/toolkit': 5.1.27
-      '@esri/arcgis-html-sanitizer': 4.1.0
-      '@esri/calcite-components': 5.1.2
+      '@arcgis/core': 5.2.12
+      '@arcgis/lumina': 5.2.12(lit@3.3.3)
+      '@arcgis/lumina-toolkit': 5.2.12(@arcgis/core@5.2.12)(@arcgis/lumina@5.2.12(lit@3.3.3))
+      '@arcgis/toolkit': 5.2.12
+      '@esri/arcgis-html-sanitizer': 4.2.0
+      '@esri/calcite-components': 5.2.2(luxon@3.7.2)
       '@lit/task': 1.0.3
       lit: 3.3.3
       tslib: 2.8.1
     transitivePeerDependencies:
       - '@lit/context'
 
-  '@arcgis/core@5.1.27':
+  '@arcgis/core@5.2.12':
     dependencies:
-      '@amcharts/amcharts5': 5.18.0
-      '@arcgis/toolkit': 5.1.27
-      '@esri/arcgis-html-sanitizer': 4.1.0
-      '@esri/calcite-components': 5.1.2
-      '@vaadin/grid': 25.1.14
-      '@zip.js/zip.js': 2.8.26
+      '@amcharts/amcharts5': 5.20.8
+      '@arcgis/toolkit': 5.2.12
+      '@esri/arcgis-html-sanitizer': 4.2.0
+      '@esri/calcite-components': 5.2.2(luxon@3.7.2)
+      '@vaadin/grid': 25.3.8
+      '@zip.js/zip.js': 2.23.0
       luxon: 3.7.2
-      marked: 18.0.14
+      marked: 18.1.3
       tslib: 2.8.1
     transitivePeerDependencies:
       - '@lit/context'
+      - date-fns
+      - date-fns-tz
+      - dayjs
+      - moment-timezone
 
-  '@arcgis/languages-api-utils@5.1.27':
+  '@arcgis/languages-api-utils@5.2.12':
     dependencies:
-      '@arcgis/languages-sdk-spec': 5.1.27
+      '@arcgis/languages-sdk-spec': 5.2.12
       tslib: 2.8.1
       vscode-languageserver-types: 3.17.5
 
-  '@arcgis/languages-sdk-spec@5.1.27':
+  '@arcgis/languages-sdk-spec@5.2.12':
     dependencies:
       tslib: 2.8.1
       vscode-languageserver-types: 3.17.5
 
-  '@arcgis/lumina@5.1.27(lit@3.3.3)':
+  '@arcgis/lumina-toolkit@5.2.12(@arcgis/core@5.2.12)(@arcgis/lumina@5.2.12(lit@3.3.3))':
     dependencies:
-      '@arcgis/toolkit': 5.1.27
+      '@arcgis/core': 5.2.12
+      '@arcgis/lumina': 5.2.12(lit@3.3.3)
+      tslib: 2.8.1
+
+  '@arcgis/lumina@5.2.12(lit@3.3.3)':
+    dependencies:
+      '@arcgis/toolkit': 5.2.12
       csstype: 3.2.3
       lit: 3.3.3
       tslib: 2.8.1
 
-  '@arcgis/map-components@5.1.27(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)':
+  '@arcgis/map-components@5.2.12(@arcgis/core@5.2.12)(@esri/calcite-components@5.2.2(luxon@3.7.2))':
     dependencies:
-      '@amcharts/amcharts5': 5.18.0
-      '@arcgis/common-components': 5.1.27(@arcgis/core@5.1.27)(@esri/calcite-components@5.1.2)
-      '@arcgis/core': 5.1.27
-      '@arcgis/lumina': 5.1.27(lit@3.3.3)
-      '@arcgis/toolkit': 5.1.27
-      '@esri/calcite-components': 5.1.2
+      '@amcharts/amcharts5': 5.20.8
+      '@arcgis/common-components': 5.2.12(@arcgis/core@5.2.12)(@esri/calcite-components@5.2.2(luxon@3.7.2))
+      '@arcgis/core': 5.2.12
+      '@arcgis/lumina': 5.2.12(lit@3.3.3)
+      '@arcgis/lumina-toolkit': 5.2.12(@arcgis/core@5.2.12)(@arcgis/lumina@5.2.12(lit@3.3.3))
+      '@arcgis/toolkit': 5.2.12
+      '@esri/calcite-components': 5.2.2(luxon@3.7.2)
+      es-toolkit: 1.53.2
       lit: 3.3.3
-      lodash-es: 4.18.1
       tslib: 2.8.1
     transitivePeerDependencies:
       - '@lit/context'
 
-  '@arcgis/toolkit@5.1.27':
+  '@arcgis/toolkit@5.2.12':
     dependencies:
       tslib: 2.8.1
 
@@ -2283,17 +2330,19 @@ snapshots:
   '@esbuild/win32-x64@0.27.7':
     optional: true
 
-  '@esri/arcgis-html-sanitizer@4.1.0':
+  '@esri/arcgis-html-sanitizer@4.2.0':
     dependencies:
       xss: 1.0.13
 
-  '@esri/calcite-components@5.1.2':
+  '@esri/calcite-components@5.2.2(luxon@3.7.2)':
     dependencies:
-      '@arcgis/lumina': 5.1.27(lit@3.3.3)
-      '@arcgis/toolkit': 5.1.27
-      '@esri/calcite-ui-icons': 4.5.0
+      '@arcgis/lumina': 5.2.12(lit@3.3.3)
+      '@arcgis/toolkit': 5.2.12
+      '@esri/calcite-design-tokens': 4.2.0
+      '@esri/calcite-ui-icons': 4.6.0
       '@floating-ui/dom': 1.8.0
       '@floating-ui/utils': 0.2.12
+      '@interactjs/types': 1.10.27
       '@types/sortablejs': 1.15.9
       color: 5.0.3
       composed-offset-position: 0.0.6(@floating-ui/utils@0.2.12)
@@ -2302,12 +2351,20 @@ snapshots:
       interactjs: 1.10.27
       lit: 3.3.3
       sortablejs: 1.15.7
-      timezone-groups: 0.10.4
+      tabbable: 6.5.1
+      timezone-groups: 1.0.1(luxon@3.7.2)
       type-fest: 4.41.0
     transitivePeerDependencies:
       - '@lit/context'
+      - date-fns
+      - date-fns-tz
+      - dayjs
+      - luxon
+      - moment-timezone
 
-  '@esri/calcite-ui-icons@4.5.0': {}
+  '@esri/calcite-design-tokens@4.2.0': {}
+
+  '@esri/calcite-ui-icons@4.6.0': {}
 
   '@floating-ui/core@1.8.0':
     dependencies:
@@ -2357,12 +2414,12 @@ snapshots:
       '@jridgewell/resolve-uri': 3.1.2
       '@jridgewell/sourcemap-codec': 1.6.0
 
-  '@langchain/core@1.3.1(openai@6.39.1(zod@4.6.7))':
+  '@langchain/core@1.3.1(openai@7.71.0(zod@4.6.7))':
     dependencies:
       '@cfworker/json-schema': 4.1.1
       '@standard-schema/spec': 1.1.0
       js-tiktoken: 1.0.21
-      langsmith: 0.11.5(openai@6.39.1(zod@4.6.7))
+      langsmith: 0.11.5(openai@7.71.0(zod@4.6.7))
       mustache: 4.2.0
       p-queue: 6.6.2
       zod: 4.6.7
@@ -2373,52 +2430,23 @@ snapshots:
       - openai
       - ws
 
-  '@langchain/langgraph-checkpoint@1.0.3(@langchain/core@1.3.1(openai@6.39.1(zod@4.6.7)))':
+  '@langchain/langgraph-checkpoint@1.2.1(@langchain/core@1.3.1(openai@7.71.0(zod@4.6.7)))':
     dependencies:
-      '@langchain/core': 1.3.1(openai@6.39.1(zod@4.6.7))
-      uuid: 10.0.0
+      '@langchain/core': 1.3.1(openai@7.71.0(zod@4.6.7))
 
-  '@langchain/langgraph-checkpoint@1.2.1(@langchain/core@1.3.1(openai@6.39.1(zod@4.6.7)))':
+  '@langchain/langgraph-sdk@1.12.8(@langchain/core@1.3.1(openai@7.71.0(zod@4.6.7)))':
     dependencies:
-      '@langchain/core': 1.3.1(openai@6.39.1(zod@4.6.7))
-
-  '@langchain/langgraph-sdk@1.12.8(@langchain/core@1.3.1(openai@6.39.1(zod@4.6.7)))':
-    dependencies:
-      '@langchain/core': 1.3.1(openai@6.39.1(zod@4.6.7))
+      '@langchain/core': 1.3.1(openai@7.71.0(zod@4.6.7))
       '@langchain/protocol': 0.0.20
       '@types/json-schema': 7.0.15
       p-queue: 9.3.5
       p-retry: 7.1.1
 
-  '@langchain/langgraph-sdk@1.9.10(@langchain/core@1.3.1(openai@6.39.1(zod@4.6.7)))':
+  '@langchain/langgraph@1.5.3(@langchain/core@1.3.1(openai@7.71.0(zod@4.6.7)))(zod@4.6.7)':
     dependencies:
-      '@langchain/core': 1.3.1(openai@6.39.1(zod@4.6.7))
-      '@langchain/protocol': 0.0.16
-      '@types/json-schema': 7.0.15
-      p-queue: 9.3.5
-      p-retry: 7.1.1
-      uuid: 13.0.2
-
-  '@langchain/langgraph@1.3.2(@langchain/core@1.3.1(openai@6.39.1(zod@4.6.7)))(zod@4.6.7)':
-    dependencies:
-      '@langchain/core': 1.3.1(openai@6.39.1(zod@4.6.7))
-      '@langchain/langgraph-checkpoint': 1.0.3(@langchain/core@1.3.1(openai@6.39.1(zod@4.6.7)))
-      '@langchain/langgraph-sdk': 1.9.10(@langchain/core@1.3.1(openai@6.39.1(zod@4.6.7)))
-      '@langchain/protocol': 0.0.15
-      '@standard-schema/spec': 1.1.0
-      uuid: 10.0.0
-      zod: 4.6.7
-    transitivePeerDependencies:
-      - react
-      - react-dom
-      - svelte
-      - vue
-
-  '@langchain/langgraph@1.5.3(@langchain/core@1.3.1(openai@6.39.1(zod@4.6.7)))(zod@4.6.7)':
-    dependencies:
-      '@langchain/core': 1.3.1(openai@6.39.1(zod@4.6.7))
-      '@langchain/langgraph-checkpoint': 1.2.1(@langchain/core@1.3.1(openai@6.39.1(zod@4.6.7)))
-      '@langchain/langgraph-sdk': 1.12.8(@langchain/core@1.3.1(openai@6.39.1(zod@4.6.7)))
+      '@langchain/core': 1.3.1(openai@7.71.0(zod@4.6.7))
+      '@langchain/langgraph-checkpoint': 1.2.1(@langchain/core@1.3.1(openai@7.71.0(zod@4.6.7)))
+      '@langchain/langgraph-sdk': 1.12.8(@langchain/core@1.3.1(openai@7.71.0(zod@4.6.7)))
       '@langchain/protocol': 0.0.20
       '@standard-schema/spec': 1.1.0
       zod: 4.6.7
@@ -2426,18 +2454,19 @@ snapshots:
       - react
       - react-dom
 
-  '@langchain/openai@1.4.7(@langchain/core@1.3.1(openai@6.39.1(zod@4.6.7)))':
+  '@langchain/openai@1.8.6(@langchain/core@1.3.1(openai@7.71.0(zod@4.6.7)))':
     dependencies:
-      '@langchain/core': 1.3.1(openai@6.39.1(zod@4.6.7))
+      '@langchain/core': 1.3.1(openai@7.71.0(zod@4.6.7))
       js-tiktoken: 1.0.21
-      openai: 6.39.1(zod@4.6.7)
+      openai: 7.71.0(zod@4.6.7)
       zod: 4.6.7
     transitivePeerDependencies:
+      - '@aws-sdk/credential-provider-node'
+      - '@smithy/hash-node'
+      - '@smithy/signature-v4'
+      - google-auth-library
+      - undici
       - ws
-
-  '@langchain/protocol@0.0.15': {}
-
-  '@langchain/protocol@0.0.16': {}
 
   '@langchain/protocol@0.0.20': {}
 
@@ -2450,6 +2479,20 @@ snapshots:
   '@lit/task@1.0.3':
     dependencies:
       '@lit/reactive-element': 2.1.2
+
+  '@modelcontextprotocol/client@2.4.0':
+    dependencies:
+      '@modelcontextprotocol/core': 2.4.0
+      cross-spawn: 7.1.2
+      eventsource: 3.0.7
+      eventsource-parser: 3.1.1
+      jose: 6.3.0
+      pkce-challenge: 5.0.2
+      zod: 4.6.7
+
+  '@modelcontextprotocol/core@2.4.0':
+    dependencies:
+      zod: 4.6.7
 
   '@noble/ciphers@1.3.0': {}
 
@@ -2684,72 +2727,72 @@ snapshots:
 
   '@types/unist@2.0.11': {}
 
-  '@vaadin/a11y-base@25.1.14':
+  '@vaadin/a11y-base@25.3.8':
     dependencies:
       '@open-wc/dedupe-mixin': 1.4.0
-      '@vaadin/component-base': 25.1.14
+      '@vaadin/component-base': 25.3.8
       lit: 3.3.3
 
-  '@vaadin/checkbox@25.1.14':
+  '@vaadin/checkbox@25.3.8':
     dependencies:
       '@open-wc/dedupe-mixin': 1.4.0
-      '@vaadin/a11y-base': 25.1.14
-      '@vaadin/component-base': 25.1.14
-      '@vaadin/field-base': 25.1.14
-      '@vaadin/vaadin-themable-mixin': 25.1.14
+      '@vaadin/a11y-base': 25.3.8
+      '@vaadin/component-base': 25.3.8
+      '@vaadin/field-base': 25.3.8
+      '@vaadin/vaadin-themable-mixin': 25.3.8
       lit: 3.3.3
 
-  '@vaadin/component-base@25.1.14':
+  '@vaadin/component-base@25.3.8':
     dependencies:
       '@open-wc/dedupe-mixin': 1.4.0
       '@vaadin/vaadin-development-mode-detector': 2.0.7
       '@vaadin/vaadin-usage-statistics': 2.1.3
       lit: 3.3.3
 
-  '@vaadin/field-base@25.1.14':
+  '@vaadin/field-base@25.3.8':
     dependencies:
       '@open-wc/dedupe-mixin': 1.4.0
-      '@vaadin/a11y-base': 25.1.14
-      '@vaadin/component-base': 25.1.14
+      '@vaadin/a11y-base': 25.3.8
+      '@vaadin/component-base': 25.3.8
       lit: 3.3.3
 
-  '@vaadin/grid@25.1.14':
+  '@vaadin/grid@25.3.8':
     dependencies:
       '@open-wc/dedupe-mixin': 1.4.0
-      '@vaadin/a11y-base': 25.1.14
-      '@vaadin/checkbox': 25.1.14
-      '@vaadin/component-base': 25.1.14
-      '@vaadin/lit-renderer': 25.1.14
-      '@vaadin/text-field': 25.1.14
-      '@vaadin/vaadin-themable-mixin': 25.1.14
+      '@vaadin/a11y-base': 25.3.8
+      '@vaadin/checkbox': 25.3.8
+      '@vaadin/component-base': 25.3.8
+      '@vaadin/lit-renderer': 25.3.8
+      '@vaadin/text-field': 25.3.8
+      '@vaadin/vaadin-themable-mixin': 25.3.8
       lit: 3.3.3
 
-  '@vaadin/input-container@25.1.14':
+  '@vaadin/input-container@25.3.8':
     dependencies:
-      '@vaadin/component-base': 25.1.14
-      '@vaadin/vaadin-themable-mixin': 25.1.14
+      '@vaadin/component-base': 25.3.8
+      '@vaadin/vaadin-themable-mixin': 25.3.8
       lit: 3.3.3
 
-  '@vaadin/lit-renderer@25.1.14':
+  '@vaadin/lit-renderer@25.3.8':
     dependencies:
       lit: 3.3.3
 
-  '@vaadin/text-field@25.1.14':
+  '@vaadin/text-field@25.3.8':
     dependencies:
       '@open-wc/dedupe-mixin': 1.4.0
-      '@vaadin/a11y-base': 25.1.14
-      '@vaadin/component-base': 25.1.14
-      '@vaadin/field-base': 25.1.14
-      '@vaadin/input-container': 25.1.14
-      '@vaadin/vaadin-themable-mixin': 25.1.14
+      '@vaadin/a11y-base': 25.3.8
+      '@vaadin/component-base': 25.3.8
+      '@vaadin/field-base': 25.3.8
+      '@vaadin/input-container': 25.3.8
+      '@vaadin/vaadin-themable-mixin': 25.3.8
       lit: 3.3.3
 
   '@vaadin/vaadin-development-mode-detector@2.0.7': {}
 
-  '@vaadin/vaadin-themable-mixin@25.1.14':
+  '@vaadin/vaadin-themable-mixin@25.3.8':
     dependencies:
       '@open-wc/dedupe-mixin': 1.4.0
-      '@vaadin/component-base': 25.1.14
+      '@vaadin/component-base': 25.3.8
       lit: 3.3.3
 
   '@vaadin/vaadin-usage-statistics@2.1.3':
@@ -2767,7 +2810,9 @@ snapshots:
 
   '@vitest/spy@5.0.5': {}
 
-  '@zip.js/zip.js@2.8.26': {}
+  '@zip.js/zip.js@2.23.0': {}
+
+  '@zumer/snapdom@2.24.18': {}
 
   ajv@6.12.6:
     dependencies:
@@ -2787,8 +2832,6 @@ snapshots:
   argparse@3.0.4: {}
 
   assertion-error@2.0.1: {}
-
-  base64-arraybuffer@1.0.2: {}
 
   base64-js@0.0.8: {}
 
@@ -2866,11 +2909,15 @@ snapshots:
 
   core-util-is@1.0.3: {}
 
-  crypto-js@4.2.0: {}
+  countries-and-timezones@3.11.0: {}
 
-  css-line-break@2.1.0:
+  cross-spawn@7.1.2:
     dependencies:
-      utrie: 1.0.2
+      path-key: 3.1.1
+      shebang-command: 2.0.0
+      which: 2.0.2
+
+  crypto-js@4.2.0: {}
 
   cssfilter@0.0.10: {}
 
@@ -3114,7 +3161,7 @@ snapshots:
 
   dfa@1.2.0: {}
 
-  dompurify@3.2.7:
+  dompurify@3.4.15:
     optionalDependencies:
       '@types/trusted-types': 2.0.7
 
@@ -3137,6 +3184,8 @@ snapshots:
       es-errors: 1.3.0
 
   es-toolkit@1.47.0: {}
+
+  es-toolkit@1.53.2: {}
 
   esbuild@0.27.7:
     optionalDependencies:
@@ -3178,6 +3227,12 @@ snapshots:
 
   eventemitter3@5.0.4: {}
 
+  eventsource-parser@3.1.1: {}
+
+  eventsource@3.0.7:
+    dependencies:
+      eventsource-parser: 3.1.1
+
   expect-type@1.4.0: {}
 
   extend-shallow@2.0.1:
@@ -3195,10 +3250,6 @@ snapshots:
       micromatch: 4.0.8
 
   fast-json-stable-stringify@2.1.0: {}
-
-  fastq@1.13.0:
-    dependencies:
-      reusify: 1.1.0
 
   fastq@1.20.3:
     dependencies:
@@ -3296,11 +3347,6 @@ snapshots:
     dependencies:
       function-bind: 1.1.2
 
-  html2canvas@1.4.1:
-    dependencies:
-      css-line-break: 2.1.0
-      text-segmentation: 1.0.3
-
   iconv-lite@0.6.3:
     dependencies:
       safer-buffer: 2.1.2
@@ -3367,6 +3413,10 @@ snapshots:
 
   isarray@1.0.0: {}
 
+  isexe@2.0.0: {}
+
+  jose@6.3.0: {}
+
   jpeg-exif@1.1.4: {}
 
   js-tiktoken@1.0.21:
@@ -3401,12 +3451,12 @@ snapshots:
 
   kind-of@6.0.3: {}
 
-  langchain@1.5.20(@langchain/core@1.3.1(openai@6.39.1(zod@4.6.7)))(openai@6.39.1(zod@4.6.7)):
+  langchain@1.5.20(@langchain/core@1.3.1(openai@7.71.0(zod@4.6.7)))(openai@7.71.0(zod@4.6.7)):
     dependencies:
-      '@langchain/core': 1.3.1(openai@6.39.1(zod@4.6.7))
-      '@langchain/langgraph': 1.5.3(@langchain/core@1.3.1(openai@6.39.1(zod@4.6.7)))(zod@4.6.7)
-      '@langchain/langgraph-checkpoint': 1.2.1(@langchain/core@1.3.1(openai@6.39.1(zod@4.6.7)))
-      langsmith: 0.11.5(openai@6.39.1(zod@4.6.7))
+      '@langchain/core': 1.3.1(openai@7.71.0(zod@4.6.7))
+      '@langchain/langgraph': 1.5.3(@langchain/core@1.3.1(openai@7.71.0(zod@4.6.7)))(zod@4.6.7)
+      '@langchain/langgraph-checkpoint': 1.2.1(@langchain/core@1.3.1(openai@7.71.0(zod@4.6.7)))
+      langsmith: 0.11.5(openai@7.71.0(zod@4.6.7))
       zod: 4.6.7
     transitivePeerDependencies:
       - '@opentelemetry/api'
@@ -3417,11 +3467,11 @@ snapshots:
       - react-dom
       - ws
 
-  langsmith@0.11.5(openai@6.39.1(zod@4.6.7)):
+  langsmith@0.11.5(openai@7.71.0(zod@4.6.7)):
     dependencies:
       p-queue: 6.6.2
     optionalDependencies:
-      openai: 6.39.1(zod@4.6.7)
+      openai: 7.71.0(zod@4.6.7)
 
   lie@3.3.0:
     dependencies:
@@ -3501,8 +3551,6 @@ snapshots:
       lit-element: 4.2.2
       lit-html: 3.3.3
 
-  lodash-es@4.18.1: {}
-
   luxon@3.7.2: {}
 
   magic-string@1.4.5:
@@ -3553,7 +3601,7 @@ snapshots:
 
   marked@14.0.0: {}
 
-  marked@18.0.14: {}
+  marked@18.1.3: {}
 
   markerjs2@2.32.7: {}
 
@@ -3746,9 +3794,9 @@ snapshots:
       braces: 3.0.3
       picomatch: 2.3.2
 
-  monaco-editor@0.55.1:
+  monaco-editor@0.57.0:
     dependencies:
-      dompurify: 3.2.7
+      dompurify: 3.4.15
       marked: 14.0.0
 
   ms@2.1.3: {}
@@ -3766,7 +3814,7 @@ snapshots:
 
   obug@3.0.0: {}
 
-  openai@6.39.1(zod@4.6.7):
+  openai@7.71.0(zod@4.6.7):
     optionalDependencies:
       zod: 4.6.7
 
@@ -3806,6 +3854,8 @@ snapshots:
       is-decimal: 2.0.1
       is-hexadecimal: 2.0.1
 
+  path-key@3.1.1: {}
+
   pdfkit@0.20.2:
     dependencies:
       '@noble/ciphers': 1.3.0
@@ -3835,6 +3885,8 @@ snapshots:
   picomatch@2.3.2: {}
 
   picomatch@4.0.7: {}
+
+  pkce-challenge@5.0.2: {}
 
   png-js@1.1.0:
     dependencies:
@@ -3957,6 +4009,12 @@ snapshots:
 
   setimmediate@1.0.5: {}
 
+  shebang-command@2.0.0:
+    dependencies:
+      shebang-regex: 3.0.0
+
+  shebang-regex@3.0.0: {}
+
   simple-statistics@7.8.9: {}
 
   slash@5.1.0: {}
@@ -3992,11 +4050,11 @@ snapshots:
 
   tabbable@6.5.1: {}
 
-  text-segmentation@1.0.3:
+  timezone-groups@1.0.1(luxon@3.7.2):
     dependencies:
-      utrie: 1.0.2
-
-  timezone-groups@0.10.4: {}
+      countries-and-timezones: 3.11.0
+    optionalDependencies:
+      luxon: 3.7.2
 
   tiny-inflate@1.0.3: {}
 
@@ -4041,14 +4099,6 @@ snapshots:
 
   util-deprecate@1.0.2: {}
 
-  utrie@1.0.2:
-    dependencies:
-      base64-arraybuffer: 1.0.2
-
-  uuid@10.0.0: {}
-
-  uuid@13.0.2: {}
-
   vite@8.3.5(esbuild@0.27.7):
     dependencies:
       lightningcss: 1.33.0
@@ -4082,6 +4132,10 @@ snapshots:
   vscode-languageserver-textdocument@1.0.12: {}
 
   vscode-languageserver-types@3.17.5: {}
+
+  which@2.0.2:
+    dependencies:
+      isexe: 2.0.0
 
   why-is-node-running@3.2.1: {}
 
