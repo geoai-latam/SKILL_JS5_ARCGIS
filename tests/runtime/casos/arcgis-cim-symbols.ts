@@ -9,6 +9,7 @@ import FeatureLayer from "@arcgis/core/layers/FeatureLayer.js";
 import Graphic from "@arcgis/core/Graphic.js";
 import Point from "@arcgis/core/geometry/Point.js";
 import * as reactiveUtils from "@arcgis/core/core/reactiveUtils.js";
+import LabelClass from "@arcgis/core/layers/support/LabelClass.js";
 import { intento } from "./_util.ts";
 
 type Capa = Record<string, unknown>;
@@ -58,6 +59,41 @@ async function medir(data: unknown) {
   return { pintados, alto: maxY - minY + 1, ancho: maxX - minX + 1, alfa, tag: node.tagName };
 }
 const fmt = (m: Awaited<ReturnType<typeof medir>>) => `px pintados=${m.pintados} · caja=${m.ancho}×${m.alto} · alfa máx=${m.alfa} (${m.tag})`;
+
+// 5.2: a point layer in a white MapView; counts red, blue, green and dark pixels, and the box of the dark (text) pixels.
+async function enMapa(container: HTMLElement, data: unknown, label?: LabelClass) {
+  container.innerHTML = "";
+  const div = document.createElement("div"); div.style.cssText = "width:400px;height:240px"; container.appendChild(div);
+  const layer = new FeatureLayer({
+    source: [new Graphic({ geometry: new Point({ longitude: 0, latitude: 0 }), attributes: { oid: 1, NAME: "Bogota", ang: 90 } })],
+    objectIdField: "oid", fields: [{ name: "oid", type: "oid" }, { name: "NAME", type: "string" }, { name: "ang", type: "integer" }],
+    geometryType: "point", spatialReference: { wkid: 4326 },
+    renderer: new SimpleRenderer({ symbol: new CIMSymbol({ data: data as never }) }),
+    labelingInfo: label ? [label] : [],
+  });
+  const view = new MapView({ container: div, map: new Map({ layers: [layer] }), center: [0, 0], scale: 150000000, ui: { components: [] }, background: { color: "white" } as never });
+  await view.when();
+  const lv = await view.whenLayerView(layer);
+  await reactiveUtils.whenOnce(() => !lv.updating);
+  await new Promise((ok) => setTimeout(ok, 1500));
+  const { data: px, width, height } = (await view.takeScreenshot({ format: "png" })).data;
+  view.destroy();
+  let rojo = 0, azul = 0, verde = 0, oscuro = 0, x0 = width, x1 = -1, y0 = height, y1 = -1;
+  for (let y = 0; y < height; y++) for (let x = 0; x < width; x++) {
+    const i = (y * width + x) * 4, r = px[i], g = px[i + 1], b = px[i + 2];
+    if (r > 200 && g < 60 && b < 60) rojo++;
+    else if (b > 200 && r < 60 && g < 60) azul++;
+    else if (g > 150 && r < 60 && b < 60) verde++;
+    else if (r < 80 && g < 80 && b < 80) { oscuro++; x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); y1 = Math.max(y1, y); }
+  }
+  const texto = x1 < 0 ? "sin texto" : `texto centrado en (${Math.round((x0 + x1) / 2 - width / 2)}, ${Math.round((y0 + y1) / 2 - height / 2)}) px del punto`;
+  return { rojo, azul, verde, oscuro, texto };
+}
+const solido = (color: number[]) => ({ type: "CIMPolygonSymbol", symbolLayers: [{ type: "CIMSolidFill", enable: true, color }] });
+const textoCIM = (callout?: unknown) => new CIMSymbol({ data: { type: "CIMSymbolReference", symbol: {
+  type: "CIMTextSymbol", height: 12, fontFamilyName: "Arial", symbol: solido([0, 0, 0, 255]), ...(callout ? { callout } : {}) } } as never });
+const etiqueta = (symbol: CIMSymbol, offsetDistance = 0) => new LabelClass({ symbol, labelPlacement: "above-right", labelExpressionInfo: { expression: "$feature.NAME" }, offsetDistance });
+const invisible = ref([marcador({ size: 1, fill: relleno({ color: [0, 0, 0, 0] }) })]);
 
 export async function run(container: HTMLElement) {
   const r = [
@@ -178,6 +214,40 @@ export async function run(container: HTMLElement) {
     }
     view.destroy();
     return `px rojos: sin enable → ${izq} · enable:false → ${der}`;
+  }));
+  r.push(await intento("5.2: CIMPointSymbol.haloSize/haloSymbol (halo azul alrededor del cuadrado rojo)", async () => {
+    const sin = await enMapa(container, ref([marcador({ size: 30 })]));
+    const con = await enMapa(container, ref([marcador({ size: 30 })], {}) && { type: "CIMSymbolReference", symbol: { type: "CIMPointSymbol", symbolLayers: [marcador({ size: 30 })], haloSize: 4, haloSymbol: solido([0, 0, 255, 255]) } });
+    const sinSimbolo = await enMapa(container, { type: "CIMSymbolReference", symbol: { type: "CIMPointSymbol", symbolLayers: [marcador({ size: 30 })], haloSize: 4 } });
+    return `sin halo: rojo=${sin.rojo} azul=${sin.azul} · haloSize 4 + haloSymbol azul: rojo=${con.rojo} azul=${con.azul} · haloSize sin haloSymbol: rojo=${sinSimbolo.rojo} azul=${sinSimbolo.azul} oscuro=${sinSimbolo.oscuro}`;
+  }));
+  r.push(await intento("5.2: CIMGeometricEffectCircularSector en el relleno de un marcador (0–90° frente a 0–360°)", async () => {
+    const sector = (startAngle: number, endAngle: number, radius = 20) => ({ type: "CIMSymbolReference", symbol: { type: "CIMPointSymbol", symbolLayers: [{
+      type: "CIMVectorMarker", enable: true, size: 40, frame: { xmin: 0, ymin: 0, xmax: 16, ymax: 16 },
+      markerGraphics: [{ type: "CIMMarkerGraphic", geometry: { x: 8, y: 8 },
+        symbol: { type: "CIMPolygonSymbol", symbolLayers: [{ type: "CIMSolidFill", enable: true, color: [255, 0, 0, 255],
+          effects: [{ type: "CIMGeometricEffectCircularSector", startAngle, endAngle, radius }] }] } }],
+    }] } });
+    const enCapa = (startAngle: number, endAngle: number) => ({ type: "CIMSymbolReference", symbol: { type: "CIMPointSymbol", symbolLayers: [{
+      ...marcador({ size: 40 }), effects: [{ type: "CIMGeometricEffectCircularSector", startAngle, endAngle, radius: 20 }] }] } });
+    const a = await enMapa(container, sector(0, 90)), b = await enMapa(container, sector(0, 360)), c = await enMapa(container, sector(0, 90, 40));
+    const d = await enMapa(container, enCapa(0, 90));
+    return `efecto en el CIMSolidFill de un markerGraphic punto: 0–90° r20 → rojo=${a.rojo} · 0–360° r20 → ${b.rojo} · 0–90° r40 → ${c.rojo} · efecto en el CIMVectorMarker (cuadrado): ${d.rojo}`;
+  }));
+  r.push(await intento("5.2: etiqueta con CIMTextSymbol + CIMBalloonCallout (fondo azul) en 2D", async () => {
+    const plano = await enMapa(container, invisible, etiqueta(textoCIM()));
+    const globo = await enMapa(container, invisible, etiqueta(textoCIM({ type: "CIMBalloonCallout", balloonStyle: "RoundedRectangle", backgroundSymbol: solido([0, 0, 255, 255]) })));
+    return `sin callout: azul=${plano.azul} oscuro=${plano.oscuro} · ${plano.texto} · con balloon: azul=${globo.azul} · ${globo.texto}`;
+  }));
+  r.push(await intento("5.2: LabelClass.offsetDistance con y sin callout (CIMSimpleLineCallout verde)", async () => {
+    const linea = { type: "CIMSimpleLineCallout", lineSymbol: { type: "CIMLineSymbol", symbolLayers: [{ type: "CIMSolidStroke", enable: true, width: 2, color: [0, 200, 0, 255] }] } };
+    const out: string[] = [];
+    for (const d of [0, 40]) {
+      const sinC = await enMapa(container, invisible, etiqueta(textoCIM(), d));
+      const conC = await enMapa(container, invisible, etiqueta(textoCIM(linea), d));
+      out.push(`offsetDistance ${d}: sin callout ${sinC.texto} · con callout ${conC.texto}, verde=${conC.verde}`);
+    }
+    return out.join(" · ");
   }));
   return r;
 }

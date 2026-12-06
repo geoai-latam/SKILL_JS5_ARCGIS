@@ -24,8 +24,9 @@
 
 ### Impact
 
-Measured on 5.1.27: the assistant renders, emits `arcgisError("WebMap portal item is missing.")` on
-mount, and every `submitMessage()` rejects with `Orchestrator not initialized yet.`
+Measured with 5.1.27 (signed in): the assistant renders, emits `arcgisError("WebMap portal item is
+missing.")` on mount, and every `submitMessage()` rejects with `Orchestrator not initialized yet.`
+Not re-measured with 5.2.12: with no session the sign-in notice comes first and hides it.
 
 ### Diagnosis
 
@@ -66,24 +67,27 @@ Type-checks but the dev server or build fails on the import → use `components/
 
 ```jsonc
 // package.json — relying on @arcgis/ai-components' own ranges
-{ "dependencies": { "@arcgis/ai-components": "5.1.27" } }
+{ "dependencies": { "@arcgis/ai-components": "5.2.12" } }
 ```
 
 ### Correct
 
 ```jsonc
-{ "dependencies": { "@arcgis/ai-components": "5.1.27", "@langchain/core": "^1.3.0" } }
+{ "dependencies": { "@arcgis/ai-components": "5.2.12", "@langchain/core": "^1.3.1" } }
 ```
 
 ### Impact
 
-With pnpm, `langchain@1.5.20` (wants `@langchain/core ^1.3.0`) was installed next to
-`@langchain/core@1.1.48`; Vite failed with `Missing "./utils/gateway" specifier in "@langchain/core"`.
+On 5.1.27, pnpm installed `langchain@1.5.20` (wants `@langchain/core ^1.3.0`) next to
+`@langchain/core@1.1.48`, and Vite failed with `Missing "./utils/gateway" specifier in "@langchain/core"`.
+Measured with 5.2.12 and the direct dependency: a single `@langchain/core` 1.3.1, shared by
+ai-components, `langchain` 1.5.20, `@langchain/langgraph` 1.5.3 and `@langchain/openai` 1.8.6. 5.2.12
+asks for `^1.2.9`; the install without the direct dependency was not measured.
 
 ### Diagnosis
 
 The error names `@langchain/core` from inside `langchain` → add `@langchain/core@^1.3.0` as a direct
-dependency and reinstall.
+dependency and reinstall. Check with `pnpm why @langchain/core` that only one version is left.
 
 ---
 
@@ -116,19 +120,20 @@ agent's tools (SKILL Concept 4).
 
 ---
 
-## Pitfall 5: Wrong auth model (API key / public / Enterprise)
+## Pitfall 5: Wrong auth model (API key / anonymous / old Enterprise)
 
 ### Anti-pattern
 
 ```typescript
 esriConfig.apiKey = "…"; // API keys do NOT enable AI components in public apps
-// or pointing the app at an ArcGIS Enterprise portal
+// or pointing the app at an ArcGIS Enterprise portal older than 12.2
 ```
 
 ### Correct
 
 ```typescript
-// OAuth2 named-user sign-in to an ArcGIS Online org with AI assistants enabled.
+// OAuth2 named-user sign-in to an ArcGIS Online org, or (5.2+) an ArcGIS Enterprise 12.2 portal,
+// with AI features and AI agents enabled.
 ```
 
 ### Impact
@@ -137,11 +142,11 @@ The assistant fails to initialize or refuses to respond.
 
 ### Diagnosis
 
-Works for map display but the assistant errors → check named-user sign-in, org AI-assistant setting,
-and that you're on ArcGIS Online (not Enterprise — unsupported until ~12.2, late 2026). Sign-in is asked
-on the **first message**, not on mount (measured: `arcgisReady` fires, the first `submitMessage()` opens
-the sign-in dialog and stays pending), so anonymous visitors only find out when they type — keep a
-non-AI path for essential tasks.
+Measured with 5.2.12 and no session: the assistant shows "You need to sign in to use the assistant chat."
+with a **Sign in** link on mount; no dialog opens, no event fires and `submitMessage()` resolves without
+a reply. After sign-in, the org checks show their own notice and fire `arcgisError`: a missing AI
+assistant service URL, AI agents not enabled, or (ArcGIS Online) a role without the AI-assistant
+privilege. Keep a non-AI path for essential tasks: anonymous visitors cannot use it.
 
 ---
 
@@ -171,5 +176,62 @@ The agent runs but the orchestrator renders an empty message (it reads `state.ou
 ### Diagnosis
 
 Tool executes / map updates but chat is blank → add `outputMessage` to the `AnnotationRoot` and set
-it in every node. Also return the **uncompiled** graph from `createGraph` — or use a 5.1 `FunctionAgent` /
+it in every node. Also return the **uncompiled** graph from `createGraph`, or use a `FunctionAgent` /
 `LLMAgent`, which wire `outputMessage` for you.
+
+---
+
+## Pitfall 7: Helpers imported from the deprecated `utils/index.js`
+
+### Anti-pattern
+
+```typescript
+import { invokeToolPrompt, sendTraceMessage } from "@arcgis/ai-components/utils/index.js";
+```
+
+### Correct
+
+```typescript
+import { invokeToolPrompt } from "@arcgis/ai-components/orchestrator/models/prompts.js";
+import { sendTraceMessage } from "@arcgis/ai-components/orchestrator/signals.js";
+```
+
+### Impact
+
+In 5.2.12 the re-exports in `utils/index.js` are `@deprecated` ("use the corresponding export from its
+owning module"). They still work; expect them to go in a later beta.
+
+### Diagnosis
+
+Your editor strikes through the import → move it to the module in the table of `api-detail.md`.
+
+---
+
+## Pitfall 8: Trusting a resolved `submitMessage()`
+
+### Anti-pattern
+
+```typescript
+const assistant = document.querySelector("arcgis-assistant")!;
+await assistant.submitMessage("How many parcels are there?");
+console.log("Answered"); // nothing was answered
+```
+
+### Correct
+
+```typescript
+const assistant = document.querySelector("arcgis-assistant")!;
+assistant.addEventListener("arcgisResponse", (e) => console.log(e.detail.content ?? ""));
+assistant.addEventListener("arcgisError", (e) => console.error(e.detail.message));
+await assistant.submitMessage("How many parcels are there?");
+```
+
+### Impact
+
+Measured with 5.2.12: with no session, `submitMessage()` resolved, `messages` held only the user message,
+and neither `arcgisResponse` nor `arcgisError` fired. 5.1 kept it pending behind a sign-in dialog.
+
+### Diagnosis
+
+The chat shows the question and nothing else → look at the notice at the top of the assistant (sign-in
+or an org check) and listen to `arcgisResponse` / `arcgisError`.

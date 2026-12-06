@@ -114,6 +114,9 @@ export async function run(container: HTMLElement) {
       v.destroy();
       return r;
     }),
+    // Not repeated here on purpose: in this headless Chromium (SwiftShader), takeScreenshot() with
+    // globalIllumination: true did not finish and froze the page for ~290 s (10 s without it), which
+    // would exhaust the caso's 400 s budget. See docs/validacion/5.2/arcgis-scene-environment.md.
     await intento("5.2: globalIllumination (beta) — valores por defecto", async () => {
       const v0 = await escena(container);
       const def = `sun.globalIllumination=${(v0.environment.lighting as unknown as { globalIllumination: boolean }).globalIllumination}`;
@@ -123,36 +126,6 @@ export async function run(container: HTMLElement) {
       const on = `asignado true → ${(v0.environment.lighting as unknown as { globalIllumination: boolean }).globalIllumination}`;
       v0.destroy();
       return `${def} · ${defV} · ${on}`;
-    }),
-    await intento("5.2: globalIllumination=false sobre una caja blanca (brillo medio y tiempo de takeScreenshot)", async () => {
-      try {
-        const v = await escena(container, { environment: { lighting: { type: "virtual", globalIllumination: false } } });
-        const gl = new GraphicsLayer();
-        v.map?.add(gl);
-        const base = new Point({ longitude: -74.08, latitude: 4.62, z: 0 });
-        const box = createBox(base, { size: { width: 200, depth: 200, height: 400 }, material: { color: "#ffffff" } });
-        gl.add(new Graphic({ geometry: box, symbol: { type: "mesh-3d", symbolLayers: [{ type: "fill" }] } as never }));
-        etapa = "goTo";
-        await v.goTo({ target: base, zoom: 15, tilt: 65 }, { animate: false });
-        const f = await foto(v);
-        v.destroy();
-        return `brillo medio=${f.media} · takeScreenshot=${f.ms} ms`;
-      } catch (e) { throw new Error(`${(e as Error).message} (etapa: ${etapa})`); }
-    }),
-    await intento("5.2: globalIllumination=true sobre una caja blanca (brillo medio y tiempo de takeScreenshot)", async () => {
-      try {
-        const v = await escena(container, { environment: { lighting: { type: "virtual", globalIllumination: true } } });
-        const gl = new GraphicsLayer();
-        v.map?.add(gl);
-        const base = new Point({ longitude: -74.08, latitude: 4.62, z: 0 });
-        const box = createBox(base, { size: { width: 200, depth: 200, height: 400 }, material: { color: "#ffffff" } });
-        gl.add(new Graphic({ geometry: box, symbol: { type: "mesh-3d", symbolLayers: [{ type: "fill" }] } as never }));
-        etapa = "goTo";
-        await v.goTo({ target: base, zoom: 15, tilt: 65 }, { animate: false });
-        const f = await foto(v);
-        v.destroy();
-        return `brillo medio=${f.media} · takeScreenshot=${f.ms} ms`;
-      } catch (e) { throw new Error(`${(e as Error).message} (etapa: ${etapa})`); }
     }),
     await intento("5.2: SceneView.timeZone y arcgis-scene time-zone — ¿mueven la fecha del sol?", async () => {
       const v = await escena(container, { environment: { lighting: { type: "sun", date: new Date(Date.UTC(2026, 5, 21, 17)), cameraTrackingEnabled: false } } });

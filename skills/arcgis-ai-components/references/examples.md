@@ -84,7 +84,7 @@ export const MyAgent = {
 
 - `description` drives orchestrator routing — be specific, add examples and "do NOT use" clauses.
 - `createGraph` returns an **uncompiled** graph. `workspace` must expose `outputMessage`.
-- Needs a bundler + `@langchain/langgraph @langchain/core zod` (no CDN).
+- Needs a bundler + `@langchain/langgraph @langchain/core zod`: LangGraph is not on the CDN.
 
 ---
 
@@ -117,18 +117,20 @@ export const MyAgent = {
 
 ```jsonc
 // package.json
-{ "dependencies": { "@arcgis/ai-components": "5.1.27", "@langchain/core": "^1.3.0" } }
+{ "dependencies": { "@arcgis/ai-components": "5.2.12", "@langchain/core": "^1.3.1" } }
 ```
 
 **Notes:**
 
-- Avoid floating ranges for beta packages. Re-test when bumping — 5.1 changed the orchestrator↔agent contract.
-- `@langchain/core` is only needed directly with pnpm: without it, pnpm paired `langchain@1.5` with
-  core 1.1 and Vite failed (`Missing "./utils/gateway" specifier`).
+- Avoid floating ranges for beta packages. Re-test when bumping: 5.1 changed the orchestrator↔agent
+  contract and 5.2 removed the agent-utils factories. Esri's own 5.2 templates use `^5.2.1`; pin anyway.
+- The direct `@langchain/core` is insurance for pnpm. Measured with 5.2.12: with it, pnpm keeps one copy
+  (1.3.1) shared by ai-components, LangGraph and LangChain. On 5.1, without it, pnpm paired
+  `langchain@1.5` with core 1.1 and Vite failed (`Missing "./utils/gateway" specifier`).
 
 ---
 
-## Example 6: A custom agent with `FunctionAgent` (5.1, no hand-written graph)
+## Example 6: A custom agent with `FunctionAgent` (no hand-written graph)
 
 **Use case:** a deterministic action the assistant can route to, without writing LangGraph.
 
@@ -162,3 +164,98 @@ assistant.appendChild(agentEl);
   step of a workflow. Add `inputSchema` / `outputSchema` (Zod) to validate.
 - The `id` is the name in lowercase (`zoomhomeagent`). The `description` drives routing, as with any agent.
 - Still needs a signed-in named user: the orchestrator runs on Esri's model.
+
+---
+
+## Example 7: A `SkillAgent` with a Markdown skill and SDK tools (5.2, beta)
+
+**Use case:** describe the agent's job in Markdown and reuse the tools of the SDK agents.
+
+```typescript
+import { SkillAgent } from "@arcgis/ai-components/agent-utils/SkillAgent.js";
+
+const fieldsSkill = `---
+name: summarize-layer
+description: Summarizes the fields of a map layer.
+allowed-tools: listLayerFields getStatistics
+---
+When asked about a layer, call listLayerFields, then getStatistics for the numeric fields the user names.
+Answer in two or three sentences.`;
+
+const layerSummary = new SkillAgent({
+  id: "layer-summary",
+  name: "Layer Summary",
+  description: "Summarizes the fields and value ranges of a map layer. Use it for 'what is in this layer?'.",
+  systemPrompt: "You answer questions about the fields of the layers in the user's web map.",
+  skillLoaders: [async () => fieldsSkill],
+  modelTier: "fast",
+});
+
+const agentEl = document.createElement("arcgis-assistant-agent");
+agentEl.agent = layerSummary.registration;
+document.querySelector("arcgis-assistant")!.appendChild(agentEl);
+```
+
+**Notes:**
+
+- Front matter accepts only `name`, `description` and `allowed-tools` (space-separated). SDK tools are
+  used by name; your own go in `toolLoaders: { myTool: async () => myFunctionTool }`.
+- With several `skillLoaders`, the model first sees only names and descriptions and opens the skill it
+  needs. Measured with 5.2.12: building the agent does not call the loaders.
+- `getStatistics`, `findRelevantLayers` and the other data tools need the web map (and some, embeddings).
+
+---
+
+## Example 8: Route only to some agents, or always to one (5.2)
+
+**Use case:** keep the orchestrator away from agents a page doesn't need, or hand every message to your
+own parent agent.
+
+```typescript
+const assistant = document.querySelector("arcgis-assistant")!;
+
+// Only these registered agents can be picked by intent routing:
+assistant.allowedAgentIds = ["navigation", "help"];
+```
+
+```html
+<!-- Or: every message goes to this custom agent, which orchestrates its own sub-agents -->
+<arcgis-assistant always-use-agent-id="my-parent-agent"> … </arcgis-assistant>
+```
+
+**Notes:**
+
+- SDK agent ids: `navigation`, `data-exploration`, `help`, `knowledge`. A custom agent's id is its `id`,
+  or its `name` in lowercase.
+- The typings say the two can't be combined and that `alwaysUseAgentId` must not point to an SDK agent.
+  Not measured: without a session the orchestrator never starts, so neither has an observable effect.
+
+---
+
+## Example 9: `FunctionAgent` from the CDN (5.2)
+
+**Use case:** a no-build page that adds a deterministic agent.
+
+```html
+<script type="module" src="https://js.arcgis.com/5.2/"></script>
+<arcgis-map id="myMap" item-id="<webmap-id>"></arcgis-map>
+<arcgis-assistant reference-element="#myMap">
+  <arcgis-assistant-navigation-agent></arcgis-assistant-navigation-agent>
+</arcgis-assistant>
+<script type="module">
+  const { FunctionAgent } = await $arcgis.import("@arcgis/ai-components/agent-utils/FunctionAgent.js");
+  const hello = new FunctionAgent({
+    name: "HelloAgent",
+    description: "Greets the user. Use it only when the user says hello.",
+    execute: async () => "Hello! Ask me to go somewhere on the map.",
+  });
+  const agentEl = document.createElement("arcgis-assistant-agent");
+  agentEl.agent = hello.registration;
+  document.querySelector("arcgis-assistant").appendChild(agentEl);
+</script>
+```
+
+**Notes:**
+
+- Measured with 5.2.12: `$arcgis.import` returns the class and its graph runs (`outputMessage` set).
+- `@langchain/langgraph` is not on the CDN; a hand-written LangGraph agent still needs a bundler.

@@ -27,7 +27,7 @@ requires:
 packages:
   - "@arcgis/ai-components@5.2.12"
   - "@arcgis/map-components@^5.2"
-  # Custom agents only (must use a bundler — not available via CDN):
+  # Hand-written LangGraph agents only (bundler; LangGraph is not on the CDN):
   - "@langchain/langgraph"
   - "@langchain/core@^1.3.1"
   - "zod"
@@ -74,7 +74,7 @@ import "@arcgis/ai-components/components/arcgis-assistant-navigation-agent";
 2. **Domain-specific behavior or custom tools?**
    - A deterministic action → `FunctionAgent`. One prompt to the model → `LLMAgent`.
    - Several steps → `WorkflowAgent`. Markdown instructions + SDK tools, model picks → `SkillAgent` (5.2).
-   - Your own LLM or full control → hand-written LangGraph `AgentRegistration`.
+   - Your own LLM or full control → hand-written LangGraph `AgentRegistration` (bundler only).
 3. **Must every message go to one agent, or only to some?** → `alwaysUseAgentId` / `allowedAgentIds` (5.2).
 4. **3D scene?** → custom agents only, driving the `SceneView` from their tools (Concept 5).
 
@@ -90,16 +90,18 @@ import "@arcgis/ai-components/components/arcgis-assistant-data-exploration-agent
 import { FunctionAgent } from "@arcgis/ai-components/agent-utils/FunctionAgent.js";
 ```
 
-Each agent-utils class has its own module (`agent-utils/<Class>.js`). There is no `agent-utils/index.js`
-in 5.2: Node rejects it with `ERR_PACKAGE_PATH_NOT_EXPORTED`.
+Each agent-utils class has its own module (`agent-utils/<Class>.js`); 5.2 has no barrel module for
+them (see Pitfall 1).
 
-### Dynamic Imports (CDN) — built-in agents only
+### Dynamic Imports (CDN) — built-in agents and agent-utils
 
 ```javascript
-// The unified 5.x CDN includes ai-components; reference the custom elements directly.
-const script = "https://js.arcgis.com/5.2/";
-// ⚠️ Custom agents CANNOT be built via CDN — they need a bundler (npm/yarn).
+// <script type="module" src="https://js.arcgis.com/5.2/"></script> brings ai-components.
+const { FunctionAgent } = await $arcgis.import("@arcgis/ai-components/agent-utils/FunctionAgent.js");
 ```
+
+Measured with 5.2.12: the CDN serves the agent-utils classes through `$arcgis.import` and a
+`FunctionAgent` graph runs. LangGraph is not on the CDN, so hand-written graphs need a bundler.
 
 ## Key Concepts
 
@@ -200,9 +202,8 @@ export const MyAgent = {
 };
 ```
 
-Register it with `<arcgis-assistant-agent>` and pass app objects in `context`. Tools read them from
-`config?.configurable?.context`. Prompt helpers live in `orchestrator/models/prompts.js`
-(`invokeToolPrompt`…), signals in `orchestrator/signals.js` and the model factory in
+Register it with `<arcgis-assistant-agent>`; tools read its `context` from `config?.configurable?.context`.
+Helpers: `orchestrator/models/prompts.js` (`invokeToolPrompt`…), `orchestrator/signals.js`,
 `orchestrator/models/chatModel.js` (`createChatModel`).
 
 ### Concept 5: 3D scenes — the workaround
@@ -287,11 +288,10 @@ reply arrives. Test with a signed-in user and listen to `arcgisResponse`.
 
 ## Changelog
 
-- **0.4.0** (2026-12-06): SDK 5.2. Pinned `5.2.12`. Agents are built with `new FunctionAgent()` and the
-  other classes (the factories and `agent-utils/index.js` are gone). Added `SkillAgent`, `createSchema`
-  (JSON Schema), `allowedAgentIds` / `alwaysUseAgentId`, `userAvatarEnabled`, `slottableRequests`, the
-  GPT-6 model tiers, the helper modules that replace `utils/index.js` and Enterprise 12.2. Re-measured
-  sign-in: a notice on mount, and a silent `submitMessage()` with no session. CDN → 5.2.
+- **0.4.0** (2026-12-06): SDK 5.2, pinned `5.2.12`. `new FunctionAgent()` etc. replace the removed
+  factories. Added `SkillAgent`, `createSchema`, `allowedAgentIds` / `alwaysUseAgentId`, GPT-6 tiers, the
+  helper modules, Enterprise 12.2 and agent-utils over the CDN (measured). Re-measured sign-in (a notice
+  on mount; a silent `submitMessage()` with no session). CDN → 5.2.
 - **0.3.0** (2026-10-27): Validated against 5.1.27. Imports moved to `components/<tag>`; added the 5.1
   `agent-utils` path, the web-map requirement of built-in agents and the `@langchain/core` pin.
 - **0.2.0** (2026-07-15): Corrected agent list (no `layer-filter`; added `knowledge`), 2D-only binding,

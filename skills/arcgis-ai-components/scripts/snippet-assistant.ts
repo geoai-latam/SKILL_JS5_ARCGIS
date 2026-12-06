@@ -5,8 +5,9 @@ import "@arcgis/ai-components/components/arcgis-assistant";
 import "@arcgis/ai-components/components/arcgis-assistant-navigation-agent";
 import "@arcgis/map-components/components/arcgis-map";
 
-// Built-in agents need a web map: on a map without `item-id` the assistant emits
-// arcgisError("WebMap portal item is missing.") and submitMessage() rejects.
+// SDK 5.2.12 (pin it exactly: the package is beta). Built-in agents need a web map (`item-id`)
+// and a signed-in user: with no session the assistant shows a sign-in notice and
+// submitMessage() resolves without a reply.
 // <arcgis-map id="myMap" item-id="<webmap-id>"></arcgis-map>
 // <arcgis-assistant reference-element="myMap">
 //   <arcgis-assistant-navigation-agent></arcgis-assistant-navigation-agent>
