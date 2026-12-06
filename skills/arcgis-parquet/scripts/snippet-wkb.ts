@@ -1,4 +1,4 @@
-// snippet-wkb.ts — a WKB column without GeoParquet metadata. Smoke-tested; run against SDK 5.1.27.
+// snippet-wkb.ts — a WKB column without GeoParquet metadata. Smoke-tested; run against SDK 5.2.12.
 // All three properties are needed: without geometryType it stays "point"; without spatialReference every
 // geometry is null. Neither case raises an error.
 import ParquetLayer from "@arcgis/core/layers/ParquetLayer.js";

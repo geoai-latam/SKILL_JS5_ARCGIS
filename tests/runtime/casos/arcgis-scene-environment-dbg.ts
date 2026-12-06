@@ -38,88 +38,23 @@ async function foto(v: SceneView) {
 
 export async function run(container: HTMLElement) {
   return [
-    await intento("5.2: globalIllumination (beta) — valores por defecto", async () => {
-      const v0 = await escena(container);
-      const def = `sun.globalIllumination=${(v0.environment.lighting as unknown as { globalIllumination: boolean }).globalIllumination}`;
-      v0.environment.lighting = { type: "virtual" } as never;
-      const defV = `virtual.globalIllumination=${(v0.environment.lighting as unknown as { globalIllumination: boolean }).globalIllumination}`;
-      v0.environment.lighting = { type: "virtual", globalIllumination: true } as never;
-      const on = `asignado true → ${(v0.environment.lighting as unknown as { globalIllumination: boolean }).globalIllumination}`;
-      v0.destroy();
-      return `${def} · ${defV} · ${on}`;
-    }),
-    await intento("5.2: globalIllumination=false sobre una caja blanca (brillo medio y tiempo de takeScreenshot)", async () => {
-      try {
-        const v = await escena(container, { environment: { lighting: { type: "virtual", globalIllumination: false } } });
-        const gl = new GraphicsLayer();
-        v.map?.add(gl);
-        const base = new Point({ longitude: -74.08, latitude: 4.62, z: 0 });
-        const box = createBox(base, { size: { width: 200, depth: 200, height: 400 }, material: { color: "#ffffff" } });
-        gl.add(new Graphic({ geometry: box, symbol: { type: "mesh-3d", symbolLayers: [{ type: "fill" }] } as never }));
-        etapa = "goTo";
-        await v.goTo({ target: base, zoom: 15, tilt: 65 }, { animate: false });
-        const f = await foto(v);
-        v.destroy();
-        return `brillo medio=${f.media} · takeScreenshot=${f.ms} ms`;
-      } catch (e) { throw new Error(`${(e as Error).message} (etapa: ${etapa})`); }
-    }),
-    await intento("5.2: globalIllumination=true sobre una caja blanca (brillo medio y tiempo de takeScreenshot)", async () => {
-      try {
-        const v = await escena(container, { environment: { lighting: { type: "virtual", globalIllumination: true } } });
-        const gl = new GraphicsLayer();
-        v.map?.add(gl);
-        const base = new Point({ longitude: -74.08, latitude: 4.62, z: 0 });
-        const box = createBox(base, { size: { width: 200, depth: 200, height: 400 }, material: { color: "#ffffff" } });
-        gl.add(new Graphic({ geometry: box, symbol: { type: "mesh-3d", symbolLayers: [{ type: "fill" }] } as never }));
-        etapa = "goTo";
-        await v.goTo({ target: base, zoom: 15, tilt: 65 }, { animate: false });
-        const f = await foto(v);
-        v.destroy();
-        return `brillo medio=${f.media} · takeScreenshot=${f.ms} ms`;
-      } catch (e) { throw new Error(`${(e as Error).message} (etapa: ${etapa})`); }
-    }),
-    await intento("5.2: SceneView.timeZone y arcgis-scene time-zone — ¿mueven la fecha del sol?", async () => {
-      const v = await escena(container, { environment: { lighting: { type: "sun", date: new Date(Date.UTC(2026, 5, 21, 17)), cameraTrackingEnabled: false } } });
-      const def = v.timeZone;
-      v.timeZone = "Asia/Tokyo";
-      await tick(300);
-      const l = v.environment.lighting;
-      const r = `por defecto=${def} · tras "Asia/Tokyo": view.timeZone=${v.timeZone} · lighting.date=${l.type === "sun" ? l.date.toISOString() : "-"}`;
-      const slide = new Slide({ viewpoint: v.viewpoint.clone(), timeZone: "Europe/Madrid" } as never);
-      await slide.applyTo(v, { animate: false });
-      const tzSlide = v.timeZone;
-      const sinTz = new Slide({ viewpoint: v.viewpoint.clone() } as never);
-      await sinTz.applyTo(v, { animate: false });
-      const tzSin = v.timeZone;
-      const creada = await Slide.createFrom(v);
+    await intento("GI shot false", async () => {
+      const v = await escena(container, { environment: { lighting: { type: "virtual", globalIllumination: false } } });
+      await tick(3000);
+      const t0 = performance.now();
+      const r = await Promise.race([v.takeScreenshot({ format: "png", width: 200, height: 150 }).then(() => "ok"), tick(30000).then(() => "sin terminar")]);
+      const ms = Math.round(performance.now() - t0);
       v.destroy();
-      await import("@arcgis/map-components/components/arcgis-scene");
-      container.innerHTML = `<arcgis-scene basemap="osm" time-zone="America/Bogota" style="display:block;width:300px;height:200px"></arcgis-scene>`;
-      const el = container.querySelector("arcgis-scene") as HTMLArcgisSceneElement;
-      await el.viewOnReady();
-      const comp = `arcgis-scene time-zone="America/Bogota" → el.timeZone=${el.timeZone} · view.timeZone=${el.view.timeZone}`;
-      return `${r} · slide con Europe/Madrid → ${tzSlide} · slide sin timeZone → ${tzSin} · Slide.createFrom guarda timeZone=${creada.timeZone} · ${comp}`;
+      return `${r} en ${ms} ms`;
     }),
-    await intento("5.2: MeshMaterialMetallicRoughness.unlit de noche", async () => {
-      const ver = async (unlit: boolean) => {
-        const v = await escena(container, { environment: { lighting: { type: "sun", date: new Date(Date.UTC(2026, 5, 21, 5)), cameraTrackingEnabled: false }, atmosphereEnabled: false, starsEnabled: false } });
-        const gl = new GraphicsLayer();
-        v.map?.add(gl);
-        const base = new Point({ longitude: -74.08, latitude: 4.62, z: 0 });
-        const box = createBox(base, { size: 3000, material: new MeshMaterialMetallicRoughness({ color: "#ff0000", unlit }) as never });
-        gl.add(new Graphic({ geometry: box, symbol: { type: "mesh-3d", symbolLayers: [{ type: "fill" }] } as never }));
-        etapa = "goTo";
-        await v.goTo({ target: box, tilt: 0 }, { animate: false });
-        const f = await foto(v);
-        v.destroy();
-        return f.centro;
-      };
-      return `sol a las 05:00Z sobre Bogotá (00:00 local) · caja roja lit=${await ver(false)} · unlit=${await ver(true)}`;
-    }),
-    await intento("Componentes arcgis-daylight y arcgis-weather", async () => {
-      await import("@arcgis/map-components/components/arcgis-daylight");
-      await import("@arcgis/map-components/components/arcgis-weather");
-      return `daylight=${!!customElements.get("arcgis-daylight")} · weather=${!!customElements.get("arcgis-weather")}`;
+    await intento("GI shot true", async () => {
+      const v = await escena(container, { environment: { lighting: { type: "virtual", globalIllumination: true } } });
+      await tick(3000);
+      const t0 = performance.now();
+      const r = await Promise.race([v.takeScreenshot({ format: "png", width: 200, height: 150 }).then(() => "ok"), tick(30000).then(() => "sin terminar")]);
+      const ms = Math.round(performance.now() - t0);
+      v.destroy();
+      return `${r} en ${ms} ms`;
     }),
   ];
 }

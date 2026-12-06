@@ -80,9 +80,12 @@ if __name__ == "__main__":
     pm = [wkb(2001, x, y, i * 10.0) for i, (x, y) in enumerate(zip(lon, lat))]
     pzm = [wkb(3001, x, y, z, i * 10.0) for i, (x, y, z) in enumerate(zip(lon, lat, alt))]
     p2 = [wkb(1, x, y) for x, y in zip(lon, lat)]
-    def geo(types, crs=True):
+    def geo(types, crs=False):
         col = {"encoding": "WKB", "geometry_types": types, "bbox": [-76.53, 3.45, -74.08, 6.25]}
+        if crs: col["crs"] = {"type": "GeographicCRS", "name": "WGS 84", "id": {"authority": "EPSG", "code": 4326}}
         return {"geo": json.dumps({"version": "1.1.0", "primary_column": "geometry", "columns": {"geometry": col}})}
+    for t, g in (("2d", p2), ("z", pz), ("m", pm), ("zm", pzm)):
+        write(f"{out}/geoparquet-{t}-crs.parquet", [("nombre", 6, nombres, STRING), ("geometry", 6, g, {})], geo([{"2d": "Point", "z": "Point Z", "m": "Point M", "zm": "Point ZM"}[t]], True))
     write(f"{out}/geoparquet-z.parquet", [("nombre", 6, nombres, STRING), ("geometry", 6, pz, {})], geo(["Point Z"]))
     write(f"{out}/geoparquet-m.parquet", [("nombre", 6, nombres, STRING), ("geometry", 6, pm, {})], geo(["Point M"]))
     write(f"{out}/geoparquet-zm.parquet", [("nombre", 6, nombres, STRING), ("geometry", 6, pzm, {})], geo(["Point ZM"]))

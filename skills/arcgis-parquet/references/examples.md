@@ -32,10 +32,10 @@ map.add(layer);
 ```typescript
 import Map from "@arcgis/core/Map.js";
 import ParquetLayer from "@arcgis/core/layers/ParquetLayer.js";
-import ParquetPortalItemData from "@arcgis/core/layers/support/ParquetPortalItemData.js";
+import PortalItemData from "@arcgis/core/layers/support/PortalItemData.js";
 
 const wells = new ParquetLayer({
-  data: new ParquetPortalItemData({ portalItem: { id: "6ab6f959c1684eb5a54db91644a89747" } }),
+  data: new PortalItemData({ portalItem: { id: "6ab6f959c1684eb5a54db91644a89747" } }),
   title: "Kansas water wells",
   orderBy: [{ field: "DEPTH_OF_COMPLETED_WELL", order: "descending" }],
   renderer: {
@@ -182,3 +182,32 @@ else map.add(table);
 
 - `isTable` is also `true` for a WKB or custom-x/y file loaded **without** `geometryEncoding`: if you expected
   geometry, that `true` is the bug (see `pitfalls.md`).
+
+---
+
+## Example 7: Z values and a periodic refresh (5.2)
+
+**Use case:** a GeoParquet of stations with elevation, regenerated every few minutes on the server.
+
+```typescript
+import ParquetLayer from "@arcgis/core/layers/ParquetLayer.js";
+import ParquetFilesData from "@arcgis/core/layers/support/ParquetFilesData.js";
+
+const stations = new ParquetLayer({
+  data: new ParquetFilesData({ urls: ["https://example.com/stations-z.parquet"] }), // GeoParquet with "crs"
+  refreshInterval: 5, // minutes; 0 (the default) never refreshes
+});
+await stations.load();
+stations.on("refresh", ({ dataChanged }) => console.log("re-read", dataChanged));
+
+const q = stations.createQuery();
+q.returnZ = stations.hasZ; // without it, z is not in the result
+q.num = 10;
+const { features } = await stations.queryFeatures(q);
+```
+
+**Notes:**
+
+- Measured with 5.2.12: `hasZ` was `true` from the GeoParquet metadata; without `returnZ` the points came back 2D,
+  with it `z: 2600`. A manual `stations.refresh()` fired `refresh` with `{ dataChanged: true }`.
+- A WKB `Point Z` column without GeoParquet metadata lost its `z` even with `hasZ: true`: write GeoParquet.

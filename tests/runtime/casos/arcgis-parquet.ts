@@ -124,7 +124,7 @@ export async function run(container: HTMLElement) {
       const c = k.capabilities?.operations;
       return esperar(c?.supportsEditing === false && !("applyEdits" in k), `supportsEditing=${c?.supportsEditing} · supportsAdd=${c?.supportsAdd} · applyEdits en la capa=${"applyEdits" in k}`);
     }),
-    await intento("Fechas (pyarrow): timestamp[ms], timestamp[us] y date32", async () => {
+    await intento("Fechas (pyarrow): timestamp[ms] y [us] → date en ms; date32 → date-only (en 5.1: big-integer µs e integer días)", async () => {
       const l = new ParquetLayer({ data: archivos("fechas.parquet") });
       await l.load();
       const a = (await l.queryFeatures({ where: "1=1", outFields: ["*"], num: 1 })).features[0].attributes;
@@ -133,7 +133,7 @@ export async function run(container: HTMLElement) {
       const desde2020 = await k.queryFeatureCount({ where: "COMPLETION_DATE > DATE '2020-01-01'" });
       const otros = ["OBJECTID", "WATER_USE_CODE", "TOWNSHIP", "DEPTH_OF_COMPLETED_WELL"].map((f) => `${f}:${k.getField(f)?.type}`).join(",");
       const d = `tipos=${tipos.join(",")} · valores=${a.fecha_ms},${a.fecha_us},${a.dia} (2020-01-01) · Kansas COMPLETION_DATE=${k.getField("COMPLETION_DATE")?.type} ${kd} (${typeof kd}), > DATE '2020-01-01'=${desde2020} · uint32/int32/int16/double → ${otros}`;
-      return d;
+      return esperar(tipos.join() === "date,date,date-only" && a.fecha_us === a.fecha_ms && a.dia === "2020-01-01" && desde2020 > 0, d);
     }),
     await intento("GeoParquet: codificación, tipo y SR se detectan solos; int64 → big-integer", async () => {
       const l = new ParquetLayer({ data: archivos("geoparquet-puntos.parquet") });
@@ -325,36 +325,41 @@ export async function run(container: HTMLElement) {
       const campos = ["dia", "hora_ms", "hora_us", "ts_ms", "ts_us"].map((f) => `${f}:${l.getField(f)?.type}`).join(",");
       const a = (await l.queryFeatures({ where: "1=1", outFields: ["*"], num: 1, returnGeometry: false })).features[0]?.attributes ?? {};
       const vals = ["dia", "hora_ms", "hora_us", "ts_ms", "ts_us"].map((f) => `${f}=${JSON.stringify(a[f])}`).join(" · ");
-      const w1 = await l.queryFeatureCount({ where: "dia > DATE '2020-01-01'" }).catch((e: Error) => `rechaza: ${e.message}`);
+      const w1: number | string = await l.queryFeatureCount({ where: "dia > DATE '2020-01-01'" }).catch((e: Error) => `rechaza: ${e.message}`);
       const w2 = await l.queryFeatureCount({ where: "hora_ms > TIME '09:00:00'" }).catch((e: Error) => `rechaza: ${e.message}`);
       const w3 = await l.queryFeatureCount({ where: "ts_ms > TIMESTAMP '2020-01-02 00:00:00'" }).catch((e: Error) => `rechaza: ${e.message}`);
       return `${campos} · ${vals} · where dia > DATE '2020-01-01'=${w1} · hora_ms > TIME '09:00:00'=${w2} · ts_ms > TIMESTAMP=${w3}`;
     }),
-    await intento("5.2 hasZ / hasM: GeoParquet Point Z, Point M, Point ZM y 2D", async () => {
+    await intento("5.2 hasZ / hasM: GeoParquet sin crs (CRS84 por la especificación) y con crs, Point/Z/M/ZM (archivos de minipq)", async () => {
+      const geo = (g: unknown) => (g ? JSON.stringify((g as Point).toJSON()) : String(g));
       const r: string[] = [];
-      for (const f of ["geoparquet-2d", "geoparquet-z", "geoparquet-m", "geoparquet-zm"]) {
+      for (const f of ["geoparquet-2d", "geoparquet-2d-crs", "geoparquet-z-crs", "geoparquet-m-crs", "geoparquet-zm-crs"]) {
         const l = new ParquetLayer({ data: a52(`${f}.parquet`) });
         try {
           await l.load();
-          const g = (await l.queryFeatures({ where: "1=1", returnGeometry: true, num: 1 })).features[0]?.geometry as Point | null;
-          const g2 = (await l.queryFeatures({ where: "1=1", returnGeometry: true, returnZ: true, returnM: true, num: 1 })).features[0]?.geometry as Point | null;
-          r.push(`${f}: hasZ=${l.hasZ} hasM=${l.hasM} · z=${g?.z} m=${g?.m} · con returnZ/returnM: z=${g2?.z} m=${g2?.m}`);
+          const g = (await l.queryFeatures({ where: "1=1", returnGeometry: true, num: 1 })).features[0]?.geometry;
+          const gz = (await l.queryFeatures({ where: "1=1", returnGeometry: true, returnZ: true, returnM: true, num: 1 })).features[0]?.geometry;
+          r.push(`${f}: hasZ=${l.hasZ} hasM=${l.hasM} · por defecto ${geo(g)} · returnZ/M ${geo(gz)}`);
         } catch (e) { r.push(`${f}: rechaza ${(e as Error).message}`); }
       }
-      return r.join(" | ");
+      const t = r.join(" | ");
+      return esperar(t.includes("geoparquet-2d: hasZ=false hasM=false · por defecto null") && t.includes('"z":2600}') && t.includes('"m":0}'), t);
     }),
-    await intento("5.2 WKB Point Z sin metadato geo: con y sin hasZ declarado", async () => {
-      const base = { geometryEncoding: new GeometryEncodingWkb({ field: "geom" }), geometryType: "point" as const, spatialReference: { wkid: 4326 } };
-      const sin = new ParquetLayer({ data: a52("wkb-z.parquet"), ...base });
-      const con = new ParquetLayer({ data: a52("wkb-z.parquet"), ...base, hasZ: true } as never);
-      const g1 = (await sin.queryFeatures({ where: "1=1", returnGeometry: true, num: 1 })).features[0]?.geometry as Point | null;
-      const g2 = (await con.queryFeatures({ where: "1=1", returnGeometry: true, returnZ: true, num: 1 })).features[0]?.geometry as Point | null;
-      const ew = new ParquetLayer({ data: a52("wkb-z-ewkb.parquet"), ...base, hasZ: true } as never);
-      const g3 = (await ew.queryFeatures({ where: "1=1", returnGeometry: true, returnZ: true, num: 1 })).features[0]?.geometry;
-      const zl = new ParquetLayer({ data: a52("geoparquet-z.parquet") });
-      const g4 = (await zl.queryFeatures({ where: "1=1", returnGeometry: true, returnZ: true, num: 1 })).features[0]?.geometry;
-      const z4 = await zl.queryFeatures({ where: "1=1", outStatistics: [{ statisticType: "count", onStatisticField: "nombre", outStatisticFieldName: "n" }] }).then((r) => r.features[0]?.attributes.n);
-      return `GeoParquet Point Z → JSON=${JSON.stringify(g4?.toJSON())} (n=${z4}) · EWKB 0x80000001 → JSON=${JSON.stringify(g3?.toJSON())} · sin hasZ: layer.hasZ=${sin.hasZ} · geom=${g1 ? `${g1.x},${g1.y},z=${g1.z}` : String(g1)} · con hasZ y returnZ: layer.hasZ=${con.hasZ} · geom=${g2 ? `${g2.x},${g2.y},z=${g2.z}` : String(g2)}`;
+    await intento("5.2 GeoParquet sin crs + geometryEncoding/geometryType/spatialReference declarados", async () => {
+      const l = new ParquetLayer({ data: a52("geoparquet-2d.parquet"), geometryEncoding: new GeometryEncodingWkb({ field: "geometry" }), geometryType: "point", spatialReference: { wkid: 4326 } });
+      const g = (await l.queryFeatures({ where: "1=1", returnGeometry: true, num: 1 })).features[0]?.geometry as Point | null;
+      return esperar(g?.x === -74.08, `geometry=${g ? `${g.x},${g.y}` : String(g)} · layer.spatialReference=${l.spatialReference.wkid}`);
+    }),
+    await intento("5.2 WKB Point Z sin metadato geo (ISO 1001 y EWKB), con hasZ declarado", async () => {
+      const geo = (g: unknown) => (g ? JSON.stringify((g as Point).toJSON()) : String(g));
+      const r: string[] = [];
+      for (const [f, z] of [["wkb-z", false], ["wkb-z", true], ["wkb-z-ewkb", true]] as const) {
+        const l = new ParquetLayer({ data: a52(`${f}.parquet`), geometryEncoding: new GeometryEncodingWkb({ field: "geom" }), geometryType: "point", spatialReference: { wkid: 4326 }, ...(z ? { hasZ: true } : {}) } as never);
+        const g = (await l.queryFeatures({ where: "1=1", returnGeometry: true, num: 1 })).features[0]?.geometry;
+        const gz = (await l.queryFeatures({ where: "1=1", returnGeometry: true, returnZ: true, num: 1 })).features[0]?.geometry;
+        r.push(`${f} hasZ=${z}: por defecto ${geo(g)} · returnZ ${geo(gz)}`);
+      }
+      return r.join(" | ");
     }),
     await intento("urls (deprecado en 5.1) sigue cargando", async () => {
       const l = new ParquetLayer({ urls: [url("/parquet/geoparquet-puntos.parquet")] });
@@ -364,13 +369,16 @@ export async function run(container: HTMLElement) {
     await intento("Kansas se dibuja: 310702 en la vista y píxeles pintados", async () => {
       const l = kansas();
       const view = await enVista(l, [-98.3, 38.25], 6);
-      const lv = await view.whenLayerView(l);
       const t0 = performance.now();
-      await esperarVista(view);
+      const pasos: string[] = [];
+      const lv = await view.whenLayerView(l);
+      pasos.push(`layerView ${Math.round(performance.now() - t0)} ms`);
+      while (view.updating && performance.now() - t0 < 30000) await tick(200);
+      pasos.push(`updating=${view.updating} a los ${Math.round(performance.now() - t0)} ms`);
       const n = await lv.queryFeatureCount();
       const p = await pixeles(view);
       view.destroy();
-      return esperar(n === 310702 && p.pintados > 0, `en la vista=${n} · ${p.pintados}/${p.total} px pintados · ${Math.round(performance.now() - t0)} ms hasta updating=false`);
+      return esperar(n === 310702 && p.pintados > 0, `en la vista=${n} · ${p.pintados}/${p.total} px pintados · ${pasos.join(" · ")}`);
     }),
   ];
 }

@@ -14,7 +14,7 @@ Quick-reference for `ParquetLayer` (beta). Read before loading a `.parquet` file
 
 ## Setup Checklist
 
-- [ ] Use `data` (`ParquetFilesData` / `ParquetPortalItemData`), not the deprecated `urls`.
+- [ ] Use `data` (`ParquetFilesData` / `PortalItemData`), not the deprecated `urls` or `ParquetPortalItemData`.
 - [ ] Without GeoParquet metadata, set `geometryEncoding`, `geometryType` **and** `spatialReference`.
 - [ ] After `load()`: `isTable` is `false` and one queried feature has a non-null geometry.
 - [ ] The host answers `HEAD` and `Range` (206) with CORS.
@@ -29,7 +29,10 @@ Quick-reference for `ParquetLayer` (beta). Read before loading a `.parquet` file
 - ❌ `where: "STATUS = 'constructed'"`: values are case-sensitive (0 instead of 244 149).
 - ❌ A plain `{ where }` when the layer has a `definitionExpression`: start from `createQuery()`.
 - ❌ Mixed schemas across files: `Unknown field` on query.
-- ❌ pandas `timestamp[us]`: becomes `big-integer` in microseconds, not a date.
+- ❌ 5.1 date code: since 5.2 `timestamp[us]` is a `date` in ms, `date32` a `date-only` string, `time` a `time-only` string.
+- ❌ GeoParquet without `crs` in its metadata: every geometry `null`, no error.
+- ❌ Reading `geometry.z` without `returnZ: true` (same for `m`).
+- ❌ `Layer.fromPortalItem()` on a Parquet item (rejects): use `data: new PortalItemData(...)`.
 - ❌ `ParquetLayer` in a `SceneView`, or expecting `applyEdits`.
 
 ## Files in This Skill

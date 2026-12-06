@@ -2,18 +2,18 @@
 name: arcgis-parquet
 description: >
   Load Parquet and GeoParquet files on a map with ParquetLayer in the ArcGIS Maps SDK
-  for JavaScript 5.1 (beta): data with ParquetFilesData (several files) or
-  ParquetPortalItemData, geometryEncoding for GeoParquet, WKB or x/y columns, and the
+  for JavaScript 5.2 (beta): data with ParquetFilesData (several files) or
+  PortalItemData, geometryEncoding for GeoParquet, WKB or x/y columns, and the
   spatialReference and geometryType a file without GeoParquet metadata needs (without
   them nothing draws and nothing errors). Covers the silent 8000-row query cap, the
-  host requirements (HEAD, Range, CORS) and what the layer cannot do (edit, 3D).
-  Use this skill whenever the user loads a .parquet or GeoParquet file.
+  host requirements (HEAD, Range, CORS), what the layer cannot do (edit, 3D), and
+  5.2's Z/M, date-only/time-only, refresh and save. Use this skill whenever the user loads a .parquet or GeoParquet file.
 lang: en
-version: 0.1.0
+version: 0.2.0
 status: beta
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-10-28
-updated: 2026-10-28
+updated: 2026-12-06
 category: layers
 tags:
   - parquet
@@ -25,7 +25,7 @@ requires:
   - arcgis-core-maps
   - arcgis-layers
 packages:
-  - "@arcgis/core@^5.1"
+  - "@arcgis/core@^5.2"
 maintainer: "GeoAI LATAM"
 license: MIT
 ---
@@ -40,7 +40,9 @@ license: MIT
 `ParquetLayer` reads Apache Parquet files in the browser (with a WebAssembly reader) and draws their
 rows as features in a 2D view. It is **beta** since 4.33; 4.34 added `geometryEncoding`, `isTable`,
 `queryFeatures` and `queryObjectIds`, and 5.1 replaced `urls` with `data` and added portal items,
-`definitionExpression` and `createQuery()`.
+`definitionExpression` and `createQuery()`. 5.2 added `hasZ`/`hasM`, date-only and time-only fields,
+`refreshInterval`/`refresh()`, `save()`/`saveAs()` and `charts`, and replaced `ParquetPortalItemData` with
+`PortalItemData`.
 
 - **Problem it solves:** showing hundreds of thousands of rows from a columnar file without a feature service.
 - **Who it serves:** developers with columnar data exported from DuckDB, GeoPandas, BigQuery or ArcGIS.
@@ -65,13 +67,14 @@ await layer.load();
 console.log(layer.isTable, layer.geometryType, layer.geometryEncoding?.type); // false "point" "location"
 ```
 
-Measured with 5.1.27 on Esri's sample file (310 702 rows, 56 MB): it loads without sign-in, detects its
-`lng`/`lat` columns and draws all 310 702 points in a `MapView`.
+Measured with 5.2.12 on Esri's sample file (310 702 rows, 56 MB): it loads without sign-in, detects its
+`lng`/`lat` columns and has all 310 702 points in the layer view of a `MapView` at zoom 6.
 
 ## Decision Tree
 
 1. **What does the file carry?**
-   - GeoParquet `geo` metadata → nothing to declare: encoding, `geometryType`, SR and `fullExtent` are read.
+   - GeoParquet `geo` metadata **with a `crs`** → nothing to declare: encoding, `geometryType`, SR, Z/M and
+     `fullExtent` are read. Without `crs` (the spec says that means WGS84) every geometry is `null`: see Concept 6.
    - Coordinate columns named `lon/lat`, `lng/lat`, `long/lat`, `longitude/latitude`, `x/y`, `xcenter/ycenter`,
      `point-x/point-y`… (any case) → detected.
    - Coordinate columns with other names (`coord_x`, `este`…) → `GeometryEncodingLocation` **plus**
@@ -82,7 +85,8 @@ Measured with 5.1.27 on Esri's sample file (310 702 rows, 56 MB): it loads witho
 
 2. **Where is the file?**
    - URLs you control → `ParquetFilesData({ urls })`; several files with the **same schema** add up.
-   - An ArcGIS Online item of type Apache Parquet → `ParquetPortalItemData({ portalItem: { id } })`.
+   - An ArcGIS Online item of type Apache Parquet → `PortalItemData({ portalItem: { id } })` (5.2; it replaces
+     the deprecated `ParquetPortalItemData`). `Layer.fromPortalItem()` rejects this item type.
    - A file the user picks → `URL.createObjectURL(file)` as the URL (measured: it works).
 
 3. **Which view?** `MapView` / `<arcgis-map>` only. In a `SceneView` the layer view is rejected.
@@ -96,7 +100,7 @@ Measured with 5.1.27 on Esri's sample file (310 702 rows, 56 MB): it loads witho
 ```typescript
 import ParquetLayer from "@arcgis/core/layers/ParquetLayer.js";
 import ParquetFilesData from "@arcgis/core/layers/support/ParquetFilesData.js";
-import ParquetPortalItemData from "@arcgis/core/layers/support/ParquetPortalItemData.js";
+import PortalItemData from "@arcgis/core/layers/support/PortalItemData.js";
 import GeometryEncodingWkb from "@arcgis/core/layers/support/GeometryEncodingWkb.js";
 import GeometryEncodingLocation from "@arcgis/core/layers/support/GeometryEncodingLocation.js";
 import { getParquetLayerInfo } from "@arcgis/core/layers/support/parquetUtils.js";
@@ -124,7 +128,7 @@ import "@arcgis/map-components/components/arcgis-map";
 
 ### Concept 1: `data` replaced `urls` in 5.1
 
-`data` takes a `ParquetFilesData` (one or more URLs) or a `ParquetPortalItemData`. The old `urls` still works but
+`data` takes a `ParquetFilesData` (one or more URLs) or a `PortalItemData` (`ParquetPortalItemData` until 5.1). The old `urls` still works but
 is `@deprecated` since 5.1 and logs a warning. Several files are read as one layer; the fields come from the
 **first** file, so they must share a schema (see pitfalls). `getParquetLayerInfo(data)` returns the fields,
 encoding, geometry type and SR it infers from the first file, ready to pass to `new ParquetLayer(info)`.
@@ -133,7 +137,7 @@ encoding, geometry type and SR it infers from the first file, ready to pass to `
 
 With GeoParquet metadata everything is detected. Without it, `geometryEncoding` alone is not enough:
 
-| Declared | Measured result (5.1.27) |
+| Declared | Measured result (5.2.12) |
 |---|---|
 | nothing (WKB or custom x/y) | loads as a table, `isTable: true`, no error |
 | encoding only, polygons | `geometryType` stays `"point"`, geometry `null` |
@@ -161,8 +165,23 @@ with the same message: `Failed to parse file`. An ArcGIS Online item's `/data` U
 
 - **No editing:** no `applyEdits`, `capabilities.operations.supportsEditing` is `false`.
 - **No 3D:** `SceneView.whenLayerView()` rejects with "layerview creation failed".
-- **Beta:** `ParquetLayer`, `ParquetFilesData`, `ParquetPortalItemData` and `GeometryEncodingWkb` are `@beta`;
-  pin the SDK version and re-test on upgrades.
+- **Beta:** `ParquetLayer`, `ParquetFilesData` and `GeometryEncodingWkb` are `@beta`; pin the SDK version and
+  re-test on upgrades (5.2 changed how timestamps are read, see Concept 6).
+
+### Concept 6: What 5.2 changes, measured with 5.2.12
+
+- **Dates:** `timestamp[ms]` and `timestamp[us]` (the pandas default) are both `date` fields in milliseconds now
+  (in 5.1, `[us]` was a `big-integer` in µs). `date32` is `date-only` (`"2020-01-01"`), `time32`/`time64` are
+  `time-only` (`"08:30:15"`: milliseconds are dropped). `DATE`, `TIME` and `TIMESTAMP` literals work in `where`.
+- **Z and M:** with GeoParquet metadata `hasZ`/`hasM` are detected, but queries return `z`/`m` only with
+  `returnZ: true` / `returnM: true`. A WKB `Point Z` column **without** metadata lost its `z` even with
+  `hasZ: true` declared.
+- **GeoParquet without `crs`:** loads, `isTable: false`, every geometry `null`. Add the `crs` (GeoPandas does).
+- **Portal items:** `PortalItemData` loads Esri's public item without sign-in, but leaves `layer.portalItem`
+  `undefined`; `new ParquetLayer({ portalItem })` without `data` rejects ("A data source must be specified").
+  `save()`/`saveAs()` need a signed-in portal (not measured).
+- **Refresh:** `refreshInterval` defaults to `0` (minutes); `refresh()` re-reads the files and fires `refresh` with
+  `{ dataChanged: true }`.
 
 ## Common Pitfalls (Top 3)
 
@@ -238,7 +257,7 @@ problem says so (`Compression codec zstd is unsupported…`, `Only WGS84 and Web
 |---|---|
 | ParquetLayer, data and encoding signatures | `references/api-detail.md` |
 | GeoParquet, WKB, x/y, portal item, local file, paging | `references/examples.md` |
-| More pitfalls (12, measured) and what was not measured | `references/pitfalls.md` |
+| More pitfalls (14, measured) and what was not measured | `references/pitfalls.md` |
 
 ## Related Skills
 
@@ -253,6 +272,14 @@ problem says so (`Compression codec zstd is unsupported…`, `Only WGS84 and Web
 - [ParquetLayer API reference](https://developers.arcgis.com/javascript/latest/references/core/layers/ParquetLayer/)
 
 ## Changelog
+
+- **0.2.0** (2026-12-06): SDK 5.2.12. `ParquetPortalItemData` (deprecated) → `PortalItemData`. New Concept 6 and
+  pitfalls 13–14, measured with files written by `tests/runtime/public/arcgis-parquet/generar.py`: `timestamp[us]`
+  is now a `date` in ms and `date32`/`time` are `date-only`/`time-only` (pitfall 9 rewritten); Z/M need
+  `returnZ`/`returnM`; GeoParquet without `crs` gives `null` geometries; `Layer.fromPortalItem` rejects Parquet
+  items; `refresh()` fires `refresh`. `queryExtent()` without `spatialReference` no longer throws: it resolves with
+  `count: 0` and an `Infinity` extent. Every 5.1 number re-measured and unchanged (8000 cap, 244 149, 73 538 vs
+  14 703, 64 079, `Failed to parse file`).
 
 - **0.1.0** (2026-10-28): Initial release, SDK 5.1.27. Every claim executed in
   `tests/runtime/casos/arcgis-parquet.ts` (32 checks) against Esri's public sample file and generated

@@ -1,4 +1,4 @@
-// snippet-query.ts — reading every row of a ParquetLayer. Smoke-tested; run against SDK 5.1.27.
+// snippet-query.ts — reading every row of a ParquetLayer. Smoke-tested; run against SDK 5.2.12.
 // queryFeatures stops at capabilities.query.maxRecordCount (8000) and exceededTransferLimit stays false,
 // so page by the count. Values in `where` are case-sensitive; start from createQuery() so the
 // layer's definitionExpression is kept.

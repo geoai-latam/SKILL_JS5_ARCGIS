@@ -1,20 +1,19 @@
 ---
 name: arcgis-ai-components
 description: >
-  Build agentic mapping experiences with the ArcGIS Maps SDK for JavaScript 5.x AI
-  Components (BETA): the arcgis-assistant component and its built-in agents
-  (navigation, data-exploration, help, knowledge) plus custom agents built with
-  LangGraph for natural-language map interaction. Use this skill whenever the user
-  adds a conversational AI assistant to a map or builds natural-language data
-  exploration. Note: the assistant binds to 2D arcgis-map only (no SceneView), built-in
-  agents need a web map (item-id), and 5.1 custom agents can use agent-utils
-  (FunctionAgent, LLMAgent) instead of a hand-written LangGraph graph.
+  Build agentic mapping experiences with the ArcGIS Maps SDK for JavaScript 5.2 AI
+  Components (BETA): arcgis-assistant, its built-in agents (navigation, data-exploration,
+  help, knowledge), allowedAgentIds / alwaysUseAgentId routing, and custom agents built
+  with the agent-utils classes (FunctionAgent, LLMAgent, WorkflowAgent, the new SkillAgent,
+  createSchema) or LangGraph. Use this skill whenever the user adds a conversational AI
+  assistant to a map or builds natural-language data exploration. Note: 2D arcgis-map
+  only, built-in agents need a web map and a signed-in user; 5.2 removed the factories.
 lang: en
-version: 0.3.0
+version: 0.4.0
 status: beta
-sdk_version: ">=5.1 <6.0"
+sdk_version: ">=5.2 <6.0"
 created: 2026-05-31
-updated: 2026-10-27
+updated: 2026-12-06
 category: new-in-5.0
 tags:
   - ai
@@ -26,11 +25,11 @@ tags:
 requires:
   - arcgis-core-maps
 packages:
-  - "@arcgis/ai-components@5.1.27"
-  - "@arcgis/map-components@^5.1"
+  - "@arcgis/ai-components@5.2.12"
+  - "@arcgis/map-components@^5.2"
   # Custom agents only (must use a bundler — not available via CDN):
   - "@langchain/langgraph"
-  - "@langchain/core@^1.3.0"
+  - "@langchain/core@^1.3.1"
   - "zod"
 maintainer: "GeoAI LATAM"
 license: MIT
@@ -39,25 +38,22 @@ license: MIT
 # AI Components (Beta)
 
 > **When to use:** Activate this skill whenever the user adds a conversational AI assistant to a map
-> or builds natural-language data exploration. This package is **beta**.
+> or builds natural-language data exploration. The whole package is **beta**.
 
 ## Overview
 
-AI Components add a conversational assistant whose agents act on the map via natural language.
+AI Components add a conversational assistant whose agents act on the map via natural language. Pattern:
+drop `arcgis-assistant`, register agents, bind to the map. Not covered: the map itself
+(`arcgis-core-maps`) or charts (`arcgis-charts`).
 
-- **Problem it solves:** letting users explore, navigate, and analyze maps by chatting.
-- **Who it serves:** developers building assistive, agentic map UIs.
-- **Pattern it teaches:** drop `arcgis-assistant`, register agents, bind to the map.
-- **What it does NOT cover:** the underlying map (see `arcgis-core-maps`) or charts (see `arcgis-charts`).
-
-> ⚠️ **Beta:** the AI Components API changes between 5.x releases (5.1 broke the orchestrator↔agent
-> contract — see below). Pin versions and re-test on upgrade.
+> ⚠️ **Beta:** the API changes between 5.x releases (5.1 changed the orchestrator↔agent contract; 5.2
+> removed the `agent-utils` factory functions). Pin the exact version (`5.2.12`) and re-test on upgrade.
 >
-> ⚠️ **2D only:** `arcgis-assistant` binds to `arcgis-map` (MapView) — **not** `arcgis-scene`
-> (SceneView). For 3D, see *Concept 4*.
+> ⚠️ **2D only:** `arcgis-assistant` binds to `arcgis-map` (MapView), **not** `arcgis-scene`. For 3D,
+> see *Concept 5*.
 >
-> ⚠️ **ArcGIS Online only:** the assistant needs a signed-in **named user** of an ArcGIS Online org.
-> Enterprise is not supported yet (planned ~12.2, late 2026). API keys can't enable it in public apps.
+> ⚠️ **Signed-in named user:** the assistant needs an ArcGIS Online org (or, from 5.2, ArcGIS Enterprise
+> 12.2) with AI agents enabled. API keys can't enable it.
 
 ## Quick Start
 
@@ -68,23 +64,21 @@ import "@arcgis/ai-components/components/arcgis-assistant-navigation-agent";
 // <arcgis-assistant reference-element="#myMap">
 //   <arcgis-assistant-navigation-agent></arcgis-assistant-navigation-agent>
 // </arcgis-assistant>
+// The assistant needs at least one registered agent (built-in or custom).
 ```
-
-The assistant needs **at least one registered agent** (built-in or custom) to function.
 
 ## Decision Tree
 
-1. **Want an out-of-the-box chat assistant on a 2D web map?**
-   - Yes → `arcgis-assistant` + built-in agents.
+1. **Out-of-the-box chat on a 2D web map?** → `arcgis-assistant` + built-in agents (navigation,
+   data-exploration, help, knowledge).
+2. **Domain-specific behavior or custom tools?**
+   - A deterministic action → `FunctionAgent`. One prompt to the model → `LLMAgent`.
+   - Several steps → `WorkflowAgent`. Markdown instructions + SDK tools, model picks → `SkillAgent` (5.2).
+   - Your own LLM or full control → hand-written LangGraph `AgentRegistration`.
+3. **Must every message go to one agent, or only to some?** → `alwaysUseAgentId` / `allowedAgentIds` (5.2).
+4. **3D scene?** → custom agents only, driving the `SceneView` from their tools (Concept 5).
 
-2. **Which built-in capabilities?**
-   - Navigation (go to places / move the view), data-exploration (query, statistics, filter),
-     help (in-app help), knowledge (explore knowledge-graph data — 5.1+).
-
-3. **Domain-specific behavior, custom tools, or a 3D scene?**
-   - Yes → build a **custom agent** with LangGraph (`AgentRegistration` + `createGraph`).
-
-**Default:** `arcgis-assistant` + built-in agents bound to a 2D map. Add custom agents for domain logic.
+**Default:** `arcgis-assistant` + built-in agents bound to a 2D web map. Add custom agents for domain logic.
 
 ## Import Patterns
 
@@ -93,20 +87,18 @@ The assistant needs **at least one registered agent** (built-in or custom) to fu
 ```typescript
 import "@arcgis/ai-components/components/arcgis-assistant";
 import "@arcgis/ai-components/components/arcgis-assistant-data-exploration-agent";
+import { FunctionAgent } from "@arcgis/ai-components/agent-utils/FunctionAgent.js";
 ```
+
+Each agent-utils class has its own module (`agent-utils/<Class>.js`). There is no `agent-utils/index.js`
+in 5.2: Node rejects it with `ERR_PACKAGE_PATH_NOT_EXPORTED`.
 
 ### Dynamic Imports (CDN) — built-in agents only
 
 ```javascript
 // The unified 5.x CDN includes ai-components; reference the custom elements directly.
-const script = "https://js.arcgis.com/5.1/";
+const script = "https://js.arcgis.com/5.2/";
 // ⚠️ Custom agents CANNOT be built via CDN — they need a bundler (npm/yarn).
-```
-
-### Map Components (recommended for new projects)
-
-```typescript
-import "@arcgis/map-components/components/arcgis-map";
 ```
 
 ## Key Concepts
@@ -114,145 +106,166 @@ import "@arcgis/map-components/components/arcgis-map";
 ### Concept 1: The assistant + agents (orchestrator pattern)
 
 `arcgis-assistant` hosts a chat UI backed by an **LLM orchestrator**. On each prompt the orchestrator
-detects intent and routes to one or more registered **agents**. It never runs tools itself — each
-agent owns its own logic. Each agent = **system prompt + context + tools + output**.
+detects intent and routes to one or more registered **agents**. Each agent = **system prompt + context
++ tools + output**.
 
-Built-in agents (5.1):
+| Component | Agent id | Capability |
+|---|---|---|
+| `arcgis-assistant-navigation-agent` | `navigation` | Go to places, bookmarks, layers, features, scales |
+| `arcgis-assistant-data-exploration-agent` | `data-exploration` | Query attributes, statistics, proximity, **filter features** |
+| `arcgis-assistant-help-agent` | `help` | In-app help |
+| `arcgis-assistant-knowledge-agent` | `knowledge` | Explore knowledge-graph data |
 
-| Component | Capability |
-|---|---|
-| `arcgis-assistant-navigation-agent` | Go to places / move the view |
-| `arcgis-assistant-data-exploration-agent` | Query attributes, statistics, spatial proximity, **filter features** |
-| `arcgis-assistant-help-agent` | In-app help |
-| `arcgis-assistant-knowledge-agent` | Explore knowledge-graph data (services, maps, link charts) — **new in 5.1** |
+In 5.2 the navigation, data-exploration and help agents are built with `SkillAgent` (a Markdown
+skill + SDK tools). There is **no `layer-filter` agent**: filtering is done by data-exploration.
 
-> **There is no `layer-filter` agent.** Filtering is done by the **data-exploration** agent.
+**Routing (5.2):** `allowedAgentIds` limits routing to some registered agents. `alwaysUseAgentId`
+(`always-use-agent-id`) sends every message to one custom agent with no intent routing; don't point it
+at an SDK agent. The two can't be combined. Also new: `userAvatarEnabled` and `slottableRequests`.
 
-### Concept 2: Binding to the map (2D only)
+### Concept 2: Binding, sign-in and the org requirements
 
-Bind the assistant via `reference-element` (an `arcgis-map` / its `id`) so built-in agents can act on
-its layers, view, and filters. It is **only scoped to `arcgis-map` elements** — no SceneView.
-`reference-element` is **required when ArcGIS built-in agents are registered**.
+Bind the assistant via `reference-element` (the `arcgis-map` or its id; `"myMap"` and `"#myMap"` both
+work). It is required for the built-in agents and scoped to `arcgis-map` only. Built-in agents need a
+**web map** (`item-id`), and data-exploration needs **AI vector embeddings** on its feature layers
+(*Item → Settings → Manage AI vector embeddings*).
 
-For data-exploration to work, the web map's feature layers need **AI vector embeddings** generated in
-ArcGIS Online (*Item → Settings → Manage AI vector embeddings → Generate embeddings*).
+Measured with 5.2.12, with no session: the assistant mounts with the notice "You need to sign in to use
+the assistant chat." and a **Sign in** link. No sign-in dialog opens by itself, no `arcgisError` fires,
+and `submitMessage()` resolves after adding the user message, with no reply. 5.1 opened the sign-in
+dialog on the first message instead.
 
-Built-in agents need a **web map** (`item-id`), not a map assembled in code. Measured on 5.1.27: with
-a navigation agent on `<arcgis-map basemap="osm">`, the assistant emits
-`arcgisError("WebMap portal item is missing.")` on mount and `submitMessage()` rejects with
-`Orchestrator not initialized yet.` `reference-element` accepts `"myMap"` or `"#myMap"`.
+After sign-in the assistant checks the org: the portal's AI assistant service URL, AI agents enabled in
+the org settings and, on ArcGIS Online, the user privilege to use AI assistants. Each failure shows a
+notice and fires `arcgisError`. On ArcGIS Enterprise (12.2) the privilege check is skipped (read in the
+5.2.12 code; not measured).
 
-### Concept 3: Custom agents (agent-utils or LangGraph)
+### Concept 3: Custom agents with agent-utils (5.2 classes)
 
-**5.1 shortcut — `agent-utils`.** `FunctionAgent` (your function is the agent), `LLMAgent` (a prompt
-template + model tier + optional tools and Zod schemas) and `WorkflowAgent` with sequential, parallel,
-router, switch, loop and conditional workflows build the LangGraph graph for you. Their
-`.registration` is the `AgentRegistration` the assistant expects:
+In 5.2 you build agents with `new`. Each class's `.registration` is the `AgentRegistration` the
+assistant expects:
 
 ```typescript
 import { FunctionAgent } from "@arcgis/ai-components/agent-utils/FunctionAgent.js";
+import { createSchema } from "@arcgis/ai-components/agent-utils/createSchema.js";
+
+const mapEl = document.querySelector("arcgis-map")!;
 
 const layerCount = new FunctionAgent({
   name: "LayerCountAgent", // id is derived: "layercountagent"
   description: "Counts the layers in the map. Use it when users ask how many layers there are.",
+  inputSchema: await createSchema({
+    type: "object",
+    properties: { kind: { type: "string", enum: ["feature", "all"] } },
+  }),
   execute: async () => `The map has ${mapEl.map?.layers.length ?? 0} layers.`, // string → chat reply
 });
 
-agentEl.agent = layerCount.registration; // agentEl is an <arcgis-assistant-agent>
+const agentEl = document.createElement("arcgis-assistant-agent");
+agentEl.agent = layerCount.registration;
+document.querySelector("arcgis-assistant")!.appendChild(agentEl);
 ```
 
-Measured: the compiled graph of a `FunctionAgent` runs with no LLM and returns `outputMessage`, and
-`arcgis-assistant-agent` accepts `.registration`. As of 5.1 these classes only use Esri's hosted model.
+- `FunctionAgent` — your `execute(state, config)`; a string ends the turn, an object feeds the next step.
+- `LLMAgent` — a `prompt` + `modelTier` (`"default" | "advanced" | "fast"`) + optional `tools`.
+- `WorkflowAgent` — composes agents with sequential, parallel, router, switch, loop and conditional workflows.
+- `SkillAgent` (**5.2, beta**) — `systemPrompt` + `skillLoaders` returning Markdown skills (front matter
+  `name`, `description`, `allowed-tools`). SDK tools such as `goToAddress`, `queryFeatures` or
+  `listLayerFields` are used by name; your own tools go in `toolLoaders`.
+- `createSchema()` (**5.2**) turns a JSON Schema-style object into the Zod schema for `inputSchema` /
+  `outputSchema`. Use Zod directly for anything beyond string, number, boolean, array and object.
 
-**Hand-written LangGraph** (full control, or your own LLM behind your own backend). It is an
-`AgentRegistration` object:
+Measured with 5.2.12: a `FunctionAgent` graph runs with no LLM and returns `outputMessage`; a
+`createSchema` schema rejects a missing required field and a value outside `enum`; a `SkillAgent` builds
+offline and loads its skills only when it runs. The classes use Esri's hosted model.
+
+### Concept 4: Hand-written LangGraph agents
+
+For full control, or your own LLM behind your own backend, write the `AgentRegistration` yourself:
 
 ```typescript
-import { StateGraph } from "@langchain/langgraph/web";
+import { Annotation, StateGraph } from "@langchain/langgraph/web";
+
+const MyWorkspace = Annotation.Root({ outputMessage: Annotation<string>() });
 
 export const MyAgent = {
-  id:          "my-agent",              // unique, snake-case
-  name:        "My Agent",              // human-readable
+  id: "my-agent",
+  name: "My Agent",
   description: "…what it does + example prompts + when NOT to use…", // CRITICAL for routing
-  createGraph: () => new StateGraph(MyWorkspace) /* …nodes/edges… */, // return UNCOMPILED graph
-  workspace:   MyWorkspace,             // LangGraph AnnotationRoot (must expose outputMessage)
+  createGraph: () =>
+    new StateGraph(MyWorkspace)
+      .addNode("answer", () => ({ outputMessage: "Done." }))
+      .addEdge("__start__", "answer"), // return the UNCOMPILED graph
+  workspace: MyWorkspace, // must expose outputMessage
 };
 ```
 
-Register it (built-in agents optional):
+Register it with `<arcgis-assistant-agent>` and pass app objects in `context`. Tools read them from
+`config?.configurable?.context`. Prompt helpers live in `orchestrator/models/prompts.js`
+(`invokeToolPrompt`…), signals in `orchestrator/signals.js` and the model factory in
+`orchestrator/models/chatModel.js` (`createChatModel`).
 
-```tsx
-<arcgis-assistant-agent agent={MyAgent} context={{ map, view, graphicsLayer }} />
-```
+### Concept 5: 3D scenes — the workaround
 
-Tools reach the runtime map via `config?.configurable?.context`. Requires a bundler +
-`@langchain/langgraph @langchain/core zod`. See `references/api-detail.md` and the repo's
-`CUSTOM_AGENTS_GUIDE.md` for the full two-node graph pattern.
-
-### Concept 4: 3D scenes — the workaround
-
-The assistant will not bind to `arcgis-scene`. But a **custom agent's tools are your own code**, so
-they can drive a `SceneView` you pass in via `context`. Pattern for a 3D/digital-twin demo:
-
-- Register **only** custom agent(s) (no built-in ArcGIS agents) → `reference-element` isn't required.
-- Pass `{ scene, view: sceneView, graphicsLayer }` as `context`.
-- Tools call `view.goTo(...)`, filter `SceneLayer`s, toggle floors, set environment/daylight, etc.
-
-Validate in your build: this is beta and undocumented for 3D.
+The assistant will not bind to `arcgis-scene`, but a custom agent's tools are your own code. Register
+**only** custom agents (then `reference-element` isn't required), pass `{ scene, view: sceneView }` as
+`context` and call `view.goTo(...)`, filter `SceneLayer`s, etc. from the tools. Beta and undocumented
+for 3D: validate it in your build.
 
 ## Common Pitfalls (Top 3)
 
-### Pitfall 1: Assuming 3D SceneView support
+### Pitfall 1: 5.1 factory functions in 5.2 code
 
 ```typescript
-// ❌ Anti-pattern
-// <arcgis-assistant reference-element="#myScene"> … </arcgis-assistant>  // arcgis-scene NOT supported
+// ❌ Anti-pattern (5.1): the factories and the agent-utils/index.js barrel are gone in 5.2
+import { createFunctionAgent } from "@arcgis/ai-components/agent-utils/index.js";
+const agent = await createFunctionAgent({ name: "EchoAgent", execute: async () => "echo" });
 ```
 
 ```typescript
-// ✅ Correct
-// 2D: reference-element points to an arcgis-map.
-// 3D: custom-agent-only; drive the SceneView from your tools via context (Concept 4).
+// ✅ Correct (5.2)
+import { FunctionAgent } from "@arcgis/ai-components/agent-utils/FunctionAgent.js";
+const agent = new FunctionAgent({ name: "EchoAgent", execute: async () => "echo" });
 ```
 
-**Impact:** built-in agents silently do nothing against a scene.
+**Impact:** the import fails at build time (`ERR_PACKAGE_PATH_NOT_EXPORTED`).
 
 ### Pitfall 2: Missing a registered agent (or the wrong version pin)
 
+```jsonc
+// ❌ Anti-pattern: <arcgis-assistant> with no agent child, and a floating beta range
+{ "dependencies": { "@arcgis/ai-components": "^5" } }
+```
+
+```jsonc
+// ✅ Correct: register ≥1 agent; pin the exact version and re-test on upgrade
+{ "dependencies": { "@arcgis/ai-components": "5.2.12" } }
+```
+
+**Impact:** the assistant can't respond; beta bumps break agents (5.2 removed the factories).
+
+### Pitfall 3: Reading silence as "it works"
+
 ```typescript
 // ❌ Anti-pattern
-// <arcgis-assistant reference-element="#myMap"></arcgis-assistant>  // no agents
-"@arcgis/ai-components": "^5"                                        // floats across breaking beta
+await assistant.submitMessage("Zoom to Bogotá"); // resolves, so the agent ran?
 ```
 
 ```typescript
 // ✅ Correct
-// Register ≥1 agent; pin the exact version in package.json and re-test on upgrade:
-// "@arcgis/ai-components": "5.1.27"
+assistant.addEventListener("arcgisResponse", (e) => console.log(e.detail));
+assistant.addEventListener("arcgisError", (e) => console.error(e.detail.message));
 ```
 
-**Impact:** the assistant can't respond; beta bumps break the orchestrator↔agent contract.
-
-### Pitfall 3: Exposing it without guardrails / auth assumptions
-
-```typescript
-// ❌ Anti-pattern
-// Assuming API keys or public accounts work; shipping against sensitive data unscoped
-```
-
-```typescript
-// ✅ Correct
-// Named-user OAuth sign-in (Online org, AI assistants enabled); scope agents/data.
-```
-
-**Impact:** sign-in failures at runtime; the assistant surfaces data you didn't intend.
+**Impact:** measured with 5.2.12: with no session, `submitMessage()` resolves, no event fires and no
+reply arrives. Test with a signed-in user and listen to `arcgisResponse`.
 
 ## When to Read references/
 
 | If you need... | Read |
 |---|---|
-| Assistant / agent attributes, events, methods, custom-agent API | `references/api-detail.md` |
-| Assistant + custom-agent setup examples | `references/examples.md` |
+| Assistant / agent attributes, events, methods, agent-utils API | `references/api-detail.md` |
+| Assistant, FunctionAgent, SkillAgent and 3D examples | `references/examples.md` |
 | More pitfalls (extended) | `references/pitfalls.md` |
 | Deep custom-agent (LangGraph) build guide | repo `CUSTOM_AGENTS_GUIDE.md` |
 
@@ -260,9 +273,9 @@ Validate in your build: this is beta and undocumented for 3D.
 
 - `arcgis-core-maps` — the map the assistant acts on
 - `arcgis-layers` — the data it explores
+- `arcgis-authentication` — the named-user sign-in it needs
 - `arcgis-knowledge-graphs` — data the knowledge agent explores
 - `arcgis-3d-layers` / `arcgis-scene-environment` — 3D layers/environment a custom agent can drive
-- `arcgis-charts` — charts for data exploration
 
 ## Reference Samples
 
@@ -270,16 +283,17 @@ Validate in your build: this is beta and undocumented for 3D.
 - [Intro to agentic mapping apps](https://developers.arcgis.com/javascript/latest/agentic-apps/ai-introduction/)
 - [Custom agents](https://developers.arcgis.com/javascript/latest/agentic-apps/ai-custom-agents/)
 - [AI Assistant sample](https://developers.arcgis.com/javascript/latest/sample-code/ai-assistant/)
-- [FAQ](https://developers.arcgis.com/javascript/latest/agentic-apps/ai-faq/)
+- [Esri templates](https://github.com/Esri/jsapi-resources/tree/main/templates) — `ai-components-agent-utils-*`
 
 ## Changelog
 
-- **0.3.0** (2026-10-27): Validated against 5.1.27 (`tests/runtime/casos/arcgis-ai-components.ts`).
-  Imports moved to `components/<tag>` (`dist/components` is not in the package's exports: Vite
-  rejects it). Added the 5.1 `agent-utils` path, the web-map requirement of built-in agents and the
-  `@langchain/core` pin; filler pitfalls replaced by measured ones.
-- **0.2.0** (2026-07-15): Corrected agent list (removed non-existent `layer-filter`; added `knowledge`
-  agent). Documented 2D-only `reference-element`, ArcGIS Online / named-user auth requirements, the
-  5.1 structured orchestrator↔agent contract, the LangGraph custom-agent API, and the 3D-scene
-  workaround.
+- **0.4.0** (2026-12-06): SDK 5.2. Pinned `5.2.12`. Agents are built with `new FunctionAgent()` and the
+  other classes (the factories and `agent-utils/index.js` are gone). Added `SkillAgent`, `createSchema`
+  (JSON Schema), `allowedAgentIds` / `alwaysUseAgentId`, `userAvatarEnabled`, `slottableRequests`, the
+  GPT-6 model tiers, the helper modules that replace `utils/index.js` and Enterprise 12.2. Re-measured
+  sign-in: a notice on mount, and a silent `submitMessage()` with no session. CDN → 5.2.
+- **0.3.0** (2026-10-27): Validated against 5.1.27. Imports moved to `components/<tag>`; added the 5.1
+  `agent-utils` path, the web-map requirement of built-in agents and the `@langchain/core` pin.
+- **0.2.0** (2026-07-15): Corrected agent list (no `layer-filter`; added `knowledge`), 2D-only binding,
+  auth requirements, the 5.1 orchestrator↔agent contract, LangGraph custom agents, 3D workaround.
 - **0.1.0** (2026-05-31): Initial release (beta).

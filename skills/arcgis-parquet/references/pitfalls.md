@@ -1,8 +1,9 @@
 # Extended Pitfalls: Parquet Layers
 
 > Extends the Top 3 in SKILL.md. Format: Anti-pattern / Correct / Impact / Diagnosis.
-> Every impact was measured with SDK 5.1.27 in `tests/runtime/casos/arcgis-parquet.ts`, on Esri's public
-> sample file (310 702 rows) and on small files written by `tests/runtime/generar-parquet.py`.
+> Every impact was measured with SDK 5.2.12 in `tests/runtime/casos/arcgis-parquet.ts`, on Esri's public
+> sample file (310 702 rows) and on small files written by `tests/runtime/generar-parquet.py` (pyarrow) and
+> `tests/runtime/public/arcgis-parquet/generar.py` (a minimal writer, for the 5.2 checks).
 
 ## Pitfall 1: Encoding declared, spatial reference left to the default
 
@@ -236,31 +237,35 @@ first file.
 
 ---
 
-## Pitfall 9: Timestamps in microseconds and dates in days
+## Pitfall 9: Reading date-only and time-only values as epoch numbers (changed in 5.2)
 
 ### Anti-pattern
 
 ```typescript
-const when = new Date(feature.attributes.fecha); // fecha was written by pandas: timestamp[us]
+// Code written for 5.1, where date32 was an integer in days and timestamp[us] a big-integer in µs:
+const day = new Date(feature.attributes.dia * 86400000);
+const when = new Date(Number(feature.attributes.fecha_us) / 1000);
 ```
 
 ### Correct
 
 ```typescript
-const f = layer.getField("fecha");
-const ms = f?.type === "big-integer" ? Number(feature.attributes.fecha) / 1000 : feature.attributes.fecha;
-// Better: write timestamp[ms] (pyarrow: coerce_timestamps="ms"), which becomes a real date field.
+const type = layer.getField("dia")?.type; // "date-only" in 5.2
+const day = type === "date-only" ? feature.attributes.dia : new Date(feature.attributes.dia * 86400000);
+const when = new Date(feature.attributes.fecha_us); // a "date" field in epoch ms since 5.2
 ```
 
 ### Impact
 
-Measured: `timestamp[ms]` became a `date` field (epoch ms, `DATE '2020-01-01'` works in `where`);
-`timestamp[us]`, the pandas default, became `big-integer` holding 1577836800000000 for 2020-01-01, a date in the
-year 51 970 if read as milliseconds; `date32` became `integer` (18262, days since 1970).
+Measured with 5.2.12: `timestamp[ms]` and `timestamp[us]` are both `date` fields holding epoch **milliseconds**
+(1577836800000); in 5.1.27 `timestamp[us]` was `big-integer` holding 1577836800000000, so 5.1 code that divides by
+1000 now lands in January 1970. `date32` is `date-only` with the string `"2020-01-01"` (in 5.1, `integer` 18262);
+`"2020-01-01" * 86400000` is `NaN`. `time32`/`time64` are `time-only` strings (`"08:30:15"`, the `.250` was
+dropped). `DATE`, `TIME '09:00:00'` and `TIMESTAMP` literals filter correctly.
 
 ### Diagnosis
 
-`layer.fields` shows `big-integer` or `integer` where you expected `date`.
+Check `layer.getField(name).type` instead of assuming the unit; it changed between 5.1 and 5.2.
 
 ---
 
@@ -315,8 +320,8 @@ await view.goTo(extent);
 
 Measured: WKB with `spatialReference` had `fullExtent: null` (x/y columns with `spatialReference` did get one).
 A `MapView` whose map has no basemap and only that layer never resolved `view.when()` (pending at 8 s). With x/y
-columns and no `spatialReference`, `queryExtent()` itself rejects with
-`Cannot read properties of undefined (reading 'toJSON')`.
+columns and no `spatialReference`, `queryExtent()` resolves with `count: 0` and an extent of `Infinity` (in 5.1.27 it
+threw `reading 'toJSON'`): it no longer errors, so check the numbers.
 
 ### Diagnosis
 
@@ -353,6 +358,71 @@ Read `layer.loadError.message`: unlike pitfall 3, these messages name the cause.
 
 ---
 
+## Pitfall 13: GeoParquet metadata without `crs` (5.2.12)
+
+### Anti-pattern
+
+```typescript
+// A GeoParquet written by a tool that omits "crs" (the spec says: then it is OGC:CRS84)
+const layer = new ParquetLayer({ data: new ParquetFilesData({ urls: ["https://example.com/no-crs.parquet"] }) });
+```
+
+### Correct
+
+```typescript
+// Write the crs (GeoPandas does): gdf.set_crs(4326).to_parquet("out.parquet")
+// or, for a file you cannot rewrite, read it as plain WKB and declare everything:
+const layer = new ParquetLayer({
+  data: new ParquetFilesData({ urls: ["https://example.com/no-crs.parquet"] }),
+  geometryEncoding: new GeometryEncodingWkb({ field: "geometry" }),
+  geometryType: "point",
+  spatialReference: { wkid: 4326 },
+});
+```
+
+### Impact
+
+Measured: a GeoParquet 1.1 file whose `geo` metadata has no `crs` loaded with `isTable: false`, `hasZ`/`hasM` read,
+and **every geometry `null`**; the same file with `"crs": { "id": { "authority": "EPSG", "code": 4326 } }` returned
+the points. Same silent symptom as pitfall 1.
+
+### Diagnosis
+
+`features[0].geometry === null` on a file that GDAL or GeoPandas read fine; inspect the `geo` metadata for `crs`.
+
+---
+
+## Pitfall 14: Expecting `z` and `m` in query results (5.2.12)
+
+### Anti-pattern
+
+```typescript
+const { features } = await layer.queryFeatures({ where: "1=1", returnGeometry: true }); // layer.hasZ === true
+const height = (features[0].geometry as Point).z; // undefined
+```
+
+### Correct
+
+```typescript
+const q = layer.createQuery();
+q.returnZ = layer.hasZ;
+q.returnM = layer.hasM;
+const { features } = await layer.queryFeatures(q);
+```
+
+### Impact
+
+Measured on `Point Z`, `Point M` and `Point ZM` GeoParquet files: `hasZ`/`hasM` detected correctly, but the default
+query returned 2D points; with `returnZ`/`returnM` they came back with `z: 2600` and `m: 0`. A WKB `Point Z` column
+without GeoParquet metadata dropped `z` even with `hasZ: true` declared, and an EWKB (`0x80000001`) one gave `null`
+geometries.
+
+### Diagnosis
+
+`layer.hasZ` is `true` but `geometry.z` is `undefined`: add `returnZ`.
+
+---
+
 ## Not measured
 
 - `orderByFields` above 500 000 features (the documented limit; the sample has 310 702).
@@ -363,3 +433,5 @@ Read `layer.loadError.message`: unlike pitfall 3, these messages name the cause.
   visual variables: typed in the `.d.ts`, not run.
 - `big-integer` precision above 2^53, files larger than 56 MB, and memory use.
 - Spatial queries in the spatial references the docs exclude (4742, 8042, 8086, 4757).
+- 5.2: `save()`/`saveAs()` (need a signed-in portal), `charts`, `dataSeriesInfos`, `refreshInterval` firing on its
+  own (only a manual `refresh()` was run), and Z/M on lines and polygons (only points were written).

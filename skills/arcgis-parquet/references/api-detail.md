@@ -17,7 +17,7 @@
 
 | Property | Type | Notes |
 |---|---|---|
-| `data` | `ParquetFilesData \| ParquetPortalItemData` | 5.1. Replaces `urls` |
+| `data` | `ParquetFilesData \| PortalItemData` | 5.1. Replaces `urls`. 5.2: `PortalItemData` replaces the deprecated `ParquetPortalItemData` |
 | `urls` | `Collection<string>` | `@deprecated` since 5.1; still loads and fills `data` |
 | `geometryEncoding` | `GeometryEncodingWkb \| GeometryEncodingLocation` | 4.34. Detected from GeoParquet metadata or known x/y names |
 | `geometryType` | `"point" \| "polygon" \| "polyline" \| "multipoint"` | Required when there is no GeoParquet metadata |
@@ -31,6 +31,10 @@
 | `popupTemplate` / `popupEnabled` / `labelingInfo` / `labelsVisible` | | Popups show the topmost feature only (docs) |
 | `orderBy`, `effect`, `featureEffect`, `featureReduction`, `blendMode` | | From the mixins |
 | `capabilities` | `FeatureLayerCapabilities` | Measured: `query.maxRecordCount` 8000, `supportsEditing` false |
+| `hasZ` / `hasM` | `boolean` | 5.2. Read from GeoParquet metadata; queries need `returnZ` / `returnM` to return them |
+| `refreshInterval` | `number` | 5.2. Minutes; default `0` (no refresh) |
+| `portalItem` | `PortalItem` | 5.2 (portal layer). Stays `undefined` when `data` is a `PortalItemData` (measured) |
+| `charts` | `object[]` | 5.2. Chart definitions stored with the layer (see `arcgis-charts`) |
 
 | Method | Returns | Notes |
 |---|---|---|
@@ -41,6 +45,8 @@
 | `queryExtent(query?)` | `Promise<{ count, extent }>` | With a filter, counts only rows with geometry |
 | `createPopupTemplate(options?)` | `PopupTemplate` | All fields |
 | `getField(name)` / `getFieldDomain(name)` | | Case-insensitive name lookup |
+| `refresh()` | `void` | 5.2. Re-reads the files; fires `refresh` (`{ dataChanged }`) |
+| `save(options?)` / `saveAs(portalItem, options?)` | `Promise<PortalItem>` | 5.2. Need a signed-in portal (not measured) |
 
 There is no `applyEdits`, no `elevationInfo` and no `source`.
 
@@ -51,7 +57,11 @@ There is no `applyEdits`, no `elevationInfo` and no `source`.
 | Class | Module | Property | Notes |
 |---|---|---|---|
 | `ParquetFilesData` | `layers/support/ParquetFilesData.js` | `urls: Collection<string>` | 5.1, `@beta`. Several files read as one layer; schema from the first |
-| `ParquetPortalItemData` | `layers/support/ParquetPortalItemData.js` | `portalItem: PortalItem` | 5.1, `@beta`. `type` is `"portal-item"`. A public item loads without sign-in |
+| `PortalItemData` | `layers/support/PortalItemData.js` | `portalItem: PortalItem` | 5.2. `type` is `"portal-item"`. A public item loads without sign-in. Also used by `GeospatialPDFLayer` |
+
+`ParquetPortalItemData` (5.1) is deprecated in 5.2 and still loads. `Layer.fromPortalItem()` rejects a Parquet item
+("Unknown item type 'Apache Parquet'"), and `new ParquetLayer({ portalItem })` without `data` rejects ("A data
+source must be specified").
 
 The host must answer `HEAD` with the size and `Range` with `206`, with CORS. `blob:` URLs work.
 
@@ -91,7 +101,7 @@ pairs, detection picked `lng/lat` over `LONGITUDE/LATITUDE` in the Kansas file.
 
 ## Field types
 
-Measured with files written by pyarrow:
+Measured with 5.2.12 on files written by pyarrow and by `tests/runtime/public/arcgis-parquet/generar.py`:
 
 | Parquet type | Field `type` | Value |
 |---|---|---|
@@ -100,6 +110,7 @@ Measured with files written by pyarrow:
 | `int16` | `small-integer` | number |
 | `double` | `double` | number |
 | `timestamp[ms]` | `date` | epoch milliseconds; `DATE '2020-01-01'` works in `where` |
-| `timestamp[us]` (pandas default) | `big-integer` | epoch **microseconds** |
-| `date32` | `integer` | days since 1970-01-01 |
+| `timestamp[us]` (pandas default) | `date` | epoch milliseconds (5.2; in 5.1 a `big-integer` in µs) |
+| `date32` | `date-only` | `"2020-01-01"` (5.2; in 5.1 an `integer` in days) |
+| `time32[ms]` / `time64[us]` | `time-only` | `"08:30:15"`, milliseconds dropped; `TIME '09:00:00'` works in `where` |
 | WKB `binary` without metadata | not a field | read through `GeometryEncodingWkb` |
